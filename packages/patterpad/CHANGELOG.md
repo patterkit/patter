@@ -6,6 +6,8 @@ pipeline, separate from the Patterplay runtimes' lockstep version).
 
 ## [Unreleased]
 
+## [1.5.3] - 2026-11-29
+
 ### Fixed
 
 - **Every dialog has a close button.** An × in the corner of each dialog closes it, as Cancel or Escape does. Project
