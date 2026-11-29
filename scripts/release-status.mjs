@@ -15,6 +15,7 @@ import { execSync } from "node:child_process";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { RUNTIMES, lastTag, tagOf, changedSince } from "./lib/patterplay-runtimes.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = (cmd) => execSync(cmd, { cwd: root, encoding: "utf8" }).trim();
@@ -52,6 +53,16 @@ for (const p of pkgs.sort((a, b) => a.name.localeCompare(b.name))) {
 const pad = JSON.parse(readFileSync(join(root, "packages/patterpad/package.json"), "utf8"));
 const padTag = soft(`git tag -l "v${pad.version}"`) ? "tagged" : paint("UNTAGGED", YELLOW);
 console.log(`\npatterpad                    ${pad.version.padEnd(9)} ${padTag} ${paint("(GitHub Releases, never npm)", DIM)}`);
+
+// --- the Patterplay runtimes: shared minor, own patches ----------------------
+console.log("\nPatterplay runtimes");
+for (const r of RUNTIMES) {
+  const version = r.readManifest();
+  const tag = lastTag(r.key);
+  const tagged = tag === tagOf(r.key, version) ? "tagged" : paint(`UNTAGGED (last ${tag ?? "none"})`, YELLOW);
+  const moved = changedSince(tag, r.source) ? paint("  changes since its tag", YELLOW) : "";
+  console.log(`  ${r.name.padEnd(26)} ${version.padEnd(9)} ${tagged}${moved}`);
+}
 
 // --- local state ------------------------------------------------------------
 const branch = out("git rev-parse --abbrev-ref HEAD");

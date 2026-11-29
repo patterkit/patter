@@ -8,7 +8,7 @@ name: CLI release
 # unsigned by policy). One Bun could cross-compile everything from a single runner, but
 # only macOS can sign macOS, so the build is split in two. (The JS runtime - the
 # patterplay-js zip and the loose patterplay.min.js - ships on `play-js-v*` tags,
-# versioned in lockstep with the engine plugins.)
+# on the engine plugins' shared minor.)
 on:
   push:
     tags: ["cli-v*"]

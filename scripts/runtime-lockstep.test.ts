@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 describe("the Patterplay runtimes", () => {
-  it("carry one version, in every manifest and version constant", () => {
+  it("share one minor, and each runtime's manifest and version constant agree", () => {
     const script = fileURLToPath(new URL("./check-runtime-lockstep.mjs", import.meta.url));
     expect(() => execFileSync(process.execPath, [script], { encoding: "utf8", stdio: "pipe" })).not.toThrow();
   });

@@ -53,7 +53,9 @@ Patter is at 1.0: its shape has settled. From here every public package, runtime
 family follows semantic versioning, with one meaning of "breaking" for all of them: a change that makes your
 game, your project, or your build pipeline do something before it works again.
 
-- **A patch (1.0.x)** is fixes. Nothing that plays changes unless it was wrong.
+- **A patch (1.0.x)** is fixes, in one runtime or several. On the runtimes it can also add an engine's own
+  convenience, such as an Inspector component, when nothing it adds is shared API or format. Nothing that plays
+  changes unless it was wrong.
 - **A minor (1.x.0)** adds: new API, new format fields with defaults, new features. Everything that worked
   keeps working, unchanged.
 - **A major (2.0.0)** removes or changes the meaning of something, collected together, with a migration guide
@@ -62,8 +64,8 @@ game, your project, or your build pipeline do something before it works again.
 What a minor may not break:
 
 - **Bundles.** A bundle compiled by any 1.x compiler plays on the same or any later 1.x runtime. The other way
-  round isn't promised: a minor may add to the format, so build with a compiler no newer than the Patterplay you
-  ship, which the [Download](/download/) page keeps together.
+  round isn't promised: a minor may add to the format, so build with a compiler no newer than the Patterplay minor
+  you ship, which the [Download](/download/) page keeps together.
 - **Saves.** A save written by any 1.x runtime loads in any later 1.x runtime.
 - **Projects.** A 1.x project opens in any later 1.x Patterpad, migrated in place where a field has changed.
 - **The public API** of all four runtimes: the JavaScript exports, Unity's public members, Unreal's Blueprint nodes
@@ -75,11 +77,16 @@ What a minor may not break:
 
 Who shares a number:
 
-- **The four Patterplay runtimes share one version** and move together. A feature lands in all four in one release,
-  or in none. This is the version your game sees, and the one an extension checks with `versionInRange`.
+- **The four Patterplay runtimes share their first two numbers.** Those name the features, API, and formats, and a
+  feature lands in all four in one minor, or in none. The last number is each runtime's own fixes: a runtime
+  releases a patch only when it has one, so Unity 1.1.3 beside Godot 1.1.0 is right, and both are Patterplay 1.1.
+  The patch numbers of two runtimes say nothing about each other. This is the version your game sees, and the one
+  an extension checks with `versionInRange`.
 - **The libraries** (`@patterkit/*` on npm) have their own versions. **Patterpad and the CLI** have theirs, and
   release whenever a library they bundle moves, so a download never carries an older library than npm does.
-- **Extensions** such as Patterstage have their own versions, each declaring the Patterplay range it runs on.
+- **Extensions** such as Patterstage have their own versions, each declaring the Patterplay range it runs on. That
+  range is usually a minor (`1.1.0` up to `2.0.0`); an extension that needs one engine's fix raises its floor on
+  that engine alone.
 
 Deprecated API in force: none at 1.0.0. [What's new](/whats-new/) lists each release.
 

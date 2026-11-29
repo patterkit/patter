@@ -1,7 +1,8 @@
 // One-command releases: bump + commit + tag + push, for the tag-driven deliverables.
 //
 //   npm run release:pad  -- 0.2.0    Patterpad        (bump:pad, commit, tag v0.2.0)
-//   npm run release:play -- 0.2.0    the 4 runtimes   (bump:play, commit, 4 play-*-v tags)
+//   npm run release:play -- minor           all 4 runtimes   (bump:play, commit, a play-*-v tag each)
+//   npm run release:play -- patch unreal    those runtimes   (each to its own next patch; any bump:play form works)
 //   npm run release:cli  [-- 0.2.0]  standalone CLI   (no bump; tag cli-v<ver>, defaulting
 //                                                      to packages/cli/package.json)
 //
@@ -23,6 +24,7 @@ import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { planRelease, describePlan, tagOf } from "./lib/patterplay-runtimes.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const run = (cmd) => execSync(cmd, { cwd: root, stdio: "inherit" });
@@ -30,9 +32,10 @@ const out = (cmd) => execSync(cmd, { cwd: root, encoding: "utf8" }).trim();
 const die = (msg) => { console.error(`release.mjs: ${msg}`); process.exit(1); };
 
 const target = process.argv[2];
-let version = process.argv[3];
+const playArgs = process.argv.slice(3);
+let version = target === "play" ? undefined : process.argv[3];
 if (!["pad", "play", "cli"].includes(target ?? "")) {
-  die("usage: node scripts/release.mjs <pad|play|cli> [version]  (via npm run release:<target> -- <version>)");
+  die("usage: node scripts/release.mjs <pad|cli> [version] | play <minor|major|patch <runtimes>|version [runtimes]>  (via npm run release:<target> -- ...)");
 }
 
 // ---- preflight -------------------------------------------------------------
@@ -49,11 +52,16 @@ if (target === "cli" && !version) {
   version = JSON.parse(readFileSync(resolve(root, "packages/cli/package.json"), "utf8")).version;
   console.log(`release.mjs: no version given - using @patterkit/cli's ${version}`);
 }
-if (!version || !semver.test(version)) die("version must be plain semver, e.g. 0.2.0");
+// play: the runtimes and versions, worked out before the bump moves the manifests it reads.
+let plan;
+if (target === "play") {
+  const args = playArgs.filter((a, i) => a !== "--hold" && playArgs[i - 1] !== "--hold");
+  try { plan = planRelease(args); } catch (err) { die(err.message); }
+} else if (!version || !semver.test(version)) die("version must be plain semver, e.g. 0.2.0");
 
 const tags = {
   pad: [`v${version}`],
-  play: [`play-js-v${version}`, `play-unity-v${version}`, `play-godot-v${version}`, `play-unreal-v${version}`],
+  play: plan ? Object.entries(plan).map(([key, v]) => tagOf(key, v)) : [],
   cli: [`cli-v${version}`],
 }[target];
 
@@ -68,10 +76,11 @@ if (target === "pad") {
   run("git add packages/patterpad/package.json packages/patterpad/CHANGELOG.md package-lock.json");
   run(`git commit -m "Patterpad ${version}"`);
 } else if (target === "play") {
-  run(`node scripts/bump-play-version.mjs ${version}`); // writes every runtime manifest + changelog, all-or-nothing
+  // Writes each released runtime's manifest, constant, and changelog, all-or-nothing; refuses as bump:play does.
+  run(`node scripts/bump-play-version.mjs ${playArgs.join(" ")}`);
   run("git add -u"); // tree was clean, so -u stages exactly the bump...
-  run("git add .changeset"); // ...plus the changeset it writes for the packages it re-pinned
-  run(`git commit -m "Patterplay ${version}"`);
+  run("git add .changeset"); // ...plus the changeset it writes when the JS runtime's pins moved
+  run(`git commit -m "${describePlan(plan)}"`);
 }
 // cli: no bump - the standalone binaries are built from HEAD at the tag; the version rides the tag name.
 
@@ -81,7 +90,7 @@ run("git push origin main");
 for (const t of tags) run(`git push origin refs/tags/${t}`); // one per push (see header)
 
 console.log(`\nrelease.mjs: done - pushed ${tags.join(", ")}.`);
-if (target === "play") {
+if (target === "play" && "js" in plan) {
   // bump:play wrote a changeset for the packages that pin the runtime, so the Release run opens a
   // Version Packages PR instead of publishing: the runtime reaches npm when that PR merges.
   console.log("npm: run `npm run ship:npm` to publish @patterkit/runtime with the packages that pin it.");

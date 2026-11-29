@@ -1,7 +1,7 @@
 name: Patterplay JS release
 
-# Tagging `play-js-vX.Y.Z` releases the JS member of the Patterplay runtime set - the same
-# lockstep version as the Unity / Unreal / Godot plugins (bump via `npm run bump:play`).
+# Tagging `play-js-vX.Y.Z` releases the JS member of the Patterplay runtime set, which shares
+# MAJOR.MINOR with the Unity / Unreal / Godot plugins and has its own PATCH (bump via `npm run bump:play`).
 # Gated on the full JS test suite (which replays the conformance corpus through this runtime,
 # the cross-engine reference), it attaches to the matching GitHub Release:
 #   - patterplay-js-<ver>.zip    the JS runtime as a plain download, symmetric with the three
