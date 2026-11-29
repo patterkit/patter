@@ -1,5 +1,11 @@
 # @patterkit/play-helpers
 
+## 1.0.9
+
+### Patch Changes
+
+- e02e74e: Uses `@patterkit/runtime` 1.1.1, the Patterplay 1.1.1 release.
+
 ## 1.0.8
 
 ### Patch Changes
