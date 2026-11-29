@@ -4,6 +4,10 @@ All notable changes to Patterplay for Godot are documented here. The Patterplay 
 
 ## [Unreleased]
 
+### Changed
+
+- **No changes in this runtime.** This lockstep release ships Patterplay for Unreal's fix for Reimport, which now shows on a bundle's menu in the Content Browser.
+
 ## [1.1.0] - 2026-11-22
 
 ### Added
