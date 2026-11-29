@@ -35,6 +35,8 @@ export default defineConfig({
     // A session's git worktree under `.claude/worktrees/` is a whole second checkout, often at an older
     // commit: collecting its tests ran every suite twice and failed on code main no longer has.
     exclude: [...configDefaults.exclude, ".claude/**"],
+    // No test reaches a real Perforce server (test-support/no-p4.ts says why).
+    setupFiles: ["./test-support/no-p4.ts"],
     server: {
       deps: {
         // The updater lives in @wildwinter/app-shell now, and its watchdog test
