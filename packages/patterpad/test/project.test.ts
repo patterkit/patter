@@ -895,6 +895,9 @@ describe("merge returned patterpack", () => {
     if ("error" in plan) return;
     expect(plan.summary.conflicts).toBe(0);
     expect(plan.writes.length).toBeGreaterThan(0);
+    // One line changed: the summary says one file changed, not every file it looked at (the toast's count).
+    expect(plan.summary.shards.filter((sh) => sh.changed).map((sh) => sh.path)).toEqual([expect.stringMatching(/\.patterloc$/)]);
+    expect(plan.summary.shards.length).toBeGreaterThan(1);
     // The plan is the whole point of the split: nothing has changed on disk yet.
     expect(project.readScene(sceneId).locSource).toBe(original.locSource);
 

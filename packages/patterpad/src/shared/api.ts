@@ -729,7 +729,8 @@ export interface ExportResult {
  *  merge still commits, so this is reported in the error voice rather than as a failed operation - a
  *  quiet success toast would let an author walk away from unresolved conflicts thinking they were done. */
 export interface PackMergeSummary {
-  shards: { path: string; added: boolean; conflicts: number }[];
+  /** Every shard the merge looked at; `changed` is whether it writes the shard (an added one always). */
+  shards: { path: string; added: boolean; changed: boolean; conflicts: number }[];
   /** Total across every shard. */
   conflicts: number;
   warnings: number;

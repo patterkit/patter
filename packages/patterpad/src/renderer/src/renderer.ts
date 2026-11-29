@@ -3604,6 +3604,13 @@ async function openPatterpack(): Promise<void> {
   if (r) await showProject(r);
 }
 
+/** What a pack merge writes, counted as Patter's CLI counts it: only the files it changes, not every file it
+ *  looked at, so one scene changed reads "1 file changed" rather than "7 merged". */
+function mergeCounts(summary: PackMergeSummary): { changed: number; added: number } {
+  const added = summary.shards.filter((sh) => sh.added).length;
+  return { changed: summary.shards.filter((sh) => sh.changed && !sh.added).length, added };
+}
+
 /** The merge's confirmation, saying what the plan found. The merge is one step of the project history,
  *  so it says it can be undone: Edit ▸ Undo puts every shard back.
  *
@@ -3612,9 +3619,9 @@ async function openPatterpack(): Promise<void> {
  *  author rewrote everything. Still only a warning: ids can legitimately differ across a fork or a
  *  reissue. The three ids are named, because which FILE is wrong is what the author has to act on. */
 function confirmPackMerge(summary: PackMergeSummary): Promise<boolean> {
-  const added = summary.shards.filter((sh) => sh.added).length;
-  const merged = summary.shards.length - added;
-  const what = `This merges ${plural(merged, "file")}${added ? ` and adds ${added}` : ""} into the open project.`;
+  const { changed, added } = mergeCounts(summary);
+  const what = !changed && !added ? "This changes nothing in the open project."
+    : `This ${[changed ? `changes ${plural(changed, "file")}` : "", added ? `adds ${plural(added, "file")}` : ""].filter(Boolean).join(" and ")} in the open project.`;
   const { provenance: pv, gameScopes } = summary;
   const lines = [
     pv.ok ? "" : [
@@ -3717,9 +3724,9 @@ async function mergePatterpack(): Promise<void> {
   void refreshVcStatus();
   void refreshClashes(); // the banner says what the merge left to settle
 
-  const added = r.summary.shards.filter((sh) => sh.added).length;
-  const merged = r.summary.shards.length - added;
-  const counts = `${merged} merged${added ? `, ${added} added` : ""}`;
+  const { changed, added } = mergeCounts(r.summary);
+  const counts = !changed && !added ? "Nothing changed"
+    : [changed ? `${plural(changed, "file")} changed` : "", added ? `${plural(added, "file")} added` : ""].filter(Boolean).join(", ");
   // Their World edit went to the game's shared file (or couldn't, which is the error voice's too).
   const world = r.summary.gameScopes;
   const worldNote = !world ? "" : world.error

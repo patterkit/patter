@@ -6,6 +6,12 @@ pipeline, separate from the Patterplay runtimes' lockstep version).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Merging a returned Patterpack counts what actually changed.** The message after the merge, and the question
+  before one, now say how many files it changed or added, such as "1 file changed", rather than counting every file
+  in the project as merged.
+
 ## [1.5.2] - 2026-11-29
 
 ### Fixed
