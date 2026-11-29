@@ -46,7 +46,9 @@ export interface ReviewScope {
 /** A spell-check dictionary (#177): a built-in language or an author-imported Hunspell pair. */
 export interface DictionaryInfo { id: string; label: string; builtin: boolean }
 /** The raw Hunspell bytes (UTF-8 text) the renderer builds its nspell engine from. */
-export interface DictionaryData { aff: string; dic: string }
+/** A dictionary's text. `lostLetters`: an import made before imports were decoded by their encoding, whose accented
+ *  letters were saved as "�"; importing it again fixes it. */
+export interface DictionaryData { aff: string; dic: string; lostLetters?: boolean }
 import type { ReportData, SearchFocus, CoverageReport } from "@patterkit/ops";
 import type { FollowView } from "./debug-follow.js";
 

@@ -413,6 +413,8 @@ let spellChecker: SpellChecker | null = null;
 // Languages we've already warned aren't installed (a custom dictionary the project chose but this machine
 // lacks) - so the notice shows once per session, not on every scene / settings save.
 const dictMissingNotified = new Set<string>();
+// Imported dictionaries we've already said need importing again (they lost their accented letters).
+const dictLostLettersNotified = new Set<string>();
 
 /** (Re)build the spell engine from the project's dictionary setup + cast, then push it to the surface.
  *  Null (no squiggles) when spell-check is off or the chosen dictionary isn't installed on this machine. */
@@ -421,8 +423,14 @@ async function buildSpellcheck(): Promise<void> {
   const d = project?.dictionary;
   if (d?.enabled) {
     const bytes = await window.patter.readDictionary(d.language);
-    if (bytes) spellChecker = buildSpellEngine(bytes.aff, bytes.dic, [...d.words, ...(d.ignore ?? []), ...(project?.cast ?? [])]);
-    else if (!dictMissingNotified.has(d.language)) { // a chosen custom dictionary isn't installed here
+    if (bytes) {
+      spellChecker = buildSpellEngine(bytes.aff, bytes.dic, [...d.words, ...(d.ignore ?? []), ...(project?.cast ?? [])]);
+      // Still used, since most of its words are whole; the notice says how to get the rest back.
+      if (bytes.lostLetters && !dictLostLettersNotified.has(d.language)) {
+        dictLostLettersNotified.add(d.language);
+        toast(`The “${d.language}” dictionary lost its accented letters when it was imported, so words with them show as misspelled. Import it again in Project Settings, Dictionary, to fix it.`, "info");
+      }
+    } else if (!dictMissingNotified.has(d.language)) { // a chosen custom dictionary isn't installed here
       dictMissingNotified.add(d.language);
       toast(`Spell-check is off. The “${d.language}” dictionary isn't installed on this computer.`, "info");
     }

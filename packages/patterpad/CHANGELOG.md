@@ -6,6 +6,13 @@ pipeline, separate from the Patterplay runtimes' lockstep version).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Imported dictionaries keep their accented letters.** A Hunspell dictionary that isn't stored as UTF-8, as most
+  German and French ones aren't, is now read in its own encoding, so words such as "Tür" and "spät" are spelled right
+  and suggested properly. A dictionary imported with an earlier version lost those letters: Patterpad says so, and
+  importing it again fixes it.
+
 ## [1.5.3] - 2026-11-29
 
 ### Fixed
