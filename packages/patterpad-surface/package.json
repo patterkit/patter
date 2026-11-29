@@ -30,7 +30,7 @@
     "@ibm/plex-mono": "1.0.0",
     "@patterkit/core": "1.2.1",
     "@patterkit/model": "1.3.0",
-    "@wildwinter/app-shell": "^2.0.1",
+    "@wildwinter/app-shell": "^2.0.2",
     "prosemirror-commands": "^1.6.0",
     "prosemirror-history": "^1.4.0",
     "prosemirror-inputrules": "^1.4.0",

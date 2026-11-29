@@ -6,6 +6,11 @@ pipeline, separate from the Patterplay runtimes' lockstep version).
 
 ## [Unreleased]
 
+### Fixed
+
+- **New Project's details scroll on a short window.** On a smaller screen, the bottom of the column on the right
+  (the note under Bundle path) was cut off with no way to scroll to it. It now scrolls.
+
 ## [1.5.5] - 2026-11-29
 
 ### Fixed
