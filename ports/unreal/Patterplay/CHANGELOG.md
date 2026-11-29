@@ -4,6 +4,10 @@ All notable changes to Patterplay for Unreal are documented here (the release zi
 
 ## [Unreleased]
 
+### Fixed
+
+- **Reimport shows on a bundle's menu in the Content Browser.** Right-click a Patter bundle and the Imported Asset section offers Reimport, Reimport With New File, and Open Source Location, as it does for a mesh or a sound. Before, the editor didn't know a bundle was an imported asset, so the only way to update one was to delete it and import it again. Bundles also show as Patter Bundle, in their own colour. A bundle imported with an earlier version needs saving once before its Reimport is enabled.
+
 ## [1.1.0] - 2026-11-22
 
 ### Added

@@ -49,6 +49,9 @@ public:
 
 	virtual void PostLoad() override;
 	virtual void PostInitProperties() override;
+	// Editor builds: the source file goes in the asset registry, where the Content Browser looks for it to
+	// enable Reimport and Open Source Location.
+	virtual void GetAssetRegistryTags(FAssetRegistryTagsContext Context) const override;
 
 	// The parsed bundle (engine-side); valid after a successful Parse(). May be null.
 	const patter::Bundle* Raw() const { return Bundle.Get(); }

@@ -51,6 +51,18 @@ void UPatterBundle::PostInitProperties()
 	Super::PostInitProperties();
 }
 
+void UPatterBundle::GetAssetRegistryTags(FAssetRegistryTagsContext Context) const
+{
+	Super::GetAssetRegistryTags(Context);
+#if WITH_EDITORONLY_DATA
+	if (AssetImportData)
+	{
+		Context.AddTag(FAssetRegistryTag(SourceFileTagName(), AssetImportData->GetSourceData().ToJson(),
+			FAssetRegistryTag::TT_Hidden));
+	}
+#endif
+}
+
 void UPatterBundle::PostLoad()
 {
 	Super::PostLoad();
