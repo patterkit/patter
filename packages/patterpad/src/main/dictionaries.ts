@@ -7,11 +7,13 @@ import { app } from "electron";
 import { join } from "node:path";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import nspell from "nspell";
+import { decodeHunspellPair, HunspellEncodingError, lostLetters } from "./hunspell-encoding.js";
 
 /** A dictionary the author can spell-check against: a built-in language or an imported Hunspell pair. */
 export interface DictionaryInfo { id: string; label: string; builtin: boolean }
-/** The raw Hunspell bytes (UTF-8 text) for an engine to load. */
-export interface DictionaryData { aff: string; dic: string }
+/** A dictionary's text (stored as UTF-8) for an engine to load. `lostLetters` marks an import made before imports
+ *  were decoded by their encoding: its accented letters were saved as "�", and only importing it again fixes it. */
+export interface DictionaryData { aff: string; dic: string; lostLetters?: boolean }
 
 // Built-ins ship in app resources (electron-builder `extraResources`); imports live under userData.
 const builtinDir = (): string =>
@@ -58,7 +60,9 @@ export function readDictionary(id: string): DictionaryData | null {
   const dir = isBuiltin(id) ? join(builtinDir(), id) : join(userDir(), id);
   const affPath = join(dir, "index.aff"), dicPath = join(dir, "index.dic");
   if (!existsSync(affPath) || !existsSync(dicPath)) return null;
-  return { aff: readFileSync(affPath, "utf8"), dic: readFileSync(dicPath, "utf8") };
+  const data: DictionaryData = { aff: readFileSync(affPath, "utf8"), dic: readFileSync(dicPath, "utf8") };
+  if (!isBuiltin(id) && lostLetters(data)) data.lostLetters = true;
+  return data;
 }
 
 /** Import a Hunspell pair (already-read paths) to userData under `id`, after validating it loads in
@@ -67,7 +71,12 @@ export function importDictionary(affPath: string, dicPath: string, id: string, l
   if (!ID.test(id)) return { ok: false, error: "A dictionary's id is letters, digits, hyphens, and underscores, and starts with a letter." };
   if (isBuiltin(id)) return { ok: false, error: `'${id}' is a built-in dictionary.` };
   let aff: string, dic: string;
-  try { aff = readFileSync(affPath, "utf8"); dic = readFileSync(dicPath, "utf8"); } catch { return { ok: false, error: "Couldn't read the chosen .aff and .dic files." }; }
+  let affBytes: Buffer, dicBytes: Buffer;
+  try { affBytes = readFileSync(affPath); dicBytes = readFileSync(dicPath); } catch { return { ok: false, error: "Couldn't read the chosen .aff and .dic files." }; }
+  // Decoded as the .aff's SET line says (ISO8859-1 for most German and French dictionaries), and stored as UTF-8.
+  try { ({ aff, dic } = decodeHunspellPair(affBytes, dicBytes)); } catch (e) {
+    return { ok: false, error: e instanceof HunspellEncodingError ? e.message : "Couldn't read the chosen .aff and .dic files." };
+  }
   try { if (typeof nspell(aff, dic).correct !== "function") throw new Error("invalid"); } catch { return { ok: false, error: "That isn't a valid Hunspell .aff / .dic pair." }; }
   try {
     const dir = join(userDir(), id);
