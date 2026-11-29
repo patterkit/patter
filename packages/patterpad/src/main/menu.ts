@@ -452,6 +452,15 @@ export function applyMenu(win: BrowserWindow, recents: RecentProject[], panes: P
         },
         { type: "separator" },
         { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" },
+        // Electron's Zoom In listens for Ctrl with Shift and =, the "+" of a US keyboard, so a keyboard with its
+        // own + key (German, Swedish, Nordic layouts) never reached it (patterkit/patter#162). Hidden items take
+        // that key and the keypad's + and -; Windows and Linux keep a hidden item's shortcut working. macOS
+        // matches the typed character, so it needs none.
+        ...(isMac ? [] : [
+          { role: "zoomIn" as const, accelerator: "CommandOrControl+=", visible: false },
+          { role: "zoomIn" as const, accelerator: "CommandOrControl+numadd", visible: false },
+          { role: "zoomOut" as const, accelerator: "CommandOrControl+numsub", visible: false },
+        ]),
         { type: "separator" },
         // macOS appends its OWN "Enter Full Screen" item to the View menu of every full-screen-capable
         // window, so declaring the role here too listed it TWICE. Let the system own it there (it carries

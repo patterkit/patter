@@ -8,6 +8,10 @@ pipeline, separate from the Patterplay runtimes' lockstep version).
 
 ### Fixed
 
+- **Zoom In works from the keyboard on more layouts.** On Windows and Linux, Ctrl and + now zooms in on a keyboard
+  with its own + key, such as a German or Nordic one, where before only the View menu worked. The keypad's + and -
+  zoom too.
+
 - **Merging a returned Patterpack counts what actually changed.** The message after the merge, and the question
   before one, now say how many files it changed or added, such as "1 file changed", rather than counting every file
   in the project as merged.
