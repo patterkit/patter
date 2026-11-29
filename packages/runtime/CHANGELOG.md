@@ -4,6 +4,8 @@ All notable changes to `@patterkit/runtime` (Patterplay JS) are documented here.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-29
+
 ### Changed
 
 - **No changes in this runtime.** This lockstep release ships Patterplay for Unreal's fix for Reimport, which now shows on a bundle's menu in the Content Browser.
