@@ -6,6 +6,8 @@ pipeline, separate from the Patterplay runtimes' lockstep version).
 
 ## [Unreleased]
 
+## [1.5.5] - 2026-11-29
+
 ### Fixed
 
 - **Undo and Redo work from the keyboard on Windows.** Ctrl+Z, Ctrl+Shift+Z, and Ctrl+Y now undo and redo in the
