@@ -383,7 +383,8 @@ a format change is shared, so it's a minor on all four.
 corpus cases, in one change. `bump:play` backs that up: a patch refuses to leave out a runtime whose own source and
 the conformance corpus have both changed since that runtime's last tag, because that runtime probably carries the
 other half of the fix. CI holds every runtime to the corpus at every commit, so a runtime whose source hasn't moved
-still passes the new corpus as released. To leave one out on purpose, add `--hold <runtime>`.
+still passes the new corpus as released. Markdown doesn't count as a change here, so a CHANGELOG or README edit
+never holds up a patch. To leave one out on purpose, add `--hold <runtime>`.
 
 `scripts/bump-play-version.mjs` writes each released runtime's version into its manifest (JS
 `packages/runtime/package.json` + the in-repo pins on it, Unity `package.json`, the
