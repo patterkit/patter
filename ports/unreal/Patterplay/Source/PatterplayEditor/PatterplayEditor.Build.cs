@@ -28,6 +28,8 @@ public class PatterplayEditor : ModuleRules
 			"WorkspaceMenuStructure",
 			"PropertyEditor",    // the bundle inspector's details customisation
 			"DesktopPlatform",   // native Save/Load file dialogs on the state panel
+			"AssetDefinition",   // the bundle's Content Browser type: name, colour, and the Reimport commands
+			"AssetTools",        // the import test checks the type the Content Browser's menu sees
 		});
 	}
 }

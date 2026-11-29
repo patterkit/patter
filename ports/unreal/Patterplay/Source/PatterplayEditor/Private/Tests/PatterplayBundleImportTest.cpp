@@ -1,6 +1,8 @@
 // The .patterc importer as other plugins see it: an import is broadcast on the editor's import subsystem
 // (UImportSubsystem::OnAssetPostImport), the asset keeps its source file (AssetImportData), and a
-// reimport reads that file again and is broadcast too. Patterstage's editor makes a bundle's mouth cues
+// reimport reads that file again and is broadcast too. The Content Browser offers Reimport only when the
+// bundle's type says it's imported and the asset registry names its source file, so both are checked
+// through the same calls its menu makes. Patterstage's editor makes a bundle's mouth cues
 // on that broadcast, and Make Mouth Cues reimports a bundle not imported this session.
 //
 // The bundle is deliberately not valid JSON: a broken bundle still imports (and carries its LoadError),
@@ -16,6 +18,11 @@
 
 #include "PatterBundle.h"
 #include "../PatterBundleFactory.h"
+#include "AssetDefinition.h"
+#include "AssetDefinitionRegistry.h"
+#include "AssetRegistry/AssetData.h"
+#include "AssetToolsModule.h"
+#include "IAssetTypeActions.h"
 #include "Editor.h"
 #include "EditorFramework/AssetImportData.h"
 #include "HAL/FileManager.h"
@@ -65,6 +72,31 @@ bool FPatterplayBundleImportTest::RunTest(const FString& Parameters)
 		{
 			TestEqual(TEXT("it keeps its source file"),
 				FPaths::ConvertRelativePathToFull(Bundle->AssetImportData->GetFirstFilename()), Source);
+		}
+
+		// What the Content Browser's menu asks before it shows the Imported Asset commands.
+		const TSharedPtr<IAssetTypeActions> Actions =
+			FAssetToolsModule::GetModule().Get().GetAssetTypeActionsForClass(UPatterBundle::StaticClass()).Pin();
+		if (TestTrue(TEXT("the bundle has a Content Browser type"), Actions.IsValid()))
+		{
+			TestTrue(TEXT("its type says it's an imported asset, so the menu shows Reimport"), Actions->IsImportedAsset());
+			TestEqual(TEXT("its type is named Patter Bundle"), Actions->GetName().ToString(), FString(TEXT("Patter Bundle")));
+		}
+		// And what enables those commands: the source file, read from the bundle's registry tags.
+		const UAssetDefinition* Definition = UAssetDefinitionRegistry::Get()->GetAssetDefinitionForClass(UPatterBundle::StaticClass());
+		if (TestNotNull(TEXT("the bundle has an asset definition"), Definition))
+		{
+			const FAssetData AssetData(Bundle);
+			FAssetSourceFilesArgs SourceArgs;
+			SourceArgs.Assets = MakeArrayView(&AssetData, 1);
+			TArray<FString> Resolved;
+			Definition->GetSourceFiles(SourceArgs, [&Resolved](const FAssetSourceFilesResult& Result)
+			{
+				Resolved.Add(Result.FilePath);
+				return true;
+			});
+			TestEqual(TEXT("the registry names its source file"),
+				Resolved.Num() == 1 ? FPaths::ConvertRelativePathToFull(Resolved[0]) : FString(), Source);
 		}
 
 		TArray<FString> Paths;

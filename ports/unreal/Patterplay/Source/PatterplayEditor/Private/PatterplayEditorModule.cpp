@@ -17,7 +17,8 @@ static const FName PatterBundleClassName(TEXT("PatterBundle"));
 // The editor module registers two things: a nomad tab (Window menu, under Tools) hosting the Runtime
 // State inspector for LIVE engines, and the details customisation that turns a selected .patterc
 // asset into the bundle inspector - the static read of what game code may call. The .patterc import
-// factory is a self-registering UCLASS, so it needs nothing here beyond the module existing.
+// factory and the bundle's asset definition (UAssetDefinition_PatterBundle) are self-registering
+// UCLASSes, so they need nothing here beyond the module existing.
 class FPatterplayEditorModule : public IModuleInterface
 {
 public:
