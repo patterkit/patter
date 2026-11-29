@@ -6,6 +6,12 @@ pipeline, separate from the Patterplay runtimes' lockstep version).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Undo and Redo work from the keyboard on Windows.** Ctrl+Z, Ctrl+Shift+Z, and Ctrl+Y now undo and redo in the
+  editor on Windows and Linux. Before, Windows could hand Ctrl+Z to the text box you were typing in, so Edit > Undo
+  never ran from the keyboard.
+
 ## [1.5.4] - 2026-11-29
 
 ### Fixed
