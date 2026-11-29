@@ -132,11 +132,13 @@ export function lastTag(key) {
   }
 }
 
-/** Whether any of these paths changed between a tag and HEAD (undefined when the tag can't be read). */
+/** Whether any of these paths changed between a tag and HEAD (undefined when the tag can't be read). Markdown
+ *  doesn't count: a CHANGELOG or README edit isn't a runtime change waiting to ship, and counting one would make the
+ *  corpus guard refuse a patch over a wording change. (Storylets' does the same.) */
 export function changedSince(tag, paths) {
   if (!tag) return undefined;
   try {
-    return git(`diff --name-only ${tag} HEAD -- ${paths.join(" ")}`).length > 0;
+    return git(`diff --name-only ${tag} HEAD -- ${paths.join(" ")} ":(exclude,glob)**/*.md"`).length > 0;
   } catch {
     return undefined;
   }
