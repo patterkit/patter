@@ -4,6 +4,8 @@ All notable changes to Patterplay for Godot are documented here. The Patterplay 
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-29
+
 ### Fixed
 
 - **The bundle's Inspector shows the new bundle after a Reimport.** When you reimported a bundle that was open in the Inspector, its summary (the hash, addresses, and counts) kept showing the old one until you restarted the editor, though the Json Text below it had changed. It now redraws as soon as the bundle reimports. Games and the bundle itself were never affected.
