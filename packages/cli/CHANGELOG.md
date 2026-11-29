@@ -1,5 +1,12 @@
 # @patterkit/cli
 
+## 1.2.7
+
+### Patch Changes
+
+- Updated dependencies [e02e74e]
+  - @patterkit/ops@1.2.7
+
 ## 1.2.6
 
 ### Patch Changes

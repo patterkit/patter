@@ -1,5 +1,11 @@
 # @patterkit/ops
 
+## 1.2.7
+
+### Patch Changes
+
+- e02e74e: Uses `@patterkit/runtime` 1.1.1, the Patterplay 1.1.1 release.
+
 ## 1.2.6
 
 ### Patch Changes
