@@ -46,10 +46,23 @@ func _ready() -> void:
 
 
 ## The Inspector hands the view its selection; it may arrive before _ready.
+## The view follows the resource's `changed` signal: a Reimport refreshes the open
+## resource in place, and the Inspector doesn't rebuild its custom controls for
+## that, so without it the summary kept the old bundle until the editor restarted
+## (found 2026-11-29). The addon's resource emits `changed` when its text changes.
 func set_bundle_resource(res: Resource) -> void:
+	if _selected != null and _selected.changed.is_connected(_refresh):
+		_selected.changed.disconnect(_refresh)
 	_selected = res
+	if _selected != null:
+		_selected.changed.connect(_refresh)
 	if _summary != null:
 		_refresh()
+
+
+func _exit_tree() -> void:
+	if _selected != null and _selected.changed.is_connected(_refresh):
+		_selected.changed.disconnect(_refresh)
 
 
 ## Draw a valid bundle. Subclasses MUST override: `res` is the addon's own

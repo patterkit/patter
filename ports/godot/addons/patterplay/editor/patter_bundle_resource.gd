@@ -22,8 +22,11 @@ extends Resource
 ## The raw .patterc JSON text: the single source of truth.
 @export_multiline var json_text: String = "":
 	set(value):
+		if value == json_text:
+			return
 		json_text = value
 		_parsed = false
+		emit_changed()   # a Reimport sets this on the open resource; the Inspector's view redraws on it
 
 ## The import-time validation error, persisted so a broken bundle's asset carries its diagnosis
 ## ("" when the import-time parse was clean).

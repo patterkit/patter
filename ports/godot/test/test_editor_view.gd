@@ -88,6 +88,17 @@ func _run() -> void:
 	_check("and says where it broke", broken_text.contains("line"), broken_text.substr(0, 120))
 
 
+	# A Reimport sets the new text on the OPEN resource (Godot refreshes it in
+	# place) and the Inspector keeps the view it built: the view has to redraw
+	# by itself. Until 2026-11-29 it kept the old bundle until the editor restarted.
+	var live := PatterBundleResource.from_json_text(text)
+	view.set_bundle_resource(live)
+	var reimported: Dictionary = JSON.parse_string(text)
+	reimported["content"]["hash"] = "lcreimport"
+	live.json_text = JSON.stringify(reimported)
+	var live_text := _text_of(view)
+	_check("a Reimport's new text redraws the open view", live_text.contains("lcreimport"), live_text.substr(0, 120))
+
 	# The empty state the SHARED frame owns (expr/bundle_view.gd). The broken
 	# bundle is already covered above; this was the one neither family checked.
 	view.set_bundle_resource(null)
