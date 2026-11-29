@@ -144,7 +144,7 @@ CI keys each pipeline off a tag prefix:
 | `bundle-schema-v*` | the conformance corpus (`corpus.json`) | `.github/workflows/corpus.yml` | manual tag per SCHEMA version; the asset is refreshed by re-running the workflow |
 | `v*` (bare; Patterpad's alone) | the Patterpad desktop app | `.github/workflows/patterpad.yml` | manual tag |
 | `cli-v*` | standalone `patter` CLI binaries | `.github/workflows/cli.yml` | manual tag |
-| `play-js-v*` / `play-unity-v*` / `play-unreal-v*` / `play-godot-v*` | the Patterplay **runtime set** (JS drop-in + web demo / the three engine plugins), versioned in lockstep | `.github/workflows/play-js.yml` / `play-unity.yml` / `play-unreal.yml` / `play-godot.yml` | `npm run bump:play`, then manual tags |
+| `play-js-v*` / `play-unity-v*` / `play-unreal-v*` / `play-godot-v*` | the Patterplay **runtime set** (JS drop-in + web demo / the three engine plugins): one shared MAJOR.MINOR, a PATCH each | `.github/workflows/play-js.yml` / `play-unity.yml` / `play-unreal.yml` / `play-godot.yml` | `npm run release:play` (or `bump:play`, then manual tags) |
 | `tour-v*` | the Interactive Tour as `tour.patterpack`, for the download page | `.github/workflows/example-tour.yml` | manual tag |
 | `night-ferry-v*` | The Night Ferry as `night-ferry.patterpack`, for the download page | `.github/workflows/example-night-ferry.yml` | manual tag |
 
@@ -172,7 +172,7 @@ one. The runtime's copy reaches npm with its next Patterplay release, since its 
 `bump:play`.
 
 > **Exception: `@patterkit/runtime` is versioned by `npm run bump:play`, never by a
-> changeset.** It is the JS member of the lockstep runtime set (see *Patterplay runtimes*
+> changeset.** It is the JS member of the Patterplay runtime set (see *Patterplay runtimes*
 > below). `changeset publish` still publishes it (it publishes any public package whose
 > local version is ahead of the registry), but its version comes from `bump:play` - so do
 > not add a changeset that names it, and if a "Version Packages" PR touches
@@ -357,33 +357,50 @@ Then run `Patterplay.Smoke` from the editor's Session Frontend (Tools > Session 
 Automation), which drives the JSON loader, the UObject wrappers and the bundle description.
 
 
-The four runtimes are **one deliverable set, versioned in lockstep** (one version number =
-one runtime behaviour; the JS runtime is a member of the set, not a separate thing), and
-each ships its own `CHANGELOG.md`. One script is the release route:
+The four runtimes are **one deliverable set that shares MAJOR.MINOR, with a PATCH each**. The minor names the
+contract they all keep (the public API, the bundle and save formats, the expression kernel, and the conformance
+corpus); the patch is that runtime's own fixes. A minor or a major moves all four together, each to X.Y.0. A patch
+moves only the runtimes it names, each to its own next number, so a fix in one engine releases that engine alone.
+Each ships its own `CHANGELOG.md`, and a runtime with nothing new writes nothing and keeps its number. One script is
+the release route:
 
 ```sh
-# 1. write user-facing notes under "## [Unreleased]" in each runtime's CHANGELOG.md, then:
-npm run release:play -- 1.0.0
-# (bump + commit + the four play-*-v tags, pushed ONE per push - never `git push --tags`
-#  here: GitHub drops all push events when more than three tags arrive in a single push.
-#  `npm run bump:play -- 1.0.0` remains for a bump you want to review before committing.)
+# 1. write user-facing notes under "## [Unreleased]" in each released runtime's CHANGELOG.md, then one of:
+npm run release:play -- minor               # all four to X.(Y+1).0 (major: (X+1).0.0)
+npm run release:play -- patch unreal        # Unreal alone, to its next patch
+npm run release:play -- patch unity godot   # each to its own next patch
+# (bump + commit + a play-<engine>-v tag for each runtime released, pushed ONE per push - never
+#  `git push --tags` here: GitHub drops all push events when more than three tags arrive in a single push.
+#  `npm run bump:play` takes the same arguments, for a bump you want to review before committing. A version
+#  can also be typed out: `1.2.0-rc.1` for all four, or `1.1.4 unity` on the shared minor.)
 ```
 
-`scripts/bump-play-version.mjs` writes the version into every runtime manifest (JS
-`packages/runtime/package.json` + the in-repo pins on it, Unity `package.json`, the
-Unreal `.uplugin`, Godot `plugin.cfg`) and stamps the changelog sections with today's
-date, all-or-nothing. Each pipeline **refuses a tag whose version does not match the
-manifests / changelog**, so a release cannot ship out of sync.
+What goes in a patch: fixes, and an engine's own convenience (an Inspector component, an editor menu) when nothing
+it adds is shared. A new name in `scripts/check-runtime-api-parity.mjs`, a corpus change that alters what plays, or
+a format change is shared, so it's a minor on all four.
 
-It also writes **a changeset for `@patterkit/play-helpers` and `@patterkit/ops`**, whose exact pin on
-the runtime it moves. Without one, npm goes on serving their old versions pinned to the old runtime
-(2026-09-27: play-helpers 0.7.1 and ops 0.10.1 kept runtime 0.14.0, and a second registry copy with
-it, after 0.14.1 shipped). Because that changeset is pending, the Release run on the bump opens a
-Version Packages PR instead of publishing, and the runtime reaches npm with them when
-`npm run ship:npm` merges it. `release:play` stages the changeset and says so.
+**A fix meant for all four mustn't go out in one.** A runtime fix still lands in every runtime it reaches, with its
+corpus cases, in one change. `bump:play` backs that up: a patch refuses to leave out a runtime whose own source and
+the conformance corpus have both changed since that runtime's last tag, because that runtime probably carries the
+other half of the fix. CI holds every runtime to the corpus at every commit, so a runtime whose source hasn't moved
+still passes the new corpus as released. To leave one out on purpose, add `--hold <runtime>`.
+
+`scripts/bump-play-version.mjs` writes each released runtime's version into its manifest (JS
+`packages/runtime/package.json` + the in-repo pins on it, Unity `package.json`, the
+Unreal `.uplugin`, Godot `plugin.cfg`) and its version constant, and stamps its changelog section with today's
+date, all-or-nothing. Each pipeline **refuses a tag whose version does not match its
+manifest / changelog**, so a release cannot ship out of sync. `npm run release:status` shows each runtime's
+version, whether it's tagged, and whether its source has moved since.
+
+**npm only moves when the JS runtime does.** A JS release also writes **a changeset for `@patterkit/play-helpers`
+and `@patterkit/ops`**, whose exact pin on the runtime it moves. Without one, npm goes on serving their old versions
+pinned to the old runtime (2026-09-27: play-helpers 0.7.1 and ops 0.10.1 kept runtime 0.14.0, and a second registry
+copy with it, after 0.14.1 shipped). Because that changeset is pending, the Release run on the bump opens a Version
+Packages PR instead of publishing, and the runtime reaches npm with them when `npm run ship:npm` merges it.
+`release:play` stages the changeset and says so. A Unity, Unreal, or Godot release touches npm not at all.
 
 Two CI checks hold the set together on every PR, long before a tag exists:
-`scripts/check-runtime-lockstep.mjs` (all four manifests carry the same version) and
+`scripts/check-runtime-lockstep.mjs` (the four share one MAJOR.MINOR, and each runtime's manifest and constant agree) and
 `scripts/check-runtime-api-parity.mjs` (all four expose the same public API, plus the
 Unreal Blueprint wrapper as a fifth surface). The conformance corpus proves the runtimes
 **agree** about what they do; the parity check proves they all **have** it, which the

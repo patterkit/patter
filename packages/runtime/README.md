@@ -1,13 +1,13 @@
 # @patterkit/runtime
 
-**Patterplay JS** - play [Patter](https://patterkit.dev/) branching dialogue in JavaScript or TypeScript. Load a compiled bundle (a `.patterc`, the artifact Patterpad's *Publish Bundle* writes) and play the dialogue: flows, selectors, choices, jumps, effects, properties, save/load. One of the four Patterplay runtimes (JS, Unity, Unreal, Godot): every runtime plays the same bundle with the same behaviour, and the whole set is **versioned in lockstep** (see [CHANGELOG.md](CHANGELOG.md)).
+**Patterplay JS** - play [Patter](https://patterkit.dev/) branching dialogue in JavaScript or TypeScript. Load a compiled bundle (a `.patterc`, the artifact Patterpad's *Publish Bundle* writes) and play the dialogue: flows, selectors, choices, jumps, effects, properties, save/load. One of the four Patterplay runtimes (JS, Unity, Unreal, Godot): every runtime plays the same bundle with the same behaviour. The four share their first two version numbers, and the last is each runtime's own fixes (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## Get it
 
 Three equivalent channels - pick whichever fits how you work; **no npm is required**:
 
 - **Release zip**: `patterplay-js-<version>.zip` on every [`play-js-v*` GitHub Release](https://github.com/patterkit/patter/releases) - this runtime as a plain download, symmetric with the Unity / Unreal / Godot plugin zips. It carries `patterplay.min.js` (the `<script>` drop-in: this runtime plus `@patterkit/play-helpers` under one global), the module builds of both packages under `@patterkit/runtime/dist/` and `@patterkit/play-helpers/dist/` (ESM + CJS + types, with their dependencies inside them, so they need nothing installed), this README, the CHANGELOG, and two `demos/` (the zero-build drop-in page and the interactive tour). The zip's builds carry their own registry; to share one registry between engines, install from npm.
-- **npm**: `npm install @patterkit/runtime` (same version as the zip). `@wildwinter/scoperegistry` is a peer dependency, so a game holds one registry that every engine shares; npm installs it for you, and a package manager that doesn't install peers needs `npm install @wildwinter/scoperegistry`.
+- **npm**: `npm install @patterkit/runtime` (the same version as the JS zip). `@wildwinter/scoperegistry` is a peer dependency, so a game holds one registry that every engine shares; npm installs it for you, and a package manager that doesn't install peers needs `npm install @wildwinter/scoperegistry`.
 - **CDN**: `patterplay.min.js` via unpkg/jsDelivr from `@patterkit/play-helpers` (the package that builds it), or loose on the same Release.
 
 ## Use it (npm / bundler)

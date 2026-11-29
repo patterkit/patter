@@ -1,38 +1,40 @@
-// Verify the four Patterplay runtimes share ONE version (the lockstep invariant).
+// Verify the four Patterplay runtimes share ONE minor, and each says one version of itself.
 //
-// `bump:play` moves all four together, but @patterkit/runtime is also an npm package in the Changesets
-// graph: when @patterkit/model takes a MINOR bump that crosses the runtime's caret range, Changesets
-// will cascade-bump + publish the JS runtime ALONE, silently breaking lockstep with the three native
-// ports. (It can't simply be `ignore`d - that would stop Changesets publishing it at all.) This guard
-// catches the divergence in CI so it's fixed with `bump:play`, not discovered by a game team on a
-// version mismatch. Run in CI's build job, and by `npm test` (scripts/runtime-lockstep.test.ts).
+// The four share MAJOR.MINOR and each has its own PATCH (patterkit design/proposals/per-runtime-patch-versions.md,
+// Ian 2026-11-29): Unity 1.1.3 beside Godot 1.1.0 is right, Unity 1.2.0 beside Godot 1.1.0 is not. A minor moves all
+// four together through `bump:play`, so a split minor means something moved one runtime by hand, or a Changesets
+// cascade bumped @patterkit/runtime on its own: it's in the Changesets graph, and when @patterkit/model takes a minor
+// that crosses the runtime's range, Changesets will bump and publish the JS runtime alone. (It can't simply be
+// `ignore`d: that would stop Changesets publishing it at all.) Run in CI's build job, and by `npm test`
+// (scripts/runtime-lockstep.test.ts).
 //
-// It also holds each runtime's version constant (PATTERPLAY_VERSION and its ports' spellings) to the manifests: an
-// extension reads that constant to check the Patterplay it's running on, so it must never say another version.
+// It also holds each runtime's version constant (PATTERPLAY_VERSION and its ports' spellings) to that runtime's
+// manifest: an extension reads the constant to check the Patterplay it's running on, so it must never say another
+// version.
 
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
-import { VERSION_CONSTANTS, readVersionConstant } from "./lib/patterplay-version-constants.mjs";
+import { RUNTIMES, versionsOf, parse } from "./lib/patterplay-runtimes.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const read = (rel) => readFileSync(resolve(root, rel), "utf8");
-const json = (rel) => JSON.parse(read(rel));
+const problems = [];
+const rows = [];
+for (const r of RUNTIMES) {
+  const { manifest, constant } = versionsOf(r.key);
+  rows.push(`  ${String(manifest ?? "(unreadable)").padEnd(12)} ${r.name.padEnd(7)} ${r.manifest}; constant ${constant ?? "(unreadable)"}`);
+  if (!parse(manifest)) problems.push(`${r.name}: the manifest's version (${manifest ?? "none"}) isn't one`);
+  else if (constant !== manifest) problems.push(`${r.name}: the constant says ${constant ?? "nothing"}, the manifest ${manifest}`);
+}
+const minors = new Set(RUNTIMES.map((r) => {
+  const p = parse(versionsOf(r.key).manifest);
+  return p ? `${p.major}.${p.minor}` : "?";
+}));
+if (minors.size !== 1) problems.push(`the runtimes are on ${minors.size} minors (${[...minors].join(", ")}); they must share one`);
 
-const versions = {
-  "packages/runtime/package.json (JS)": json("packages/runtime/package.json").version,
-  "ports/unity/Patterplay/package.json": json("ports/unity/Patterplay/package.json").version,
-  "ports/unreal/Patterplay/Patterplay.uplugin": json("ports/unreal/Patterplay/Patterplay.uplugin").VersionName,
-  "ports/godot/addons/patterplay/plugin.cfg": (read("ports/godot/addons/patterplay/plugin.cfg").match(/^version="([^"]+)"/m) ?? [])[1],
-};
-for (const c of VERSION_CONSTANTS) versions[`${c.rel} (constant)`] = readVersionConstant(read(c.rel), c);
-
-const distinct = [...new Set(Object.values(versions))];
-if (distinct.length !== 1 || !distinct[0]) {
+if (problems.length) {
   console.error("The four Patterplay runtimes are OUT OF LOCKSTEP:\n");
-  for (const [file, v] of Object.entries(versions)) console.error(`  ${v ?? "(unreadable)"}\t${file}`);
-  console.error("\nAll four, and their version constants, must carry one version. Realign them with `npm run bump:play -- <version>`");
-  console.error("(a Changesets cascade may have bumped @patterkit/runtime on its own).");
+  console.error(rows.join("\n"));
+  console.error("");
+  for (const p of problems) console.error(`  - ${p}`);
+  console.error("\nThe four share MAJOR.MINOR, and each runtime's manifest and constant carry its one version. Realign them with");
+  console.error("`npm run bump:play` (a Changesets cascade may have bumped @patterkit/runtime on its own).");
   process.exit(1);
 }
-console.log(`Patterplay runtimes in lockstep at ${distinct[0]}`);
+console.log(`Patterplay runtimes in lockstep on ${[...minors][0]}: ${RUNTIMES.map((r) => `${r.name} ${versionsOf(r.key).manifest}`).join(", ")}`);

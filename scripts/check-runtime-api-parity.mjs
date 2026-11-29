@@ -9,8 +9,8 @@
 //   the Unreal BLUEPRINT wrapper, which lagged its own C++ core.
 //
 //   So: the corpus proves the runtimes AGREE about what they both do; this proves they both HAVE it.
-//   Together they are the lockstep contract. (check-runtime-lockstep.mjs covers the third axis: that
-//   they ship the same version number.)
+//   Together they are the contract a shared minor promises. (check-runtime-lockstep.mjs covers the third axis:
+//   that they share one MAJOR.MINOR. A name listed here is shared API, so adding one is a minor on all four.)
 //
 // This is a presence check, not a signature check - it catches "the port never got this method",
 // which is the failure that actually happens. Add every new public runtime API here IN THE SAME
