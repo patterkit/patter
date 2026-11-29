@@ -8,6 +8,9 @@ pipeline, separate from the Patterplay runtimes' lockstep version).
 
 ### Fixed
 
+- **Every dialog has a close button.** An × in the corner of each dialog closes it, as Cancel or Escape does. Project
+  Settings also has its Cancel and Save buttons on the right, where every other dialog has them.
+
 - **Zoom In works from the keyboard on more layouts.** On Windows and Linux, Ctrl and + now zooms in on a keyboard
   with its own + key, such as a German or Nordic one, where before only the View menu worked. The keypad's + and -
   zoom too.

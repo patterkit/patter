@@ -140,7 +140,7 @@ describe("a new @patter property from the effects editor", () => {
     const asked = askPropertyType("gold");
     const dialog = document.querySelector<HTMLDialogElement>("dialog.new-prop-dialog")!;
     expect(dialog.textContent).toContain("@gold");
-    const buttons = [...dialog.querySelectorAll<HTMLButtonElement>("button")].map((b) => b.textContent);
+    const buttons = [...dialog.querySelectorAll<HTMLButtonElement>("button:not(.shell-dialog-close)")].map((b) => b.textContent);
     expect(buttons).toEqual(["Cancel", "Text", "True or false", "Number"]);
     expect(document.activeElement?.textContent).toBe("Number");
     dialog.querySelector<HTMLButtonElement>('button[data-type="boolean"]')!.click();
