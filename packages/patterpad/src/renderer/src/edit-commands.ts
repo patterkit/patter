@@ -68,3 +68,18 @@ export function undoRoute(p: UndoPlace): UndoRoute {
   if (p.view === "properties") return "project";
   return "none";
 }
+
+/** The keys Undo and Redo answer outside a Mac: Ctrl+Z, Ctrl+Shift+Z, and Ctrl+Y on Windows, by the letter on the
+ *  key (so a German keyboard's Z is Z), or by its position when the letter isn't A to Z (a Russian keyboard). The
+ *  window takes these itself because on Windows Chromium hands Ctrl+Z to a text area's own undo before Electron
+ *  can match it to Edit > Undo (electron/electron#3682, Chromium 566343), so the menu never ran. */
+export function undoKeyOf(
+  e: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey"> & { isComposing?: boolean },
+  windows: boolean,
+): "undo" | "redo" | null {
+  if (!e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return null;
+  const letter = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : "";
+  if (letter === "z") return e.shiftKey ? "redo" : "undo";
+  if (letter === "y" && windows && !e.shiftKey) return "redo";
+  return null;
+}

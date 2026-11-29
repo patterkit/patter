@@ -39,7 +39,7 @@ import { mountSurface, initTooltips, tipBold, type SurfaceHandle, type Inspector
 import { buildSpellEngine } from "./spellcheck.js";
 import { deletePlayedScenePrompt, gameIdChangePrompt, renamePin } from "./paired-scene.js";
 import type { PairedCard } from "../../shared/paired-cards.js";
-import { selectAllOutsideEditor, undoRoute } from "./edit-commands.js";
+import { selectAllOutsideEditor, undoRoute, undoKeyOf } from "./edit-commands.js";
 import { UndoJournal, type EntryResult, type JournalEntry } from "./undo-journal.js";
 import { PROPERTIES_PLACE, PROJECT_SHARD_KEY } from "../../shared/api.js";
 import type { BootState, ClashDto, ConditionProperty, FontTheme, Identity, OpenResult, OpenedProject, PaneState, Problem, ProblemsDto, ExtensionPoolsDto, ProjectHistoryOutcome, ProjectStep, RecentProject, ReportData, ReviewItem, SaveResult, StageRenameDto, ThemePrefs, VcsKind } from "../../shared/api.js";
@@ -2478,6 +2478,7 @@ function sceneFromSource(src: { flowSource: string; locSource: string; extension
 }
 
 const isWindows = /Win/i.test(navigator.platform || navigator.userAgent);
+const isMac = /Mac/i.test(navigator.platform || navigator.userAgent);
 
 // The shell's `hostViews` takes each view window's port as main hands it over (and drops it when the window
 // closes); this is the adapter it answers from.
@@ -4034,6 +4035,20 @@ async function boot(): Promise<void> {
 // native accelerator fires regardless of focus, so it works inside the editor too. Esc leaves it, as the
 // docs and the exit pill say: but only an Esc nothing else used (a dialog, an anchored panel, the editor's
 // own popups all take theirs first), so closing a popup never throws the writer out of the mode as well.
+// Undo and Redo from the keyboard, outside a Mac. On Windows Chromium hands Ctrl+Z to the editor's own text undo
+// before Electron can match it to Edit > Undo, so the menu's accelerator never ran (electron/electron#3682). Taken
+// here first, in the capture phase, and run as the menu runs them; the menu still shows the keys, and a key handled
+// here doesn't reach it as well. A Mac's menu bar sees its keys before the page, so it needs none of this.
+if (!isMac) {
+  document.addEventListener("keydown", (e) => {
+    const dir = undoKeyOf(e, isWindows);
+    if (!dir || e.defaultPrevented) return;
+    e.preventDefault();
+    e.stopPropagation();
+    void undoCommand(dir);
+  }, true);
+}
+
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || !writingView || e.defaultPrevented) return;
   if (document.querySelector("dialog[open], .shell-anchored:not([hidden]), .cue-ac:not([hidden]), .slash-menu:not([hidden]), .spell-menu:not([hidden])")) return;
