@@ -6,6 +6,8 @@ pipeline, separate from the Patterplay runtimes' lockstep version).
 
 ## [Unreleased]
 
+## [1.5.4] - 2026-11-29
+
 ### Fixed
 
 - **Imported dictionaries keep their accented letters.** A Hunspell dictionary that isn't stored as UTF-8, as most
