@@ -6,6 +6,11 @@ pipeline, separate from the Patterplay runtimes' lockstep version).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Publishing clears the "out of date" warning.** After Publish Bundle succeeds, the problems bar no longer says your
+  playable build is out of date; before, the warning stayed until your next edit.
+
 ## [1.5.1] - 2026-11-15
 
 ### Fixed

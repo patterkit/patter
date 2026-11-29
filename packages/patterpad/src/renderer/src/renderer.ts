@@ -694,8 +694,8 @@ async function createJumpTarget(req: { kind: "scene" | "block"; name: string; sc
 const newSceneAfter = (): string | undefined => currentSceneId ?? undefined;
 
 // --- delete scene (File > Delete Scene / right-click a nav row) ---------------
-// Severity scales with the evidence (design/proposals/delete-scene.md): an untouched scaffold
-// deletes silently; content asks; inbound references list the referring scenes BY NAME.
+// Every delete is immediate, with Undo in its toast (the October 2026 review replaced the old questions);
+// only a scene storylet cards play asks first, naming them. The toast says how many scenes referred to it.
 
 // A prompt on the family's dialog frame, for whatever `confirmDialog` doesn't fit, is the shell's
 // `promptDialog`; main's prompts arrive through it too (`onPrompt`), so a flow running in main, between its
@@ -3542,6 +3542,7 @@ async function buildBundle(): Promise<void> {
     const where = relToProject(res.path);
     const pinned = res.pinned ? `\nPinned ${plural(res.pinned, "Game ID")} that followed a name` : "";
     toast(`Bundle published\n${where}${pinned}`, "ok");
+    void refreshProblems(); // the "playable build is out of date" warning no longer applies
   } else landed({ ok: false, ...(res.error ? { error: res.error } : {}) }, "Couldn't publish");
 }
 
