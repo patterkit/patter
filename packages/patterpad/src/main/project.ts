@@ -1197,7 +1197,7 @@ export async function planPackMerge(returnedPath: string, basePath: string): Pro
       sidecars: res.sidecars,
       summary: {
         // Paths back to project-relative: the absolute ones are for writing, not for reading out.
-        shards: res.shards.map((sh) => ({ path: sh.path, added: sh.added, conflicts: sh.result?.conflicts.length ?? 0 })),
+        shards: res.shards.map((sh) => ({ path: sh.path, added: sh.added, changed: sh.changed, conflicts: sh.result?.conflicts.length ?? 0 })),
         conflicts: res.conflicts,
         warnings: res.warnings,
         provenance: res.provenance,
