@@ -6,6 +6,8 @@ pipeline, separate from the Patterplay runtimes' lockstep version).
 
 ## [Unreleased]
 
+## [1.5.6] - 2026-11-30
+
 ### Changed
 
 - **On a Mac, the next update needs downloading by hand.** It's just this once: Patterpad's Apple Developer ID is
