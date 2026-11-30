@@ -8,8 +8,8 @@ pipeline, separate from the Patterplay runtimes' lockstep version).
 
 ### Changed
 
-- **On a Mac, the next update needs downloading by hand, just this once.** Patterpad's Apple Developer ID is changing,
-  and macOS won't let a copy signed with the old one install a release signed with the new one. From this version, a
+- **On a Mac, the next update needs downloading by hand.** It's just this once: Patterpad's Apple Developer ID is
+  changing, and macOS won't let a copy signed with the old one install a release signed with the new one. From this version, a
   Mac copy that finds a newer release tells you so and opens the download page, rather than failing quietly. Once
   you've replaced your copy, updates install themselves again. Windows and Linux are unaffected.
 
