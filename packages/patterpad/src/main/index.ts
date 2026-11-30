@@ -1650,7 +1650,13 @@ if (!app.requestSingleInstanceLock({ argv: process.argv })) {
     // Auto-update: check shortly after launch (let the window settle first), then every 6 hours.
     // `configureUpdater` first, or its prompts would be addressed to "This app" and
     // hung off whatever window happened to be focused.
-    configureUpdater({ appName: "Patterpad", activeWindow: () => win ?? BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null });
+    // `manualUpdate`: macOS installs an update only if the same Apple team signed it. Copies signed by the
+    // team Patterpad used until the end of 2026 can't install a later release, so they open the download page.
+    configureUpdater({
+      appName: "Patterpad",
+      activeWindow: () => win ?? BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null,
+      manualUpdate: { retiredMacTeams: ["A7HXMLK272"], downloadUrl: "https://patterkit.dev/download/" },
+    });
     setTimeout(startBackgroundUpdateCheck, 10_000);
     setInterval(startBackgroundUpdateCheck, 6 * 60 * 60 * 1000);
   }).catch((e) => { console.error("failed to start Patterpad:", e); app.quit(); });
