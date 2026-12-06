@@ -5,6 +5,8 @@ sidebar:
   label: Unity
 ---
 
+import Downloads from "../../../chrome/Downloads.astro";
+
 Patterplay for Unity is the **native C# Patterplay runtime**: no web view, no JavaScript, no
 IPC. It loads a `.patterc` [bundle](/format/overview/) and plays it directly, held to the
 same [shared test suite](/compatibility/) as every other engine.
@@ -19,8 +21,11 @@ Json dependency only resolves then). Get it from the `play-unity-v*` Release (se
 
 - Unzip the release, then open *Package Manager ▸ Install package from disk…* and pick the
   `Patterplay/` folder's `package.json`.
-- In *Package Manager ▸ Add package from git URL…*, paste the package's git URL (the Release
-  lists it).
+- In *Package Manager ▸ Add package from git URL…*, paste this URL, which names the newest
+  release:
+
+  <Downloads kind="unity-git" />
+
 - Copy the zip's `Patterplay/` folder into your project's `Packages/` directory using your file
   browser, which embeds the package in the project.
 

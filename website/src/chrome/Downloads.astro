@@ -6,6 +6,10 @@ import { sectionOf } from "./extensions.mjs";
 const { kind = site.downloads.default } = Astro.props;
 let { repo } = Astro.props;
 let spec;
+
+const gitSpec = site.downloads.sections[kind]?.kind === "git" ? site.downloads.sections[kind] : undefined;
+const gitEngine = gitSpec && site.downloads.sections[gitSpec.from].engines.find((e) => e.key === gitSpec.engine);
+const gitShape = gitEngine && gitEngine.git.replace("{tag}", gitEngine.tag.replace(/^\^/, "").replace(/\\d.*$/, "") + "X.Y.Z");
 const section = sectionOf(Astro.url.pathname, import.meta.env.BASE_URL.replace(/\/?$/, "/"));
 if (section?.downloads?.sections?.[kind]) {
   spec = JSON.stringify(section.downloads.sections[kind]);
@@ -14,7 +18,9 @@ if (section?.downloads?.sections?.[kind]) {
 ---
 
 <div class="chrome-dl not-content" data-chrome-dl={kind} data-chrome-dl-repo={repo} data-chrome-dl-spec={spec}>
-  <p class="chrome-dl-status">Loading the latest release…</p>
+  {gitShape
+    ? <div class="chrome-dl-git"><code>{gitShape}</code></div>
+    : <p class="chrome-dl-status">Loading the latest release…</p>}
 </div>
 
 <script>
@@ -46,6 +52,10 @@ if (section?.downloads?.sections?.[kind]) {
       ${action}
     </li>`;
   const list = (rows: string[]): string => `<ul class="chrome-dl-list">${rows.join("")}</ul>`;
+
+  const gitBlock = (url: string): string =>
+    `<div class="chrome-dl-git"><code>${esc(url)}</code><button type="button" class="chrome-dl-btn" data-chrome-dl-copy="${esc(url)}">Copy</button></div>`;
+  const gitUrl = (engine: any, release: Release): string => engine.git.replace("{tag}", release.tag_name);
   const soon = `<span class="chrome-dl-soon">Coming soon</span>`;
   const download = (a: Asset | undefined, label: string): string =>
     a ? `<a class="chrome-dl-btn" href="${esc(a.browser_download_url)}">${esc(label)}</a>` : soon;
@@ -116,6 +126,7 @@ if (section?.downloads?.sections?.[kind]) {
 
   function renderEngines(root: HTMLElement, spec: any, releases: Release[]): void {
     let loose: Asset | undefined;
+    const gits: string[] = [];
     const rows = spec.engines.map((e: any) => {
       const release = releases.find((r) => new RegExp(e.tag).test(r.tag_name));
       if (!release) return row(icon(e.icon), e.name, e.sub, soon);
@@ -124,6 +135,12 @@ if (section?.downloads?.sections?.[kind]) {
         loose = release.assets.find((a) => a.name === spec.loose.asset);
       }
       const zip = assetFor(release, spec.asset);
+      if (e.git) {
+        gits.push(
+          `<p class="chrome-dl-note">Or install ${esc(e.name)} ${esc(version)} by git URL, in Package Manager's <em>Add package from git URL</em>:</p>` +
+            gitBlock(gitUrl(e, release)),
+        );
+      }
       return row(icon(e.icon), `${e.name} ${version}`, e.sub, download(zip, spec.label), zip);
     });
     const line =
@@ -133,13 +150,22 @@ if (section?.downloads?.sections?.[kind]) {
             `<a href="${esc(loose.browser_download_url)}">${esc(spec.loose.label)}</a>`,
           )}</p>`
         : "";
-    root.innerHTML = list(rows) + line;
+    root.innerHTML = list(rows) + line + gits.join("");
+  }
+
+  const gitEngineOf = (spec: any): any => cfg.sections[spec.from]?.engines?.find((e: any) => e.key === spec.engine);
+
+  function renderGit(root: HTMLElement, spec: any, releases: Release[]): void {
+    const engine = gitEngineOf(spec);
+    const release = engine && releases.find((r) => new RegExp(engine.tag).test(r.tag_name));
+    if (release) root.innerHTML = gitBlock(gitUrl(engine, release));
   }
 
   const wanted = (from: HTMLElement[]): RegExp[] =>
     from.flatMap((m) => {
       const spec = specOf(m);
       if (!spec) return [];
+      if (spec.kind === "git") return gitEngineOf(spec) ? [new RegExp(gitEngineOf(spec).tag)] : [];
       return spec.kind === "engines" ? spec.engines.map((e: any) => new RegExp(e.tag)) : [new RegExp(spec.tag)];
     });
 
@@ -169,10 +195,12 @@ if (section?.downloads?.sections?.[kind]) {
         const spec = specOf(mount);
         if (!spec) continue;
         if (spec.kind === "engines") renderEngines(mount, spec, releases);
+        else if (spec.kind === "git") renderGit(mount, spec, releases);
         else renderRelease(mount, spec, releases);
       }
     } catch {
-      for (const mount of from) empty(mount, "The downloads");
+
+      for (const mount of from) if (specOf(mount)?.kind !== "git") empty(mount, "The downloads");
     }
   }
 
@@ -181,6 +209,26 @@ if (section?.downloads?.sections?.[kind]) {
     for (const mount of mounts) byRepo.set(repoOf(mount), [...(byRepo.get(repoOf(mount)) ?? []), mount]);
     await Promise.all([...byRepo].map(([repo, from]) => loadRepo(repo, from)));
   }
+
+  document.addEventListener("click", async (event) => {
+    const button = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-chrome-dl-copy]");
+    if (!button) return;
+    let said = "Copied";
+    try {
+      await navigator.clipboard.writeText(button.dataset.chromeDlCopy!);
+    } catch {
+      const code = button.parentElement?.querySelector("code");
+      if (code) {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        window.getSelection()?.removeAllRanges();
+        window.getSelection()?.addRange(range);
+      }
+      said = "Selected";
+    }
+    button.textContent = said;
+    setTimeout(() => (button.textContent = "Copy"), 2000);
+  });
 
   load();
 </script>
