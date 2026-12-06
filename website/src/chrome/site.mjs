@@ -114,7 +114,8 @@ export default {
             "tag": "^play-unity-v\\d",
             "icon": "plugin-unity.svg",
             "name": "Unity",
-            "sub": "C# package for <code>Packages/</code>"
+            "sub": "C# package for <code>Packages/</code>",
+            "git": "https://github.com/patterkit/patter.git?path=ports/unity/Patterplay#{tag}"
           },
           {
             "key": "unreal",
@@ -137,6 +138,11 @@ export default {
           "label": "patterplay.min.js",
           "text": "For a plain script tag, {link} is also published on its own."
         }
+      },
+      "unity-git": {
+        "kind": "git",
+        "from": "plugins",
+        "engine": "unity"
       },
       "cli": {
         "kind": "release",

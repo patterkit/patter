@@ -209,6 +209,20 @@ a.action.minimal { color: var(--sl-color-text-accent); }
 }
 .chrome-dl-btn:hover { background: var(--sl-color-accent-low); }
 .chrome-dl-note { font-size: 0.9rem; color: var(--sl-color-gray-2); margin: 0.7rem 0 0; }
+
+.chrome-dl-git { display: flex; align-items: center; gap: 0.5rem 0.75rem; flex-wrap: wrap; margin: 0.5rem 0 0; }
+.chrome-dl-git code {
+  flex: 1 1 18rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--sl-font-mono);
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+}
+.chrome-dl-git button { cursor: pointer; font-family: inherit; }
 @media (max-width: 30rem) {
   .chrome-dl-name { flex-basis: 100%; }
 }

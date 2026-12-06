@@ -9,7 +9,7 @@ Full documentation: **[the Unity guide](https://patterkit.dev/play/unity/)**.
 Patterplay must be installed **as a package** (its dependency on Newtonsoft Json only resolves then). Any of:
 
 - **Package Manager ▸ Install package from disk…** - unzip the release, pick this folder's `package.json`.
-- **Package Manager ▸ Add package from git URL…** - paste the package git URL from the latest [`play-unity-v*` Release](https://github.com/patterkit/patter/releases).
+- **Package Manager ▸ Add package from git URL…** - paste the git URL from the [download page](https://patterkit.dev/download/), which names the newest release.
 - Copy this `Patterplay/` folder into your project's **`Packages/`** directory **using your file browser** (an "embedded package"; Unity picks it up on focus).
 
 > Don't drag the folder into the Unity **Project window** - even dropped onto its *Packages* section, Unity imports it into `Assets/` as loose scripts, the `package.json` is ignored there, and you'll get a wall of `Newtonsoft could not be found` compile errors. Only the file browser or Package Manager can install a package.

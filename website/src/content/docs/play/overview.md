@@ -20,7 +20,7 @@ real, supported target rather than a roadmap item.
 | Engine | Language | Get it | Guide |
 |---|---|---|---|
 | **JavaScript / Web** | TS/JS | `@patterkit/runtime` (npm) or a `patterplay.min.js` drop-in | [JavaScript & web](/play/javascript/) |
-| **Unity** | C# | UPM package (git URL or Release tarball) | [Unity](/play/unity/) |
+| **Unity** | C# | UPM package (release zip or git URL) | [Unity](/play/unity/) |
 | **Unreal** | C++ / Blueprint | UE plugin | [Unreal](/play/unreal/) |
 | **Godot** | GDScript | Addon | [Godot](/play/godot/) |
 
