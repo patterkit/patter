@@ -16,11 +16,11 @@
 // A `changeset-check` on pull requests cannot catch it. Both families work directly on
 // main, so the check has to run on the push path, which is what this does.
 //
-// ONE PACKAGE (OR PAIR) IS NOT ORDINARY. The JS runtime named below is the JS member of the lockstep
-// runtime set, versioned by `npm run bump:play` together with the Unity, Unreal and Godot
-// ports, because one version number has to mean one runtime behaviour across all four. A
-// changeset naming it would bump it out of step with three ports that never had that
-// version, so naming it is an error of its own, and changing it is reported as a note.
+// ONE PACKAGE (OR PAIR) IS NOT ORDINARY. The JS runtime named below is the JS member of the
+// runtime set, versioned by `npm run bump:play` (the four runtimes share a minor; each has its
+// own patch). A changeset naming it would version it outside that route, and could move its
+// minor away from the Unity, Unreal and Godot runtimes, so naming it is an error of its own,
+// and changing it is reported as a note.
 //
 // Packages that are `private` AND `ignore`d never publish, so their source moves freely.
 // It takes both: `ignore` keeps a package out of versioning, `private` keeps it out of the
@@ -42,7 +42,7 @@ const base = positional[0] ?? "origin/main";
 const head = positional[1] ?? "HEAD";
 
 /** The JS runtime's version comes from bump:play, never from a changeset. */
-/** The lockstep member(s) on npm: one package, or a comma-separated list when a family ships
+/** The runtime set's member(s) on npm: one package, or a comma-separated list when a family ships
  *  a helpers package inside the runtime's zip at the runtime's version (Storylets does). */
 const LOCKSTEP = new Set("@patterkit/runtime".split(",").map((s) => s.trim()).filter(Boolean));
 const LOCKSTEP_NAMES = [...LOCKSTEP].join(" and ");
@@ -180,13 +180,13 @@ if (missing.length) {
 if ([...LOCKSTEP].some((n) => covered.has(n))) {
   problems.push(
     `${LOCKSTEP_NAMES}: named by a changeset, and must not be.`,
-    "  Versioned by `npm run bump:play` as the JS member of the lockstep runtime set.",
+    "  Versioned by `npm run bump:play` as the JS member of the runtime set.",
     "  Remove it from the changeset; release it with the other three runtimes instead.",
   );
 }
 if (lockstepChanged) {
-  // Not a failure on its own: the lockstep release is a separate, deliberate act.
-  console.error(`release-guard: note - ${LOCKSTEP_NAMES} source changed; ships via 'npm run bump:play' and its four tags, not a changeset.`);
+  // Not a failure on its own: the runtime set's release is a separate, deliberate act.
+  console.error(`release-guard: note - ${LOCKSTEP_NAMES} source changed; ships via 'npm run bump:play' and its own release tag, not a changeset.`);
 }
 const lockstepDeps = [...depsChanged].map((d) => published.get(d)).filter((n) => LOCKSTEP.has(n));
 if (lockstepDeps.length) {

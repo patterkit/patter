@@ -20,7 +20,7 @@
 // package whose version is already on npm. A version not yet on npm is about to publish, and is fine.
 //
 // The fix it asks for is always a new version: a changeset for an ordinary package, the runtime set's
-// own release for the lockstep member(s) named below.
+// own release for the member(s) named below.
 
 import { execSync } from "node:child_process";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -30,7 +30,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const warnOnly = process.argv.includes("--warn");
 
-/** The lockstep member(s) on npm, versioned with the engine runtimes rather than by a changeset. */
+/** The runtime set's member(s) on npm, versioned by the runtime set's release rather than by a changeset. */
 const LOCKSTEP = new Set("@patterkit/runtime".split(",").map((s) => s.trim()).filter(Boolean));
 
 const FIELDS = ["dependencies", "peerDependencies", "optionalDependencies"];
