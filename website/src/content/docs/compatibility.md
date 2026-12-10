@@ -49,9 +49,9 @@ pass, so parity is something you can check, not just hope for.
 
 ## Versions and compatibility
 
-Patter is at 1.0: its shape has settled. From here every public package, runtime, app, and library in the
-family follows semantic versioning, with one meaning of "breaking" for all of them: a change that makes your
-game, your project, or your build pipeline do something before it works again.
+Patter is at 1.0, and its shape has settled. From here every public package, runtime, app, and library in the
+family follows semantic versioning, with one meaning of "breaking" for all of them: a change that means you have
+to do something before your game, your project, or your build pipeline works again.
 
 - **A patch (1.0.x)** is fixes, in one runtime or several. On the runtimes it can also add an engine's own
   convenience, such as an Inspector component, when nothing it adds is shared API or format. Nothing that plays
@@ -59,7 +59,7 @@ game, your project, or your build pipeline do something before it works again.
 - **A minor (1.x.0)** adds: new API, new format fields with defaults, new features. Everything that worked
   keeps working, unchanged.
 - **A major (2.0.0)** removes or changes the meaning of something, collected together, with a migration guide
-  and tooling. One happens when a break is worth it, not on a calendar.
+  and tooling. There's one when a break is worth it, not on a schedule.
 
 What a minor may not break:
 
@@ -72,8 +72,8 @@ What a minor may not break:
   and public C++, and Godot's methods and signals. A removal or a change of meaning waits for a major. A rename
   adds the new name and marks the old one deprecated in each runtime's own way, and the old name stays until the
   next major.
-- **The expression kernel**, which Patterplay shares with the Storylet Engine: a kernel change is a major on every
-  runtime that carries it.
+- **The expression kernel**, which Patterplay shares with the Storylet Engine, so a kernel change is a major on
+  every runtime that includes it.
 
 Who shares a number:
 
@@ -126,8 +126,8 @@ reference, the C# (Unity) port on .NET, the C++ (Unreal) port under clang, and t
 ## Why this matters
 
 You ship on one engine, and this is what makes **your** engine trustworthy. It plays the story
-exactly as Patterpad's preview and every other Patterplay runtime do, the same choices, conditions, saves,
-right down to the random draws. What your writers saw in the editor is what your players get, with
+exactly as Patterpad's preview and every other Patterplay runtime do, with the same choices, conditions, and
+saves, right down to the random draws. What your writers saw in the editor is what your players get, with
 no "works in the editor, behaves differently on my engine" gap to chase.
 
 For a new engine, adding a runtime is "build the engine, run the tests." If they pass, it's

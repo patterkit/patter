@@ -17,6 +17,6 @@ A native-port author works from the format docs, then proves the port by passing
 corpus (see [Compatibility](/compatibility/)).
 
 :::note
-Documentation here's unversioned for now, and it tracks the latest release. Versioned docs
+These docs aren't versioned yet, and they follow the latest release. Versioned docs
 may follow once the schema and runtimes stabilise.
 :::

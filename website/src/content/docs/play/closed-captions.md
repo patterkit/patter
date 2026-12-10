@@ -10,7 +10,7 @@ a line that is *only* a sound effect. With closed captions **on** (the default) 
 A player who can hear the audio may want them **off**, and Patterplay then removes those cues at runtime,
 identically on every engine.
 
-This is a pure text feature: it doesn't depend on the audio system, voiced mode, or anything else.
+This is a pure text feature. It doesn't depend on the audio system, voiced mode, or anything else.
 
 <svg viewBox="0 0 760 196" role="img" aria-labelledby="pk-cc-title" style="width:100%;height:auto;font-family:var(--sl-font,sans-serif)">
   <title id="pk-cc-title">With captions off, the runtime removes each bracketed cue from a line. A line that is only a cue becomes a silent line: no text, but its event still fires so its audio still plays.</title>
@@ -40,13 +40,13 @@ game is your developer's, from *Turning them off in your game* onward. You can s
 
 ## Authoring (in Patterpad)
 
-Write the cues inline in your dialogue, wrapped in the project's caption delimiters: `[` and `]` by
-default:
+Write the cues inline in your dialogue, wrapped in the project's caption delimiters (`[` and `]` by
+default):
 
 > ANNA.  Oh dear. *[sigh]* What now?
 
 Square brackets are the default because they match the closed-captioning convention for non-speech cues,
-and because parentheses are already spoken for: a `(` at the **start** of a line opens a performance
+and because parentheses are already taken. A `(` at the **start** of a line opens a performance
 [direction](/patterpad/writing-surface/) in the editor, so it can't also start a caption there.
 
 Configure it in **Project Settings ▸ Closed Captions**.
@@ -80,8 +80,8 @@ exactly as before.
 
 ## Turning them off in your game
 
-*The rest of this page is for your developer.* Captions default to **on**. Flip them at construction
-or live, on any runtime:
+*The rest of this page is for your developer.* Captions default to **on**. You can turn them off when
+you build the engine, or switch them while the game runs, on any runtime:
 
 ```js
 // JavaScript / TypeScript (@patterkit/runtime or patterplay.min.js)
@@ -97,13 +97,13 @@ engine.closedCaptions;            // current state
 | **Unreal (C++)** | `EngineOptions{ closedCaptions=false }` | `engine.setClosedCaptions(on)` | `engine.closedCaptions()` |
 | **Godot (GDScript)** | `PatterEngine.new(b, { "closed_captions": false })` | `engine.set_closed_captions(on)` | `engine.closed_captions()` |
 
-Already-emitted lines aren't retro-edited (that's the host's call); the change applies to the next line.
+The change applies from the next line. Lines your game already has aren't changed (that's up to your game).
 
 ### IDs-only builds
 
 In an [IDs-only build](/play/localisation/) the runtime emits beat ids and your game looks the text up
-itself, so it also applies the caption rule itself. Each flow exposes the same transform the embedded
-runtime uses: call it (after `interpolate`) when your captions are off:
+itself, so it also applies the caption rule itself. Each flow offers the same function the runtime uses
+in Embedded mode, so call it (after `interpolate`) when your captions are off:
 
 ```js
 let text = myLookup(step.id);

@@ -28,13 +28,13 @@ not above everything else on your screen. Unpin it from its own pin control.
 
 ## The controls
 
-Step (**▸**) plays one beat, a line, a piece of text, or a game event.
+Step (**▸**) plays one beat, whether that's a line, a piece of text, or a game event.
 
 Auto-continue (the **▸▸ Continue** toggle in the header) turns Step into
 **Continue to next stop**. It plays on to the next choice or the end, revealing one line
 at a time. **◼ Stop** pauses the reveal, and Step/Continue picks it back up. Turn it off
-to step one beat at a time. Until you choose, it follows the project's
-[Voiced](/patterpad/projects-and-settings/) setting: on for a voiced project, off for an
+to step one beat at a time. Until you set it yourself, it follows the project's
+[Voiced](/patterpad/projects-and-settings/) setting, so it's on for a voiced project and off for an
 unvoiced one, where nothing is meant to be heard at speaking pace. Your choice is remembered,
 and the [playable HTML](/patterpad/publishing/) starts the same way.
 
@@ -42,18 +42,18 @@ and the [playable HTML](/patterpad/publishing/) starts the same way.
 it has one, or as long as it would take to read, by [Patter's reading estimate](/play/engine/#step-shapes),
 and then waits for its
 [pause](/patterpad/writing-surface/#pauses-between-lines) before the next line starts. Text is
-timed by the same reading estimate. Action, a dialogue scene's text when the project doesn't
-localise it, is shown as a direction, in muted italic, and takes no time of its own: like a game
+timed by the same reading estimate. Action (a dialogue scene's text, when the project doesn't
+localise it) shows as a direction in muted italic and takes no time of its own, so, as with a game
 event, only its pause comes before the next line. Recordings exist only in an [Audio Folders](/production/audio/)
 project, and a line that has one is timed by it even with **Audio** off, so muting doesn't change the
-timing. A line with a negative pause is cut in on, so the next line arrives before it finishes and
+timing. When a line has a negative pause, the next line cuts in before it finishes and
 both play at once. The options appear as the line before them starts, so you can choose while it's
 still playing. The end comes when every line has finished, and the reply after a choice starts at once. **Step** ignores pauses, since you decide when each beat plays.
 
 Speed (Half / Normal / Double / Instant) speeds the whole timing up or slows it down, so you can
 skim a scene without losing its shape. Half and Double also play each recording slower or faster,
-with its pitch kept. Under Continue, **Instant** drops the waits entirely and plays no audio. Step
-still plays each line's clip at Instant, at the clip's own pace.
+with its pitch kept. Under Continue, **Instant** drops the waits entirely and plays no audio. At Instant,
+Step still plays each line's clip, at the clip's own pace.
 
 Options you can take are buttons; ones whose condition isn't met are shown faded and
 can't be clicked. Pick one and the story moves on.
@@ -62,11 +62,11 @@ A line with a [speaker qualifier](/setup/cast/#speaker-qualifiers) shows it afte
 script does, `TAM (O.S.)`.
 
 A line that names another engine's scope, such as the Storylet Engine's `@story.act`, plays
-where the game [shares its scopes](/setup/properties-and-data/#sharing-scopes-with-the-games-other-tools):
-the window stands that engine in, reading the defaults its file declares. Without the shared
-folder, the window can't know those values and says so, with the way to fix it (**File ▸ Share
-Scopes with Other Tools**, or declaring the scope under World Properties); with the folder but no
-file for that engine yet, it names the file that's missing.
+if the game [shares its scopes](/setup/properties-and-data/#sharing-scopes-with-the-games-other-tools).
+The window stands in for that engine and reads the defaults its file declares. Without the shared
+folder, the window can't know those values, so it says it can't know them and tells you how to fix it (**File ▸ Share
+Scopes with Other Tools**, or declaring the scope under World Properties). If the folder's there but
+has no file for that engine yet, it names the missing file.
 
 **Restart** (**↺**, top-left) starts the run again from the top at any time, and the same
 **↺ Restart** shows up at the end.
@@ -85,8 +85,8 @@ changes scenes when the story does. The speaker colours match the ones you see w
 writing.
 
 Edit the scene mid-run and the change **applies live**. A reworded line plays its new text the
-next time it comes up, and even structural edits carry the run across (the playthrough keeps its
-place; a quiet "Edits applied live" note confirms it). Only an edit that doesn't compile yet, say
+next time it comes up, and even structural edits keep the run going (the playthrough keeps its
+place, and a quiet "Edits applied live" note confirms it). Only an edit that doesn't compile yet, say
 a half-finished line of logic, pauses the controls with a "Scene changed: restart" note until you
 restart or finish the edit.
 
@@ -99,7 +99,7 @@ language. See [Localisation](/production/localisation/).
 
 ## Playtesting inside your actual game
 
-The Play window runs the story; sooner or later you want to feel a line inside the **real game**,
+The Play window runs the story, but sooner or later you'll want to feel a line inside the **real game**,
 with its voices, pacing, and presentation. You can have the same live-edit loop there too: run the
 game on your machine, and **saving in Patterpad pushes your edit straight into the running game**,
 no rebuild, no restart, no losing your place. Reword a line, save, and the game speaks the new words
@@ -119,7 +119,7 @@ Patterstage's Gym switch.
 ## Testing every path, not just the one you took
 
 Playing walks *one* route at a time. If a run ends because a choice ran dry (its options all
-used, no fallback, and nothing after it), the play window says so rather than "The End", and
+used, no fallback, and nothing after it), the play window says the choice ran dry rather than "The End", and
 moves the editor to the choice. To check that *every* line is reachable, and to catch
 choices that can run dry on any route, use the **Coverage Test** (Review ▸ Coverage Test…). See
 [Coverage testing](/production/coverage-testing/).

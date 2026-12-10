@@ -71,13 +71,13 @@ see everywhere `@x` is used. Add a [driver](#coverage-drivers) and the test can 
 A beat marked **? (dead at one remove)** is gated on a value your story *does* set, but only on a
 beat that never played either. The row names the gate and the beat that would have to happen first,
 so two mysteries become one. Open that beat and ask why *it* never came up. A gate on a single flag
-is named as the flag (`@world.mood:armed`), not the whole property, because a property half the
-story writes always looks well fed. The gate can also be on the way in: when every jump into the
+is named as the flag (`@world.mood:armed`), not the whole property, because a property that half the
+story sets will always look as if something sets it, even when nothing sets the value the gate needs. The gate can also be on the way in: when every jump into the
 beat's block passes a condition, that condition gates the beat too, and the row says *gated on @x
-on the way in*, so the place to look is the jump. A writer with no line of its own (a scene's
-entry, a snippet that only jumps) is named by its scene or node.
+on the way in*, so the place to look is the jump. If the place that sets the value has no line of its own (a scene's
+entry, a snippet that only jumps), the row names its scene or node instead.
 
-That last one is deliberately cautious. Where the test can't be sure a writer never ran (the
+That last one is deliberately cautious. Where the test can't be sure the place that sets the value never ran (because the
 property is assigned wholesale rather than a flag at a time), it says nothing at all rather than
 guess. A wrong *"this can never happen"* is worse than silence.
 
@@ -91,8 +91,8 @@ common.
 
 ### Choices that ran dry
 
-If a choice ever ends up with **nothing the player can take and no fallback**, it silently
-steps past itself at runtime rather than dead-ending the game. That is easy to author by
+If a choice ever ends up with **nothing the player can take and no fallback**, it's silently
+skipped at runtime rather than dead-ending the game. That's easy to write by
 accident, so the test also **flags any choice it actually saw run dry**, with the run count and
 a click-through to the choice. Give such a choice a fallback option, or one unconditional
 option, to guarantee the player a way through. (Patterpad also warns about this statically, in
@@ -117,8 +117,8 @@ matters here is that a declared `@world` value gives the test a **default** to f
 a place to hang a driver.
 
 Where the game [shares its scopes](/setup/properties-and-data/#sharing-scopes-with-the-games-other-tools),
-the test also stands in the other editing tools' scopes a line names, such as the Storylet
-Engine's `@story`, from the defaults their files declare, so a story that reads them runs rather
+the test also fills in any of the other editing tools' scopes that a line names, such as the Storylet
+Engine's `@story`, using the defaults their files declare, so a story that reads them runs rather
 than being refused.
 
 ### Coverage drivers

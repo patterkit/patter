@@ -15,7 +15,7 @@ on playing from there.
 
 ## Play an address
 
-For the common case, one call does everything. It opens the flow if it does not exist yet, moves it
+For the common case, one call does everything. It opens the flow if it doesn't exist yet, moves it
 if it does, plays until the content stops, and hands you what played:
 
 ```js
@@ -27,12 +27,12 @@ for (const line of lines) speak(line.character, line.text);
 ```
 
 An **empty array** means that address had nothing left to give (an exhausted variation list, say),
-which is your cue to fall back to other content. An address that does not exist is an error, not an
+which is your cue to fall back to other content. An address that doesn't exist is an error, not an
 empty result, so the two never look alike.
 
 ### Name the flow, one per speaker
 
-The name is the important part, and it is worth understanding why.
+The name is the important part, and it's worth understanding why.
 
 A flow remembers things: which variation of a **shuffle** or a **once each** list it has reached, how
 many times it has visited each piece, and its own properties. `runFlow` **reuses** the flow with that
@@ -49,7 +49,7 @@ through the same written list separately.
 
 :::caution
 **`openFlow` does the opposite.** Opening a flow with a name that already exists **replaces** it with
-a fresh one, which starts that variation state over and closes the old flow. That is the right thing
+a fresh one, which starts that variation state over and closes the old flow. That's the right thing
 when you genuinely mean "begin again", but don't mix the two on one name by accident, or a speaker
 will keep repeating its first line.
 :::
@@ -102,19 +102,19 @@ An address that doesn't exist throws too. An empty string means the address had 
 
 ## Moving a flow you are already holding
 
-If you are driving a flow yourself, `goto` moves its cursor and leaves everything else alone:
+If you're driving a flow yourself, `goto` moves its cursor and leaves everything else alone:
 
 ```js
 const flow = engine.openFlow("main", { scene: "market" });
 // ...play for a while...
 if (!flow.goto("throne-room", "audience")) {
-  // The address did not resolve; the cursor has not moved.
+  // The address didn't resolve; the cursor hasn't moved.
 }
 ```
 
 Both parts of the address are **Game IDs** (an internal id works too). The block is **scene-scoped**,
-so it's looked up inside the scene you named, so two scenes can both have a block called `intro`
-without ambiguity. To move within the scene you are already in, pass that scene's address again.
+which means it's looked up inside the scene you named, and two scenes can both have a block called `intro`
+without ambiguity. To move within the scene you're already in, pass that scene's address again.
 Passing `"END"` as the scene ends the flow.
 
 ### What it does, exactly
@@ -128,11 +128,11 @@ Passing `"END"` as the scene ends the flow.
 
 Two things follow from it being a *game* action rather than a written one.
 
-It happens immediately. If a snippet was part-way through being delivered, its remaining lines are
-not played, and a choice waiting for the player is dropped. Interrupting is usually what you want;
-if it is not, finish reading the current content before you move.
+It happens immediately. If a snippet was part-way through being delivered, its remaining lines
+aren't played, and a choice waiting for the player is dropped. Interrupting is usually what you want,
+but if it isn't, finish reading the current content before you move.
 
-It moves, it does not reset. Variation, visit counts, and properties all carry on. A flow that had
+It moves the flow but doesn't reset it. Variation, visit counts, and properties all carry on. A flow that had
 run out of content resumes at the new address.
 
 ## Per engine
@@ -170,7 +170,7 @@ FPatterStep Stop;
 TArray<FPatterStep> Played = Flow->AdvanceToStop(Stop);
 ```
 
-All four engines agree on every behaviour above; the shared conformance corpus pins it.
+All four engines agree on every behaviour above, and the shared conformance corpus checks that they do.
 
 :::note
 In C++ the method is `gotoAddress` on the underlying engine core, because `goto` is a reserved word.
@@ -233,6 +233,6 @@ Engine->Rollback();    // or Engine->Commit()
 ## Finished flows
 
 Closing a flow (with `closeFlow`, by resetting the engine, or by replacing its name) **finishes**
-it. If you are still holding one, it is inert: advancing reports the end, and `goto` refuses to move
-it. This is deliberate, so a reference you forgot to drop cannot quietly keep running scene entry
+it. If you're still holding one, it's inert: advancing reports the end, and `goto` refuses to move
+it. This is deliberate, so a reference you forgot to drop can't quietly keep running scene entry
 effects and moving shared state behind your back.

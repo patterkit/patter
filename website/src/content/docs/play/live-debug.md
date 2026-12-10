@@ -17,8 +17,8 @@ where.
 
 The debug half is **observe-only**, so the game stays in control and the editor is a passive mirror.
 The link is a **loopback-only** WebSocket (`127.0.0.1`), so only processes on your own machine
-can reach it, and nothing leaves your machine. Web pages are refused too, unless they are served from
-your own machine (`localhost`), so a site open in your browser cannot connect and read your story.
+can reach it, and nothing leaves your machine. Web pages are refused too, unless they're served from
+your own machine (`localhost`), so a site open in your browser can't connect and read your story.
 
 > **Every engine ships a client** (JavaScript, Unity, Unreal, Godot), all speaking the same
 > `patterplay/debug@1` protocol below. Each is a **debug-only tool**, inert in a shipping build
@@ -40,7 +40,7 @@ by the **Play ▸ Live Link** menu item, which is ticked while the link is on).
    **green** and the editor starts following the cursor.
 3. Click the icon again (or untick the menu item) to stop.
 
-The icon's **colour** is the state, and hovering it spells the status out:
+The icon's **colour** shows the state, and hovering over it spells the status out:
 
 - **Grey** is off.
 - **Amber** is listening, waiting for a game.
@@ -53,8 +53,8 @@ for [live bundle refresh](#live-bundle-refresh) re-syncs itself: saving in Patte
 bundle straight into the running game, and a game that connects on an older build is sent the
 current one as soon as it says hello.
 
-When the game goes away, the playhead it was moving clears. The game's link reconnects by itself. Restart Patterpad, or turn the Live Link on after the game has
-started, and the game connects again within a few seconds: it tries after a second, then less often,
+When the game disconnects, the playhead it was moving disappears. The game's link reconnects by itself. Restart Patterpad, or turn the Live Link on after the game has
+started, and the game connects again within a few seconds. It tries after a second, then less often,
 up to every ten seconds, until it's back. Patterpad takes one game at a time, so a second game that
 connects takes the link, and the first stops trying until you switch its link off and on.
 
@@ -69,14 +69,14 @@ following, and clicking it lists every live flow with the scene each one is in.
 - **Pick a flow** to stay on it. Lines from the other flows don't move the editor. Choose **Most
   recent** to go back.
 - **When the flow you're following ends**, the editor moves to the flow that played most recently and
-  shows its current line straight away. A flow you picked counts as done when it ends, and following goes
-  back to the most recent.
+  shows its current line straight away. When a flow you picked ends, the picker goes back to
+  **Most recent**.
 
 Flows are grouped by the part of their name before the first slash, so `patterstage/gate/talk` is
 listed as `gate/talk` under **patterstage**. Hover a flow for its full name.
 
 When the game reports the option a player took, the editor moves the playhead onto that option's
-prompt. As play moves on, the prompt keeps the small dot every line the game passes leaves behind, so
+prompt. As play moves on, the prompt keeps the small dot that marks each line the game has passed, so
 you can see which way the conversation went.
 
 ## Live bundle refresh
@@ -91,7 +91,7 @@ Two tiers, picked automatically:
 
 - **Text-only edits** swap the string tables in place. Patterplay restarts nothing and touches no state;
   under Patterstage, the line playing starts again with its new words.
-- **Structural edits** carry the whole run across (a save and load behind the scenes). Position is re-found
+- **Structural edits** carry the whole run across (a save and load behind the scenes). The position is found again
   by id, so lines inserted or reordered before the cursor neither replay nor shift where you are; an
   option you deleted drops out of an open choice; content deleted under the cursor is skipped and
   play continues from the nearest survivor.
@@ -127,7 +127,7 @@ In Unreal, set `Link->OnBundle`, which fires on the game thread. Load with
 `UPatterBundle::LoadFromString(Data)`, apply with `Engine->ApplyLiveBundle(NewBundle)` (the engine
 object and every `UPatterFlow` handle swap in place and stay valid), then `Link->SetBuild(Build)`.
 A C++ host that plays the core `patter::Engine` directly calls `patter::applyLiveBundle(Engine, Current, Next)`
-(`Patter/LiveBundle.h`) instead: it picks the tier by the same rule and hands back the engine to keep using.
+(`Patter/LiveBundle.h`) instead. It picks the tier by the same rule and hands back the engine to keep using.
 
 In Godot, connect the link's `bundle_pushed(build, data)` signal. Apply with
 `engine.apply_live_bundle(data)` (re-bind flow handles on a `"structure"` result), then
@@ -145,8 +145,8 @@ draws happen before the cursor naturally changes later draws.
 A pushed bundle lives only in the running game. The next run, and your engine's editor (its pickers
 and checks), still read the bundle you last published, so **publish to keep the edit**
 (**Publish ▸ Publish Bundle**, see [Publishing](/patterpad/publishing/)). While the game is running
-edits you haven't published, **Unpublished edits** shows beside the Live Link icon, and it clears
-once you publish.
+edits you haven't published, **Unpublished edits** shows beside the Live Link icon, and it goes
+away once you publish.
 
 ## Play in game
 
@@ -154,17 +154,17 @@ With a game connected, a writer can jump straight into any conversation: right-c
 and pick **Play in game**, or put the caret in it and use **Play ▸ Play Block in Game**. Patterpad saves
 first, so the game has what the writer sees, then asks the running game to start that block now. **Play
 in game, taking over** asks the game to stop what's playing first, so the block needn't wait for a quiet
-moment. What that stops is the game's to decide (Patterstage stops everything playing on that
+moment. The game decides what that stops (Patterstage stops everything playing on that
 director). The game's answer shows in a note: the block started, or why it didn't.
 
-What "start this block" means is the game's to decide: which characters say the lines, whether the player
-takes part, what a busy speaker does. Patterplay hands the request over and carries the answer back.
-Patterstage does all of this for you, and asks as the game itself would. If one of the game's triggers
-asks for that block, the request is made as the trigger has it (its requester, bindings, broadcast, and
-type); otherwise it has no requester, and the player's speaker is bound to the player character only
-when the block has lines for them. So a `once` line is spent on the memory it would use in play: the
-trigger's requester's, or, with no trigger, that block's own. A game of your own handles it like this,
-in JavaScript:
+The game also decides what "start this block" means: which characters say the lines, whether the player
+takes part, and what a busy speaker does. Patterplay hands the request over and carries the answer back.
+Patterstage does all of this for you, and makes the request just as the game itself would. If one of the
+game's triggers asks for that block, Patterstage makes the request the way that trigger has it (its
+requester, bindings, broadcast, and type). Otherwise the request has no requester, and the player's speaker
+is bound to the player character only when the block has lines for them. That way a `once` line is used up
+in the same memory it would use in play, which is the trigger's requester's or, with no trigger, the
+block's own. In a game of your own, you handle the request like this in JavaScript:
 
 ```js
 const link = createDebugLink({
@@ -182,8 +182,8 @@ const link = createDebugLink({
 });
 ```
 
-Answer at once or a frame or more later, from the game thread; Patterpad waits a few seconds, and an
-answer after that is ignored. `reason` is a short code, and any code passes through: Patterpad has plain
+You can answer at once or a frame or more later, from the game thread. Patterpad waits a few seconds and
+ignores an answer after that. `reason` is a short code, and any code passes through. Patterpad has plain
 words for `busy`, `unknownBlock` (the game doesn't have that block), `staleBuild` (the game is on an older
 bundle), and `unhandled`, and shows any other code as it is. Put the specifics in `detail`. The ids are
 the bundle's opaque model ids, as everywhere on the link.
@@ -207,7 +207,7 @@ Every engine's client has the same shape: open it with the build id, tell it whe
 report the position after each `advance()` / `choose()`, and tell it when a flow closes. It never
 throws into your game loop, and if Patterpad isn't listening every call is a no-op.
 
-**JavaScript**: `@patterkit/play-helpers` ships `createDebugLink`:
+**JavaScript.** `@patterkit/play-helpers` ships `createDebugLink`:
 
 ```js
 import { createDebugLink } from "@patterkit/play-helpers";
@@ -227,14 +227,14 @@ link.observe("main", flow.currentScene, step.id ?? null, step.type);
 link.flowClosed("main");            // ...and when the flow ends
 ```
 
-**`observe` is the only call you must make.** It carries the flow's id, so a flow the link has not
-seen announces itself on its first step: forgetting `flowOpened` costs you the flow's row in the
-follow list until it moves, not for the whole session. `flowOpened` is still worth calling for a flow
+**`observe` is the only call you must make.** It carries the flow's id, so a flow the link hasn't
+seen yet announces itself on its first step. If you forget `flowOpened`, you lose the flow's row in
+the follow list only until the flow moves, not for the whole session. `flowOpened` is still worth calling for a flow
 that exists before it says anything, and `flowClosed` still matters, since nothing else tells the
 editor a flow has finished.
 
-**Unity.** `new PatterDebugLink(...)`. Wire it behind `#if UNITY_EDITOR || DEVELOPMENT_BUILD` so it
-is stripped from a release player build:
+**Unity.** `new PatterDebugLink(...)`. Wire it behind `#if UNITY_EDITOR || DEVELOPMENT_BUILD` so it's
+stripped from a release player build:
 
 ```csharp
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -246,7 +246,7 @@ _link.Observe("main", flow.CurrentScene, step.Id, PatterDebugLink.TypeName(step.
 ```
 
 **Unreal.** `FPatterDebugLink::Create(...)`. It compiles to no-ops in a Shipping build (the
-WebSockets dependency is dropped there), so it is safe to leave in:
+WebSockets dependency is dropped there), so it's safe to leave in:
 
 ```cpp
 Link = FPatterDebugLink::Create(Engine->BuildId(), TEXT("My Game"));
@@ -256,7 +256,7 @@ Link->Observe(TEXT("main"), Flow->CurrentScene(), Step.Id, FPatterDebugLink::Typ
 ```
 
 **Godot.** A `PatterDebugLink` node. It only opens the link in a debug build
-(`OS.is_debug_build()`), so it is inert in a release export:
+(`OS.is_debug_build()`), so it's inert in a release export:
 
 ```gdscript
 var link := PatterDebugLink.new(engine.build_id(), "My Game")
@@ -266,9 +266,9 @@ link.flow_opened("main")
 link.observe("main", flow.current_scene(), step.get("id", ""), step["type"])
 ```
 
-Each link also says what it is doing, which matters because from inside a running game "the editor
-isn't listening" and "I never attached" look the same: its state (`connecting`, `connected`, or
-`closed`), the build it handshook with, and the address it dials. That's `link.state`, `link.build`,
+Each link also tells you what it's doing, which matters because, from inside a running game, "the
+editor isn't listening" and "I never attached" look the same. It reports its state (`connecting`,
+`connected`, or `closed`), the build it handshook with, and the address it dials. That's `link.state`, `link.build`,
 and `link.url` in JavaScript, `State`, `Build`, and `Url` in Unity, `State()`, `Build()`, and `Url()` in
 Unreal, and `state()`, `build()`, and `url()` in Godot.
 
@@ -307,9 +307,9 @@ The game answers `play` with:
 
 Send `hello` first; the editor reads the build + flow list from it before honouring any frames. When
 the socket closes, try again after 1 second, doubling to at most 10 seconds, and back to 1 second
-once a hello goes; each new socket says `hello` again, with the open flows. Queue frames only while
-the first socket connects. The one close not to retry is code `4000` (`"replaced"`): the editor sends
-it when another game connects. The
+once a hello is sent; each new socket says `hello` again, with the open flows. Queue frames only while
+the first socket connects. The one close not to retry is code `4000` (`"replaced"`), which the editor
+sends when another game connects. The
 ids are the bundle's **opaque model ids**: the same ones every runtime already exposes on its step
 result and `currentScene`. The server binds to `127.0.0.1` only, so no pairing token is needed. It refuses a connection whose
 `Origin` header names any host but `localhost`, `127.0.0.1` or `::1`; a native client sends no `Origin`,

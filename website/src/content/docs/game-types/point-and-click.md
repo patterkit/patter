@@ -21,7 +21,7 @@ integration with cutscene animation.
 Write a scene per room and a block per hotspot and verb, such as `look-desk`, `use-desk`, and `talk-barman`.
 When the player clicks, your game builds the address from the verb and the target and
 [plays it](/play/navigation/#play-an-address) with `runFlow`. Keep one flow name per hotspot or character, so
-each one remembers its place: which look comes next, and which topics have been asked.
+each one remembers its place, such as which look comes next and which topics have been asked.
 [Name the flow, one per speaker](/play/navigation/#name-the-flow-one-per-speaker) explains why.
 
 An address that doesn't exist is an error, so your game needs to know which ones do. Read the scene's blocks
@@ -31,7 +31,7 @@ combination, play a generic one, such as `use-default`, with "I can't use that" 
 ## A look that changes the second time
 
 Put the lines in a [`sequence`](/format/choices-and-logic/#selectors). Sequential with `stick` gives a fresh
-line on each look and keeps the last one. Shuffle with `repeat` suits a generic "That won't work" that shouldn't
+line on each look, then keeps repeating the last one. Shuffle with `repeat` suits a generic "That won't work" that shouldn't
 sound the same every time.
 
 ```
@@ -56,7 +56,7 @@ ROSA: None of my keys fit this lock.
 ```
 
 Your game reads `@world.cellar_open` and opens the door. The inventory, and which combinations work, stay in
-your game: Patter reads them as [`@world` properties](/play/world-properties/) and only writes the ones you mark
+your game. Patter reads them as [`@world` properties](/play/world-properties/) and only writes the ones you mark
 writable.
 
 ## Hub conversations
@@ -66,7 +66,7 @@ to the list until they say goodbye. In Patter the hub is a block holding a
 [`choice`](/format/choices-and-logic/#choices-and-options), and each option ends with a
 [jump](/format/structure/#jumps) back to that block.
 
-- **Asked questions go.** Options are once-only by default, so a topic disappears once it's been asked.
+- **Asked questions disappear.** Options are once-only by default, so a topic disappears once it's been asked.
 - **New topics turn up.** An option with a condition appears when it passes: after the player has seen the
   initials, found the photo, or heard a name somewhere else.
 - **Some topics stay.** Mark an option sticky to keep it, such as "Tell me about the town again".
@@ -86,8 +86,8 @@ to the list until they say goodbye. In Patter the hub is a block holding a
 ```
 
 The next time the player talks to the barman, your game plays the hub again, and only the topics they haven't
-asked, plus any new ones, are offered. A greeting block before the hub can change with how often you've
-visited, using `visits()`, which counts within the flow it's asked in (`patter_visits()` counts across every
+asked, plus any new ones, are offered. A greeting block before the hub can change with how often the player
+has visited, using `visits()`, which counts within the flow it's asked in (`patter_visits()` counts across every
 flow).
 
 ## What stays in your game

@@ -57,7 +57,7 @@ in place stays a plain folder.)
 Check structure, expressions, interpolation, encoding, the localisation files, a stale bundle, and
 unresolved merges. It warns, naming the scene, when a scene's text has become
 [action](/production/localisation/#what-gets-translated) since its translations were imported, or
-stopped being action. Exit **1** if anything is wrong: the command to gate a PR on. A choice that can run
+stopped being action. Exits **1** if anything is wrong, so it's the command to gate a PR on. A choice that can run
 dry is a warning, as in Patterpad, and never fails the run. A bundle counts as stale when it no longer
 matches the source or is not strict JSON, wherever the project writes it. Where the game
 [shares its scopes](/setup/properties-and-data/#sharing-scopes-with-the-games-other-tools),
@@ -70,7 +70,7 @@ scope differing from `game.scopes.json` is a warning, printed as one, which neve
 Rewrite Patter source (`.patterflow`, `.patterloc`, `.patterx`, `.patterproj`) to canonical form. A
 folder means every shard in that project; any other file is left alone, so the bundle and the
 scopes files stay the strict JSON a game reads, and `patter format $(git ls-files)` is safe. `--check`
-reports what *would* change and writes nothing, exiting **1** if anything differs: a CI formatting gate.
+reports what *would* change and writes nothing, exiting **1** if anything differs, which makes it a CI formatting gate.
 
 ## Build & play
 
@@ -78,12 +78,12 @@ reports what *would* change and writes nothing, exiting **1** if anything differ
 Compile to a `.patterc` bundle (a single JSON file). Defaults to the project's configured
 output, else `patter-dist/<name>.patterc` beside the project folder, where Patterpad's **Publish Bundle**
 writes too; `-o -` writes to stdout. `--ids` builds an IDs-only bundle (ships no strings);
-`--source-debug` is IDs-only but embeds the source language for debug playback. A project
-`validate` finds errors in (a jump to nowhere, a condition that doesn't parse) is refused, with the
+`--source-debug` is IDs-only but embeds the source language for debug playback. If `validate` finds
+errors in the project (a jump to nowhere, a condition that doesn't parse), the export is refused and the
 problems listed; `--allow-invalid` builds it anyway, for looking at, never for shipping. Where the game
-shares its scopes, it also writes `game-scopes/patter.scopes.json`, and only when its content would
-change, and in an **Audio Folders** project the `patteraudio.json` manifest beside the audio (neither
-with `-o -`). The manifest names only voice clips whose line is in the project.
+shares its scopes, it also writes `game-scopes/patter.scopes.json`, but only when its content would
+change. In an **Audio Folders** project it also writes the `patteraudio.json` manifest beside the audio.
+It writes neither with `-o -`. The manifest names only voice clips whose line is in the project.
 
 `--audio-manifest-out file` writes the audio manifest there instead of beside the audio: a shipping
 manifest, in your build folder, whose files are still named relative to the audio root.
@@ -93,16 +93,16 @@ no file you didn't package; it needs `--audio-manifest-out`, so the development 
 ### `patter export-script [path] [-o file.pdf|.docx]`
 Export a **readable screenplay** of the script + flow: dialogue, text, choices (with their
 conditions / flags), and jumps, in reading order, with a speaker qualifier in the cue (`TAM (O.S.)`).
-Format follows the extension; default
-beside the bundle, as `<name>.pdf`. The PDF embeds its fonts and covers any script or emoji; the `.docx`
+The extension sets the format, and the
+default is `<name>.pdf` beside the bundle. The PDF embeds its fonts and covers any script or emoji; the `.docx`
 uses fonts every computer has, so Word opens it without a missing-font warning. The document's layout is described on [Building & shipping](/setup/building-and-shipping/).
 
 ### `patter export-html [path] [-o file]`
 Export a single self-contained, **playable** `.html`: the runtime, the whole story, and
 a reader UI inlined, so it plays offline in any browser with no server, timed by a reading estimate
 and the writer's pauses, with a Speed control. Hand one file to a
-stakeholder. Defaults to beside the bundle, as `<name>.html`; `-o -` writes to stdout. Refused, like `export`,
-for a project `validate` finds errors in. Reads in the project's
+stakeholder. Defaults to `<name>.html` beside the bundle; `-o -` writes to stdout. Like `export`, it refuses
+a project that `validate` finds errors in. The page reads in the project's
 source language, as [Building & shipping](/setup/building-and-shipping/) describes.
 
 ### `patter play [path]`
@@ -112,9 +112,9 @@ window). Choices come from `--choices a,b,c` (option ids taken in order; otherwi
 eligible is picked). Also `--scene id`, `--block id`, and `--seed N`. A line with a speaker qualifier
 prints it after the name, `TAM (O.S.): …`. Exits **1** if the playthrough
 didn't reach the end, or if a condition or effect failed on the way (the engine plays on past it, and
-the transcript marks it with `!`): a completion gate for CI. A line that names another engine's scope
-(`@story.act`) plays where the game shares its scopes, standing that engine in from its file's
-defaults; without the folder it is refused, since Patter is playing alone.
+the transcript marks it with `!`), which makes it a completion gate for CI. A line that names another
+engine's scope (`@story.act`) plays where the game shares its scopes, using the defaults in that engine's
+file in place of the engine itself; without the folder it is refused, since Patter is playing alone.
 
 ### `patter coverage [path]`
 Narrative coverage: play the story many times with random choices and tally how often each
@@ -131,7 +131,7 @@ of running. The same check has a window in Patterpad (**Review ▸ Coverage Test
 Find the line (or node) a query names and print where it lives + what it says. The query can be an
 opaque **`id`** (e.g. from a locale string, an audio filename, or a runtime log), a **Game ID** address,
 or a scene/block **name**. Each hit prints `id  [kind]  Game-ID  Scene > Block  «text»  (file)`, so an
-an id resolves straight to the line it refers to.
+id resolves straight to the line it refers to.
 
 ### `patter usage <query> [path]`
 Find every node that references a property: in a **condition**, an **effect**, or **interpolated
@@ -215,8 +215,8 @@ with Other Tools** does: makes the game's `game-scopes/` folder (in `--at`, else
 version-control root above the project) with `patter.scopes.json` and a `game.scopes.json` holding
 the project's game scopes, which the project keeps as its synced copy. A folder another tool
 already made is joined, not replaced: its `game.scopes.json` keeps every scope it holds and gains only
-the ones it lacks. When looking up from the project wouldn't find the folder, the project names it in
-`gameScopes`.
+the ones it lacks. If the folder isn't anywhere a search up from the project would find it, the project
+records where it is in `gameScopes`.
 
 ### `patter pack [path] -o file` / `patter unpack <file> -o dir`
 Pack a project into a portable `.patterpack`, or explode one back into source shards.
@@ -226,7 +226,7 @@ folder, `pack` carries a snapshot of it and `unpack` writes that into `game-scop
 project; `unpack --merge` never writes the snapshot back, but when the returned pack changed World
 properties it writes that change to your `game.scopes.json` and prints a `game scopes:` line.
 
-A pack may come from outside the team, so `unpack` writes only what a pack of Patter's carries: the
+A pack may come from outside the team, so `unpack` writes only what Patter itself puts in a pack: the
 source shards, the game's scopes files, and open handoff records. Any other file in it is named in a
 warning and left unwritten, and a pack holding a dot-file or dot-folder (`.git/config`, say) is refused
 outright. `unpack` also refuses a folder that already holds a different project. `unpack --merge`

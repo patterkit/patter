@@ -6,20 +6,20 @@ sidebar:
 ---
 
 A Patter project is **plain text files**, so it lives in whatever version-control system your
-team already uses. Patterpad doesn't replace your VCS, it *works with* it, so authors don't
+team already uses. Patterpad doesn't replace your VCS. It *works with* it, so authors don't
 overwrite each other and a CI pipeline sees exactly what the editor does.
 
 ## Choosing a system
 
 Pick the VCS when you **create the project**, or change it later in **Project Settings ▸
-General**. Patter supports the four common in games:
+General**. Patter supports the four that are common in games:
 
 - **git** and SVN are merge-based, so everyone edits and changes merge together. Because Patter splits
   the story into one file per scene, and those files are clean and line-by-line, an ordinary text
   merge is enough.
 - **Perforce** and Plastic SCM are lock-based, so a file is checked out (and often locked to one
   person) before editing. Patterpad understands this and checks files out when you save.
-- The none option is a plain project on disk with no version-control features at all.
+- With **none**, the project is plain files on disk with no version-control features at all.
 
 Patter drives these through their **own command-line tools** (`git`, `p4`, `cm` for Plastic,
 `svn`), rather than reimplementing each one. So the CLI for the system you pick needs to be
@@ -61,8 +61,8 @@ merging line by line, it merges by each node's **id**:
   side.
 - Editing **different fields** of the same node (one changes a condition, one rewrites the line)
   combines cleanly.
-- A **real** clash, the same line edited two different ways, or one node moved to two different
-  places, is flagged rather than guessed at.
+- A **real** clash (the same line edited two different ways, or one node moved to two different
+  places) is flagged rather than guessed at.
 
 Patter wires this into your VCS for you. On **git** it registers a merge driver, and on
 **Perforce / Plastic / SVN** a merge tool (`patter init` writes the config and prints the one-time
@@ -77,9 +77,9 @@ can't be built or shipped by accident.
 
 To resolve one in Patterpad, use the banner that appears while the project holds clashes, or
 **File ▸ Resolve Clashes…**: for each clash, **Keep mine**, **Take theirs**, or **Edit** it by hand
-and then **Mark resolved**. Each is a step Edit ▸ Undo takes back, and the `.patterconflict` file goes
-with a shard's last clash. Without Patterpad, make the content right, remove its entry from
-`unresolved`, and delete the `.patterconflict` file.
+and then **Mark resolved**. You can take back each of these with Edit ▸ Undo, and the `.patterconflict`
+file goes away when you resolve a shard's last clash. Without Patterpad, fix the content by hand, remove
+its entry from `unresolved`, and delete the `.patterconflict` file.
 
 ## Same rules for automation
 

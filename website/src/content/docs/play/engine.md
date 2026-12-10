@@ -15,7 +15,7 @@ ports mirror this same shape.
 
 The **`Engine`** owns the world, meaning the bundle, shared global state, and every running
 flow. A **`Flow`** is one independent position through the story, with its own cursor,
-PRNG, and per-flow state. Many flows can run at once over the same data, sharing the
+PRNG, and per-flow state. Many flows can run at once over the same data and the same
 shared state; that's how you'd run two NPCs from one project. **One live instance, one
 shared state**, and no whole-story copy per branch.
 
@@ -49,8 +49,8 @@ that line plays anyway), `hostScopes` (the scopes your game binds, such as
 [`@world`](/play/world-properties/)), `onError` (see [When something goes wrong](#when-something-goes-wrong)),
 and `log` (the [decision log](#why-that-line)).
 There's also an `rng` override, but for resumable, save-safe runs use the built-in
-seeded PRNG. An option the engine doesn't take, a mistyped key, say, is reported rather than ignored in
-silence.
+seeded PRNG. If you pass an option the engine doesn't take (a mistyped key, say), it's reported rather than
+silently ignored.
 
 ### Opening a flow
 
@@ -94,7 +94,7 @@ engine.runText(scene, block?, { flow?, separator? })   // -> one string
 
 Plays the address and returns its text beats as one string, joined with `separator` (a newline
 by default), for a letter, a book page, or a sign. It's a convenience wrapper around `runFlow` that
-keeps only the text: game events are skipped, and for game data or tags, use `runFlow` and read the
+keeps only the text. Game events are skipped, so for game data or tags, use `runFlow` and read the
 beats yourself. With no `flow`, it
 plays on a throwaway flow that's never registered or saved, so the same address reads the same
 each time; name a `flow` to reuse it as `runFlow` does. A line of dialogue, a choice, or an
@@ -108,8 +108,8 @@ address that doesn't resolve throws. See [Host navigation](/play/navigation/#sho
 - **`flow.getChoices()`**: the options of a pending choice, as `advance()` delivers them.
 - **`flow.stepFor(beatId)`**: the step this flow would deliver for that line or text beat right now, as
   `advance()` would give it (in the current language, with this flow's values filled in, closed captions applied,
-  and the speaker's names and label), without moving the flow or running anything. For a game that keeps lines by
-  id and shows them again, after a load or a language switch. Undefined for an id that isn't a beat or an option's
+  and the speaker's names and label), without moving the flow or running anything. It's for a game that keeps lines by
+  id and shows them again after a load or a language switch. Undefined for an id that isn't a beat or an option's
   prompt. Every runtime has it (`StepFor` in C# and Blueprint, `step_for` in GDScript).
 - **`flow.choose(id)`**: pick an eligible option by id, and the next `advance()` runs it.
   It throws if there's no pending choice, or the id is unknown or ineligible.
@@ -141,21 +141,21 @@ lines, which are static. `characterName` is the localised character name; if a c
 has none, it's absent and you fall back to the character ID in `character`. **`qualifier`** is the line's
 [speaker qualifier](/setup/cast/#speaker-qualifiers), by its `gameId` (`"vo"`, `"os"`,
 `"radio"`, or one of the project's own), and **`qualifierName`** is its shown name (`V.O.`),
-localised as `characterName` is. Both are absent when the line has none, and on a line
-[closed captions](/play/closed-captions/) silence. What a qualifier means is your game's: play a
+localised as `characterName` is. Both are absent when the line has none, and on a line that
+[closed captions](/play/closed-captions/) silence. What a qualifier means is up to your game. You might play a
 `vo` line from a non-positional voice, say, or put a filter on a `radio` one.
 
 **`speakerLabel`** is the name to show for the speaker, localised and ready to display: `You (V.O.)`, or
 the label the writer gave that character with that qualifier ("Your thoughts"), or with no qualifier
 the character name (the character ID when there's none). Show it as the speaker's name rather than
-putting `characterName` and `qualifierName` together yourself: how they combine is the writer's and the
-translator's (see [How a qualified speaker is shown](/setup/cast/#how-a-qualified-speaker-is-shown)). It's
+putting `characterName` and `qualifierName` together yourself, because how they combine is up to the writer and the
+translator (see [How a qualified speaker is shown](/setup/cast/#how-a-qualified-speaker-is-shown)). It's
 absent when the line has no speaker, on a silenced line, and in IDs-only mode.
 
 **`action`** is `true` on a text step that is **action**: a direction for whoever stages the scene
 (`MARA turns away.`), not words for the player. A dialogue scene's text is action unless the project
 localises it (see [What gets translated](/production/localisation/#what-gets-translated)). Use it to
-stage the moment, a look, a move, a camera cut, rather than show it as on-screen text. Its `text` is
+stage the moment (a look, a move, a camera cut) rather than show it as on-screen text. Its `text` is
 the source language in every locale, since action isn't translated. The field is absent on shown text,
 and a replayed option prompt is never action.
 
@@ -163,7 +163,7 @@ and a replayed option prompt is never action.
 beat's own value and the defaults above it (0.6 when nothing sets one). Negative means the next beat
 starts that long before this one ends, so a line or text beat straight after it cuts in on it. A
 snippet's last line or text beat is never negative, since what follows it isn't certain. A spoken
-option prompt's `padAfter` times the reply, and is never clamped. When your game times lines itself,
+option prompt's `padAfter` sets when the reply starts, and is never clamped. When your game times lines itself,
 these are the rules the writer expects:
 
 - Start the next line `padAfter` after this one ends, but never before this line itself started.
@@ -188,8 +188,8 @@ IDs-only bundle there's no text, so pass your own main-language text and locale,
 
 The estimate weighs the line's characters, each code point once: a Chinese or Japanese Han character weighs 3,
 kana 2, a Korean Hangul syllable 2.5, a soft hyphen nothing, and anything else 1, spaces and punctuation included.
-A line is timed at 14 weighted characters a second times the speed. It's meant to be close enough, not exact: a
-line that has to be timed exactly needs a recording. The locale is passed for the future: nothing reads it yet.
+A line is timed at 14 weighted characters a second times the speed. It's meant to be close enough, not exact, so a
+line that has to be timed exactly needs a recording. The locale is passed in for the future, though nothing reads it yet.
 
 That's how long a line takes to say, not how long its text needs to be read. If you show lines as subtitles or
 overhead text, keep each one up for at least **`SUBTITLE_READING_MIN`** (1.5 seconds; Unity
@@ -197,12 +197,12 @@ overhead text, keep each one up for at least **`SUBTITLE_READING_MIN`** (1.5 sec
 a shorter line ends, overlapping the next line if you must. The line itself still ends when it's said, so a quick
 exchange stays quick.
 
-Patterplay doesn't break a line into syllables or vowels to move a mouth: **Patterstage**, the dialogue manager
-over Patterplay, carries its own speech units for that, and lays them over a line's length, a recording's or this
-estimate.
+Patterplay doesn't break a line into syllables or vowels to move a mouth. **Patterstage**, the dialogue manager
+built over Patterplay, has its own speech units for that, and spreads them over the line's length, whether that
+comes from a recording or this estimate.
 
-A **`ChoiceOption`** is `{ id, prompt?, eligible, gameData? }`: ineligible options are still present
-(greyed) unless they're secret; pass `id` to `choose()`. Its `prompt` is `{ kind, text, padAfter }`,
+A **`ChoiceOption`** is `{ id, prompt?, eligible, gameData? }`. Ineligible options are still present
+(greyed) unless they're secret, and you pass `id` to `choose()`. Its `prompt` is `{ kind, text, padAfter }`,
 where `kind` is `"line"` or `"text"` and `padAfter` is the pause before the reply, for a game that voices
 the prompts itself; a line prompt adds `character`, `characterName`, `direction`, `qualifier`,
 `qualifierName`, and `speakerLabel` when they're set. With `replayPromptOnChoose`, the chosen prompt comes back as the
@@ -216,12 +216,12 @@ in a loaded save shows in the language of the engine that loaded it. The one exc
 prompt: with `replayPromptOnChoose`, it's spoken back exactly as the choice showed it, in that language,
 since that's what the player picked.
 
-**`tags`** is the beat's accumulated author tags (its own plus every ancestor's), absent when empty:
-see [Tags at runtime](/play/tags/).
+**`tags`** is the beat's accumulated author tags (its own plus every ancestor's), absent when empty
+(see [Tags at runtime](/play/tags/)).
 
 **`gameData`** on a step, an option, or an [outline](/play/structure/) entry is your game's own copy,
 flags lists included, so changing it changes nothing the engine hands out next. **`extensions`** is
-different: it's the bundle's own data, handed over as it is, since an extension's data can be large and
+different. It's the bundle's own data, handed over as it is, because an extension's data can be large and
 is its runtime's to read. Treat it as read-only.
 
 #### Why a flow ended
@@ -251,7 +251,7 @@ property values) are read and written on a `Flow`. A write must fit the property
 number for a number, one of an enum's values (or `""` when that's the enum's own default), flags the
 property lists, one of a quality's stages. One that doesn't fit, or that names a property the content
 doesn't declare, throws and changes nothing. The message says what the property takes:
-`"@patter.gold" takes a number; "lots" doesn't fit`. Another engine's scope is that engine's to check.
+`"@patter.gold" takes a number; "lots" doesn't fit`. Checking another engine's scope is up to that engine.
 The
 [`@patterkit/play-helpers`](/play/integration/) package adds conveniences like
 `setProperties(engine, { "@hp": 10 })`.
@@ -287,16 +287,16 @@ A condition or effect can fail while the story plays, in ways the compiler can't
 zero, a value from your game of an unexpected type, or the story setting a `@world` value your game
 marks read-only. The story never stops for one. A failing condition counts as false, so its line,
 option, or branch is skipped, and a failing effect is skipped while the rest of its list still runs.
-Every runtime does the same.
+Every runtime handles these problems the same way.
 
 The engine also carries on past three other kinds of problem, and reports them the same way:
 
 - **`setup`**: how the engine was set up. A locale the bundle doesn't have (it uses the
   [nearest one](/play/localisation/#which-locale-is-used)), a host scope bound under a token the bundle
-  doesn't declare (when only the case differs, the report names the declared spelling: tokens are
-  case-sensitive, so `World` is never `world`), or an engine option it doesn't take. These belong to no
-  flow, so `flow` is `""`, and `node` is the locale, token, or option at fault. One found while the engine
-  is being built is reported as the constructor ends, so your handler hears it.
+  doesn't declare (when only the case differs, the report names the declared spelling, since tokens are
+  case-sensitive and `World` is never `world`), or an engine option it doesn't take. These belong to no
+  flow, so `flow` is `""`, and `node` is the locale, token, or option at fault. A problem found while the engine
+  is being built is reported once the constructor finishes, so your handler still hears it.
 - **`save`**: a load whose place has gone from the build, as after a patch that deleted the line a
   player saved at. The flow resumes at the nearest safe point (see
   [Loading a save into an edited build](/play/integration/#loading-a-save-into-an-edited-build)), and `node`
@@ -305,7 +305,7 @@ The engine also carries on past three other kinds of problem, and reports them t
   there: a hub whose options have all been used, say, with no fallback. `node` is the choice. A dry choice
   that play carries on past is the usual "ask until there's nothing left, then move on", and isn't reported.
 
-Each is reported, so none is silent. Pass `onError` to hear about it: it receives the flow, the kind
+Each is reported, so none is silent. Pass `onError` to hear about it. It receives the flow, the kind
 (`condition`, `effect`, `best-match`, `setup`, `save`, or `dry-choice`), the node, the expression's source when there
 is one, and a message. With the decision log on, each is also a `diagnostic` entry in it.
 

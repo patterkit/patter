@@ -43,15 +43,15 @@ Update Audio Manifest**), Patterpad writes a small sidecar next to your audio, `
 Each beat maps to the **winning** file (highest recorded rung), as a path relative to your audio root.
 It's a **sidecar**, never baked into the `.patterc`, so new voice clips don't force a story rebuild.
 
-To ship: drop the audio folder (subfolders + `patteraudio.json`) wherever your engine reads data, then
-point a resolver at it. The resolver **resolves a path; it does not play** the audio: playback is
+To ship it, drop the audio folder (subfolders + `patteraudio.json`) wherever your engine reads data, then
+point a resolver at it. The resolver **resolves a path; it does not play** the audio. Playback is
 engine-native (and can't be portable), but the part teams get stuck on, finding the right file, is done
 for you.
 
 ## Wire it into your game
 
-Each engine has the same tiny resolver: build it from the manifest + the base path where you deployed
-the audio, then `resolve(beatId)` returns the full path/URL (or nothing when a line has no recording).
+Each engine has the same tiny resolver. You build it from the manifest and the base path where you deployed
+the audio, and then `resolve(beatId)` returns the full path/URL (or nothing when a line has no recording).
 
 **JavaScript** (`@patterkit/play-helpers`):
 
@@ -82,8 +82,8 @@ FString Path = Audio->Resolve(Step.Id);                    // full path, or empt
 ```
 
 Unreal plays sound assets rather than loose files, so if you import your voice clips into the project, the resolver
-can find the asset for you: `SoundAsset(BeatId, ContentRoot)` returns a soft pointer to the asset the import made
-of the beat's voice clip (under `/Game/<ContentRoot>/`, mirroring the folders), and `LoadSound` loads it there and then.
+can find the asset for you: `SoundAsset(BeatId, ContentRoot)` returns a soft pointer to the asset that the import made
+from the beat's voice clip (under `/Game/<ContentRoot>/`, mirroring the folders), and `LoadSound` loads it there and then.
 A bigger game loads the soft pointer asynchronously itself.
 
 ```cpp
@@ -103,9 +103,9 @@ if path != null: my_player.stream = load(path)
 ## Notes
 
 Every engine resolves rather than plays. It returns a path/URL and you load and play it your way.
-That boundary is deliberate, audio playback isn't portable, but resolution is.
+That boundary is deliberate, because audio playback isn't portable but resolution is.
 
-No search is shipped. The winner is chosen at build time, so the runtime just does a map lookup.
+There's no search in your game. The winner is chosen at build time, so the runtime just does a map lookup.
 
 A line with no recording is fine. `resolve` returns null / empty for a beat with no voice clip, so you can
 fall back to on-screen text or silence.

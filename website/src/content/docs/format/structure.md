@@ -57,8 +57,8 @@ A group is a container with a condition and an optional **selector** (see
 [Choices & logic](/format/choices-and-logic/)). Groups nest as deep as you like, so one
 group's condition can turn a whole subtree on or off.
 
-A snippet is the only leaf, and the smallest playable unit, zero or more beats played as
-one, optionally followed by a jump. Nothing is re-evaluated *inside* a snippet. The seam
+A snippet is the only leaf and the smallest playable unit. It's zero or more beats that
+play as one, optionally followed by a jump. Nothing is re-evaluated *inside* a snippet. The seam
 *between* snippets is the only place interaction can happen.
 
 ## Beats
@@ -91,7 +91,7 @@ option's prompt is never action. See
 [What gets translated](/production/localisation/#what-gets-translated).
 
 A game event is an instruction to the engine with **no visible words**. It carries only Game
-Data the host reads when the beat plays, so it can play a sound or move a camera. Game event
+Data, which your game reads when the beat plays so it can play a sound or move a camera. Game event
 beats never appear in the locale tables.
 
 A line or text beat can also carry **`padAfter`**, the pause after it in seconds, from -10 to 60. A
@@ -102,7 +102,7 @@ project's, then 0.6 seconds. A snippet's last line can't be cut in on, because w
 certain until the story chooses, so a negative pause there plays as none.
 
 An option's [prompt](/format/choices-and-logic/#choices-and-options) carries `padAfter` too. When the
-prompt is spoken, its pause times the reply. A line prompt can carry a speaker qualifier, as any line
+prompt is spoken, its pause sets when the reply starts. A line prompt can carry a speaker qualifier, as any line
 can.
 
 Every beat gets a stable **id** the moment it's created, never based on its content or
@@ -126,14 +126,14 @@ returns to the next child in the calling block when the target finishes (Ink cal
 "tunnel"). Calls nest and recurse safely.
 
 A jump can carry a **condition**: "jump if X, otherwise carry on." When a snippet just
-falls off the end of its block, the dialogue is finished: the same signal as an
-explicit `→ END` (a `call` returns to its caller first).
+falls off the end of its block, the dialogue is finished, and your game gets the same signal
+as an explicit `→ END` (a `call` returns to its caller first).
 
 Anything after a snippet that always jumps never plays. When a snippet with no condition
 jumps (to `END` or anywhere else, beats or not), whatever follows it in the same run gets an
 `unreachable-after-jump` warning from the validator. A `call` comes back, so it doesn't count,
-and nor does a jump with a condition, or one inside an option or another selector's child:
-those might not be taken, so what follows the choice or group still runs.
+and nor does a jump with a condition, or one inside an option or another selector's child.
+Those might not be taken, so what follows the choice or group still runs.
 
 ## Choices and selectors
 

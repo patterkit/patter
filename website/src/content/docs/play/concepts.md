@@ -17,8 +17,8 @@ and local naming.
 - A **Flow** is one position cursor walking through the story. You open a flow at a starting
   address (a scene, optionally a block); most games run one flow, but you can run several (a
   main thread plus a side conversation) off the same engine. Usually the writing decides where
-  the cursor goes next, but the game can move it to any address too:
-  [Host navigation](/play/navigation/).
+  the cursor goes next, but the game can move it to any address too (see
+  [Host navigation](/play/navigation/)).
 
 ```
 engine = Engine(bundle)              // shared state
@@ -69,7 +69,7 @@ kinds:
 | **text** | Prose with no speaker: words the player reads, or action to stage | the text, the pause after it, whether it's action, Game Data, tags |
 | **gameEvent** | A host-facing cue, no spoken text | an id + Game Data (play a sound, move the camera) |
 | **choice** | The player must pick | a list of options (each with prompt text + an `eligible` flag) |
-| **end** | The flow finished |: |
+| **end** | The flow finished | nothing |
 
 A text step marked **action** is a direction for whoever stages the scene, such as `MARA turns away.`
 in the middle of a conversation. The player never sees it as text; your game stages it, or lets it
@@ -115,8 +115,8 @@ details (including reading typed **Game Data** and **tags** off each step) are i
 
 ## Save and load
 
-The whole run: every flow's position, the shared state, visit counts, even the seeded random
-generator's place in its sequence: serialises in one call and restores in one call. A game running
+The whole run (every flow's position, the shared state, visit counts, even the seeded random
+generator's place in its sequence) serialises in one call and restores in one call. A game running
 Patter beside another engine keeps every property in one registry and saves it once, beside each
 engine's own save.
 Every runtime handles save/load the same way, so a save made by one engine round-trips

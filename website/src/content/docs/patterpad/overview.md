@@ -29,15 +29,15 @@ at any time. The window stays open, and the project you closed is top of the rec
 list.
 
 Under **Learn from a finished project**, the welcome screen offers the two worked examples
-Patterpad carries: the **Interactive Tour**, a playable project that teaches the format, and
+Patterpad includes: the **Interactive Tour**, a playable project that teaches the format, and
 **The Night Ferry**, a short finished story. Each opens as your own copy, in a folder you
-choose. **Help ▸ Open an Example** reaches them from inside a project too.
+choose. From inside a project, **Help ▸ Open an Example** gets you to them too.
 
 ### Creating a project
 
 **File ▸ New Project…** (`⌘N` / `Ctrl+N`) shows the kits you can start from, with the
-one you pick described on the right: what you get, and what pressing Play shows. Today
-there's one, the **Starter project**: a scene called `Start` with one line of text,
+one you pick described on the right, so you can see what you get and what pressing Play shows. Today
+there's just one, the **Starter project**, which is a scene called `Start` with one line of text,
 so the project plays the moment it opens. Under the description you fill in:
 
 - **Project name**: shows a live preview of the `<name>.patter` folder you'll get.
@@ -54,7 +54,7 @@ A Patter project is a real folder of files (see [the format](/format/overview/))
 On macOS the `.patter` folder opens with a double-click; on Windows and Linux it's an
 ordinary folder.
 
-You probably want to store it in whatever VCS you are using for your project, alongside your game files; but you won't be shipping the Patter project itself, only the `.patterc` published bundle.
+You'll probably want to keep it in whatever VCS you're using for your game, alongside your game files. You won't ship the Patter project itself, though, only the published `.patterc` bundle.
 
 ## Opening where you left off
 
@@ -66,7 +66,7 @@ scene, or run `patterpad <path>` from a shell.
 
 ### Opening at a particular line
 
-Launching from a shell, `--at` opens the project straight at a location instead of
+When you launch from a shell, `--at` opens the project straight at a location instead of
 where you left off:
 
 ```sh
@@ -87,7 +87,7 @@ A scene target opens that scene at the top. A block, group, or line target opens
 scene and puts the cursor on it. If nothing in the project matches, Patterpad prints
 that on the terminal and opens the project as it normally would, so a stale id in a bug
 report can't stop you getting in. If Patterpad is already running, the same command
-jumps the open window rather than starting a second copy.
+moves the open window to that place rather than starting a second copy.
 
 ## Sending a project (Patterpack)
 
@@ -96,13 +96,13 @@ to email or drop in a chat. A **Patterpack** is that whole project squeezed into
 `.patterpack` file you can hand to someone.
 
 **File ▸ Export as Patterpack…** writes a `<name>.patterpack`. Like **Save As**, it
-carries the *source* only. Your scenes, settings, notes, and translations travel; recorded
+includes only the *source*. Your scenes, settings, notes, and translations travel; recorded
 audio and the published `.patterc` bundle don't (they're large and rebuilt anyway).
 
 **File ▸ Open Patterpack…** takes a `.patterpack`, asks **where to create the project
 folder** (defaulting to `<name>.patter` beside the pack), unpacks it there, and opens it.
 Opening always makes a fresh folder and never writes over an existing project.
-Double-clicking a `.patterpack` (or dropping it on the app) does the same. Patterpad asks
+Double-clicking a `.patterpack` (or dropping it on the app) opens it in just the same way. Patterpad asks
 where to unpack it, then opens the result.
 
 Because a Patterpack is a real copy, the person you send it to can open it, write, and send
@@ -125,17 +125,17 @@ scenes, showing how many `@patter` properties the project declares (see
 Below it, your list of scenes. The open scene unfolds to list its **blocks**. The block your
 cursor is in stays marked, and clicking one jumps straight to it. **Drag** a scene to
 reorder the list; the order is saved with the project (it changes nothing about how the
-story plays). Add a scene with the **+ New** row at the foot of the list, choosing **Scene** (or
-**File ▸ New Scene**, `⇧⌘N`): an **Untitled scene** appears straight after the one you're in,
-opens, and has its title selected, so just type its name and press Return. To start from a
-**scene kit** instead, choose **File ▸ New Scene from Kit…**: **Blank**, a
-**Conversation with choices**, a **Hub conversation**, **Barks**, or a **Cutscene**. Each one
-plays the moment it lands, and the kit you pick is described before anything is made. A kit
+story plays). To add a scene, choose **Scene** from the **+ New** row at the foot of the list (or
+**File ▸ New Scene**, `⇧⌘N`). An **Untitled scene** appears straight after the one you're in
+and opens with its title selected, so just type its name and press Return. To start from a
+**scene kit** instead, choose **File ▸ New Scene from Kit…** and pick **Blank**, a
+**Conversation with choices**, a **Hub conversation**, **Barks**, or a **Cutscene**. Patterpad
+describes the kit you pick before it makes anything, and each kit plays as soon as it's added. A kit
 with lines asks who speaks them; if your cast is empty, the name you give is added to it.
-Delete a scene from its right-click menu (or **File ▸ Delete Scene**). It goes at once, with
-**Undo** on the toast; if other scenes jump into it, the dangling jumps show as problems until
+Delete a scene from its right-click menu (or **File ▸ Delete Scene**). It's deleted straight away, with
+**Undo** on the toast that appears; if other scenes jump into it, the dangling jumps show as problems until
 you repoint them. Where a [Storylets project is paired](/patterpad/conditions-and-data/#storylet-cards-that-play-a-scene) with
-this one and its cards play the scene, Patterpad asks first, naming the cards. Toggle the pane
+this one and some of its cards play the scene, Patterpad asks first and names those cards. Toggle the pane
 with **View ▸ Show Navigator** (`⌘1`).
 
 In the centre, **the script**, where you write. This one stays put; the sides are guests.
@@ -148,10 +148,10 @@ to reset the pane to its usual width. **View ▸ Reset View** brings both panes 
 rescues a play window that's drifted off-screen). Patterpad remembers your pane widths
 between sessions.
 
-Above the script, the top bar carries a **`←` `→` pair** that retraces the pages you have
-visited (scenes, the Properties page, the Project Overview), greyed when there's nowhere
-to go, and also on **View ▸ Back / Forward** (`⌃⌘←` / `⌃⌘→`). It is the other axis from the
-navigator. The navigator shows you where things live, and Back retraces where you have been.
+Above the script, the top bar has a **`←` `→` pair** that takes you back and forward through the
+pages you've visited (scenes, the Properties page, the Project Overview). They're greyed out when
+there's nowhere to go, and they're also on **View ▸ Back / Forward** (`⌃⌘←` / `⌃⌘→`). The
+navigator shows you where things live, and Back retraces where you've been.
 
 When you want nothing but the words, **Writing View** (`⇧⌘M`) clears both panes and the
 bottom bars away, leaving just the script and the hint bar. See [Reading & focus](/patterpad/reading-and-focus/).
@@ -164,14 +164,14 @@ a folder appears straight after the scene you're in, with its name ready to type
 folder onto a folder to put it inside, or between two rows to place it there. Folders can hold
 folders: **New folder inside** on a folder's right-click menu makes one within it. In a long list, **Move to Folder…** on the right-click menu is quicker than dragging.
 
-Click a folder to open or close it. The arrow keys move through the list: **Right** opens a folder
-and **Left** closes it. Double-click a folder's name, or press `F2`, to rename it. Opening a scene opens the
+Click a folder to open or close it. The arrow keys move through the list, and **Right** opens a folder
+while **Left** closes it. Double-click a folder's name, or press `F2`, to rename it. Opening a scene opens the
 folders it's in, and a closed folder shows the version-control badges of the scenes inside it.
 
 Folders only organise the list. No file moves, so your loc files, audio, and version control are
 untouched, and the story plays the same. Deleting a folder moves its scenes up a level and never
-deletes a scene. Which folders you've closed is remembered for you, not saved in the project, so it
-never clashes with anyone else's. The production report, the voice script, and the loc spreadsheet
+deletes a scene. Patterpad remembers which folders you've closed on your machine rather than in the project, so
+your choice never clashes with anyone else's. The production report, the voice script, and the loc spreadsheet
 gain a **Folder** column, and Find shows each result's folders.
 
 ## Saving

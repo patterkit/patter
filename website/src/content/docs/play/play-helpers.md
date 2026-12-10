@@ -6,8 +6,8 @@ sidebar:
 ---
 
 [`@patterkit/play-helpers`](https://github.com/patterkit/patter/tree/main/packages/play-helpers) is an
-optional companion for the JavaScript runtime that smooths common host wiring. None of it is required to
-play, the core `Engine` does everything; these just save you a little boilerplate.
+optional companion for the JavaScript runtime that smooths common host wiring. You don't need any of it
+to play, because the core `Engine` does everything, but it saves you a little boilerplate.
 
 For save and load there's `saveState` / `loadState`, plus `serializeState` / `deserializeState` for a
 string you can drop straight into `localStorage` or a file. See

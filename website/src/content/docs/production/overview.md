@@ -5,10 +5,10 @@ sidebar:
 description: Track the writing, manage recording and localisation, catch dead branches, and hand the story off, as the producer or lead.
 ---
 
-If you run the narrative effort, this is your map. Patter is not just a writing tool: it tracks how
+If you run the narrative effort, this is your map. Patter isn't only a writing tool. It tracks how
 finished the script is, manages the voice-recording and localisation pipelines, catches dead or
 unreachable content before players do, and packages the whole story into something you can hand to a
-stakeholder, a translator, or a studio. The pages below are the ones you will live in; a writer or
+stakeholder, a translator, or a studio. You'll spend most of your time in the pages below, and a writer or
 developer can ignore most of them.
 
 ## Track how much writing is left
@@ -49,7 +49,7 @@ import the translations back; stable ids mean moving or editing a line never orp
 
 The **coverage test** walks the flow many times with random choices and flags every beat it can never
 reach (dead) or can only reach with the right game state (needs input), and can auto-propose the inputs
-to exercise world-gated branches. It is narrative QA you can gate a build on.
+to exercise world-gated branches. It's narrative QA you can gate a build on.
 
 - [Coverage testing](/production/coverage-testing/), or `patter coverage`
   (with `--fail-on-gap` for CI).
@@ -65,7 +65,7 @@ to exercise world-gated branches. It is narrative QA you can gate a build on.
 
 ## Hand it off and ship
 
-You do not need a build to show the story to anyone:
+You don't need a build to show the story to anyone:
 
 - A single **playable HTML** file that plays the whole story offline in any browser:
   [Playable HTML](/setup/building-and-shipping/#a-playable-html-to-send-anyone).

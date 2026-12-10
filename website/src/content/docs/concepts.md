@@ -11,8 +11,8 @@ A Patter project is plain files on disk that you own and keep in version control
 scene files hold the structure, the localisation files hold the translations, the authoring
 files hold comments and writing status, and a project file holds the settings. There's no
 database. You can diff a project, merge it, zip it, and send it. Patterpad and the CLI both
-respect your version control, so a read-only or locked file is left alone rather than
-clobbered. [The format](/format/overview/) describes every file.
+respect your version control, so they leave a read-only or locked file alone rather than
+clobber it. [The format](/format/overview/) describes every file.
 
 ## Scenes, blocks, and beats
 
@@ -57,7 +57,7 @@ data](/patterpad/conditions-and-data/) shows the editors for all of this.
 **Game Data** is typed, author-defined data attached to beats and scenes. You declare the
 fields (an emotion, a camera angle, an sfx id) and your game reads them off each step to drive
 audio, animation, quests, anything. **Tags** are freeform labels that accumulate down the
-structure. Together they're how a story hands structured cues to a host without baking engine
+structure. Between them, your story can hand structured cues to the game without baking engine
 specifics into the script. [Game Data & addressing](/format/gamedata-and-addressing/) has the
 rules for both.
 

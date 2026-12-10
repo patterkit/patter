@@ -6,8 +6,8 @@ sidebar:
 ---
 
 Patter and its tools are free and MIT-licensed. Ship a commercial game with it, fork it, modify
-it, keep your changes private: no fee, no registration, no royalty, and no obligation to credit
-anyone.
+it, or keep your changes private. There's no fee, no registration, no royalty, and no obligation to
+credit anyone.
 
 This page covers the part that is a favour (a credit line or a badge), what you can do with the
 Patter name and mark, and where to find the licences of the third-party components bundled with the tools.
@@ -49,7 +49,7 @@ For a website or itch.io footer:
 
 ## Or use the badge
 
-Scale them freely. Please don't recolour or redraw them.
+Scale the badges freely, but please don't recolour or redraw them.
 
 **The badge** (360 × 112) suits credits screens, splash pages, and press kits:
 
@@ -111,8 +111,8 @@ aren't covered by it, so here's the plain-English version.
 - Put Patter or Patterkit in your product name, company name or domain.
 - Sell the badges, or the tools, as a product of your own.
 
-Something not covered here, or a use you're not sure about? Ask, and the answer will probably be yes:
-[open a discussion on GitHub](https://github.com/patterkit/patter/discussions).
+Something not covered here, or a use you're not sure about? Ask, and the answer will probably be yes.
+[Open a discussion on GitHub](https://github.com/patterkit/patter/discussions).
 
 ## Third-party notices
 

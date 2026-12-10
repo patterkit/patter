@@ -5,7 +5,7 @@ sidebar:
   label: Overview
 ---
 
-A Patter project is **plain files you own**. There's no database and no server: the
+A Patter project is **plain files you own**. There's no database and no server. The
 folder on disk *is* the source of truth, built to live in your version control and to
 diff and merge like any other text in the repo. This page walks through the on-disk
 shape; the [Specification](/specification/) is the formal reference.
@@ -43,13 +43,13 @@ repairs it).
 ## The game's shared scopes (`game-scopes/`)
 
 A game with more than one editing tool can keep a **`game-scopes/`** folder beside its projects,
-where each tool writes the properties it declares for the others to check against: Patter's is
-`patter.scopes.json` (the project's shared `@patter` properties), and the game's own `@world`
+where each tool writes the properties it declares so the others can check against them. Patter
+writes `patter.scopes.json` (the project's shared `@patter` properties), and the game's own `@world`
 lives in `game.scopes.json`. Each file is plain JSON, written the same way every time, and only
 when it changes. It lives outside the `.patter` folder, so a project that is packed or checked
 out alone keeps its own copy of the game's scopes and still compiles. Patter finds the folder by
-walking up from the project; the project file's `gameScopes` field names it when it lives
-elsewhere. [Properties & Game Data](/setup/properties-and-data/#sharing-scopes-with-the-games-other-tools)
+walking up from the project, and if it lives somewhere else, you name it in the project file's
+`gameScopes` field. [Properties & Game Data](/setup/properties-and-data/#sharing-scopes-with-the-games-other-tools)
 covers what it's for.
 
 ## The compiled bundle (`.patterc`)
@@ -74,14 +74,14 @@ plays. By default it's committed to your repo and regenerated rather than merged
 
 For handing a project to someone *without* shared version control, `patter pack`
 produces a single **`.patterpack`** file (a zip, like a `.docx`). It's a lossless copy
-of the shards, not a second source of truth, and being a single binary file is the
-point: it says "this is a delivery, not the canonical files." `patter unpack
+of the shards, not a second source of truth, and it's a single binary file on
+purpose, because that says "this is a delivery, not the canonical files." `patter unpack
 --merge` folds a returned pack's edits back into the project by id.
 
 Where the project has a [`game-scopes/` folder](#the-games-shared-scopes-game-scopes), the pack
 also carries every `*.scopes.json` in it as `game-scopes/<name>` entries (the files as they are on
-disk), named in the manifest's `gameScopes` list. It's a read-only snapshot for the recipient:
-unpacking writes it into `game-scopes/` inside the new project folder, and a merge never writes it
+disk), named in the manifest's `gameScopes` list. It's a read-only snapshot for the recipient.
+Unpacking writes it into `game-scopes/` inside the new project folder, and a merge never writes it
 back. A project with no folder packs exactly as before.
 
 ## Why it's shaped this way
@@ -94,12 +94,12 @@ normal 3-way text merge works in any VCS, with
 [`patter merge`](/setup/version-control/#how-merges-work) as an id-aware upgrade when you
 want it.
 
-It is also survivable. Because nothing derived is committed, even a messy merge can't
+It's also hard to break. Because nothing derived is committed, even a messy merge can't
 corrupt a hidden cache, and the source on disk is always the whole truth.
 
 ### A note on audio
 
-Audio is an optional add-on, not part of the core: the model, format, compiler, and
+Audio is an optional add-on, not part of the core. The model, format, compiler, and
 runtime are all text, and a project with no audio is complete and valid. Any audio
 lives **outside** the document, named by beat id (`<beatId>.wav`, `.ogg`, or `.mp3`) so a clip
 always maps back to its line. If you turn on **Audio Folders**, Patterpad reads each

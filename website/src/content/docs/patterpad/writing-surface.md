@@ -5,7 +5,7 @@ sidebar:
   label: The writing surface
 ---
 
-The centre column is where you write. It reads like a film script, character cues,
+The centre column is where you write. It reads like a film script, with character cues,
 dialogue, and stage directions, and you type into it much like a good word processor.
 A lot of what makes it fast stays out of sight until you want it; this page walks
 through the whole thing.
@@ -13,8 +13,8 @@ through the whole thing.
 ## Snippets, cues, and beats
 
 A run of dialogue and text that plays together is a **snippet**, drawn as a soft
-rounded card. Quiet space sits between snippets, so the shape of a scene is clear at a
-skim without the page turning into boxes and lines.
+rounded card. There's quiet space between snippets, so you can see the shape of a scene as
+you skim, without the page turning into boxes and lines.
 
 <figure class="doc-shot">
   <img src="/doc-images/Snippet.png" alt="A snippet showing the three beat kinds: dialogue lines with a coloured GUIDE cue, a speaker-less prose line, a line carrying a (warmly) direction, and a game-event chip, with a jump to The Crossroads at the foot." />
@@ -26,8 +26,8 @@ speaking, with their name beside the words. A **text** beat is prose with no spe
 a description or a page the player reads. A **game event** is a silent cue to your game (play a sound, move the
 camera) that the player never sees.
 
-In a scene where characters speak, a text beat is usually **action**, as a screenplay's is:
-`MARA turns away.`, a direction for whoever stages the scene, never shown to the player or translated. The
+In a scene where characters speak, a text beat is usually **action**, as it is in a screenplay
+(`MARA turns away.`). It's a direction for whoever stages the scene, and it's never shown to the player or translated. The
 surface draws action set apart, in the same muted italic as a direction, so you can see which text
 won't reach the player. In a scene where nobody speaks, text is drawn plainly, since that's what the
 player reads. If your game shows the text in its dialogue scenes too, turn on **Localise text lines
@@ -54,10 +54,10 @@ Anyone you name is added to the cast for you, so there's no cast list to set up 
 
 A [speaker qualifier](/setup/cast/#speaker-qualifiers) says how a line is delivered: `TAM (O.S.)`
 for Tam heard but not seen, `PLAYER (V.O.)` for a thought, `GUARD (RADIO)` for a voice through a
-radio. It is picked, not typed. Choose it from the **Qualifier** list in the line's inspector, or
+radio. You pick it rather than type it. Choose it from the **Qualifier** list in the line's inspector, or
 press **`⇧⌘E`** (`Ctrl-Shift-E` off the Mac, also **Edit ▸ Cycle Speaker Qualifier**) to step the
 line through the project's list and back to none. An option's spoken prompt takes a qualifier the
-same way. The cue shows it after the name. When the project has no qualifiers, `⇧⌘E` says so and
+same way. The cue shows it after the name. When the project has no qualifiers, `⇧⌘E` says there are none and
 points you to Project Settings.
 
 Runs look after themselves. A new line by a character takes the qualifier of that character's
@@ -116,19 +116,19 @@ then 0.6 seconds. The empty field shows the value it will take, and where from. 
 -10 to 60 seconds, and the field pulls anything outside that back into the range.
 
 Nothing can cut in on a snippet's last line, because what follows it isn't settled until the story
-chooses, so the field won't go below zero there. A negative pause that lands there by moving lines
-around is flagged, and plays as no pause. A negative pause before a game event is fine, and starts
+chooses, so the field won't go below zero there. If a negative pause ends up there because you moved lines
+around, it's flagged and plays as no pause. A negative pause before a game event is fine, and starts
 the event that long before the line ends.
 
 An option's prompt has a **Pad after** too. When the prompt is spoken, its pause times the reply, so
 a negative one has the reply cut in on the question as it's being asked. Each option has its own,
 so one answer can come at once and another after a long silence.
 
-Pauses stay with the words they follow. Merging two lines keeps the pause of the line whose end the
-merged line now has, and splitting a line gives its pause to the tail.
+Pauses stay with the words they follow. When you merge two lines, the merged line keeps the pause of
+whichever line it now ends with, and when you split a line, its pause goes to the second half.
 
 When lines move into another snippet (joining two snippets, merging one into the snippet before, or
-ungrouping), and every moved line inherits its pause, they take the new snippet's default. If any of
+ungrouping) and none of them sets its own pause, they take the new snippet's default. If any of
 them sets its own, every moved line keeps the pause it had.
 
 Pauses are often settled after recording, so there's no need to set them while writing.
@@ -149,8 +149,8 @@ The problems bar names anything about a qualifier or a pause that needs a look, 
 
 Beyond the usual arrows and clicks, two things are worth knowing:
 
-- The **left and right arrows** walk through a line a piece at a time, name, direction,
-  words, and carry on to the next line at the end.
+- The **left and right arrows** walk through a line a piece at a time (name, direction,
+  words), and carry on to the next line at the end.
 - **Undo and redo** (`⌘Z` / `⇧⌘Z`) cover everything, including structural changes like
   splitting or reordering a snippet, so you can always step back cleanly.
 
@@ -164,7 +164,7 @@ You rarely need a menu to add something:
   or follow on with a snippet, a branch, a choice, or one of the sequence presets (once
   each, cycle, or shuffle).
 
-The full set of structural tools, choices, selectors, jumps, and the ⋯ menu, lives in
+The full set of structural tools (choices, selectors, jumps, and the ⋯ menu) is in
 [Structure & branching](/patterpad/structure-and-branching/).
 
 ## Selecting and moving whole chunks

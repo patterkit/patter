@@ -6,7 +6,7 @@ sidebar:
 ---
 
 Shortcuts are shown for macOS (`⌘`). On Windows and Linux, use **Ctrl** wherever you
-see `⌘`. You don't need to memorise any of this: the **hint bar** along the bottom of
+see `⌘`. You don't need to memorise any of this, because the **hint bar** along the bottom of
 the editor always shows the keys that matter right where your cursor is.
 
 ## Menu commands

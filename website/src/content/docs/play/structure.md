@@ -5,7 +5,7 @@ sidebar:
   label: Structure introspection
 ---
 
-Sometimes a tool needs to see the **shape of the writing**, not play it, listing the scenes, the
+Sometimes a tool needs to see the **shape of the writing** rather than play it, so it can list the scenes, the
 blocks in each, the snippets, and the beats inside them, with their ids, types, and data. Every Patterplay
 engine exposes this as a **read-only, static** view of the compiled bundle, with no flow and no play state.
 
@@ -15,13 +15,13 @@ animation tracks.
 
 ## Two views: tree and flat
 
-Both hang off the engine (build one from your bundle, then call these, no flow needed):
+Both are methods on the engine, so build one from your bundle and call them, with no flow needed:
 
 - **`getOutline()`** returns the nested tree, running scenes → blocks → children (groups *and* snippets,
   with groups preserved) → a snippet's beats. Use it to browse or mirror the authored structure,
   branches and all.
 - **`getBeatSequence()`** returns the flat, document-ordered list of every beat, each with the
-  `{ scene, block, snippet }` it belongs to. Use it to lay one thing per beat.
+  `{ scene, block, snippet }` it belongs to. Use it to lay out one thing per beat.
 
 Each beat carries the same data a played step would: `id`, `kind` (line / text / gameEvent),
 `character` + resolved `characterName`, `direction`, the speaker `qualifier` + resolved
@@ -119,7 +119,7 @@ TArray<FString> Cast = Engine->CastForScene(TEXT("tavern")); // Unreal, Blueprin
 var cast := engine.cast_for_scene("tavern")               # Godot
 ```
 
-What counts as "in the scene" is **authored**, not played: a speaker behind a condition, inside any
+What counts as "in the scene" is **authored**, not played. A speaker behind a condition, inside any
 group, or voicing a choice prompt is in the list, because the question is who *can* speak here. A
 speaker who is only ever in a branch the player skipped is still in it. Names are deduped and ordered
 by first appearance, so the list reads as the scene does. An unknown ref, or a text scene (one where no character speaks),
@@ -130,18 +130,18 @@ like any other, so it appears where it has lines. Filter it out yourself if you 
 sheet rather than a caption pipeline.
 
 To turn a character ID into a player-facing name, read `speakerLabel` (or `characterName`) off a delivered
-step: that resolves through the active locale and follows [`setLocale`](/play/localisation/), which a static list cannot.
+step instead. That resolves through the active locale and follows [`setLocale`](/play/localisation/), which a static list can't.
 
 ## Notes
 
 These reads are read-only and static, so they reflect the compiled bundle, not a running flow.
 `gameData` is the author's raw overrides (the same the step carries); merge with your defaults if
 you want the full set. It's your own copy, as a step's is, so changing it changes nothing the engine
-hands out next. `extensions`, an extension's data, is the bundle's own: treat it as read-only. To read
-one scene's or block's without walking the outline, use
+hands out next. `extensions` (an extension's data) is the bundle's own, so treat it as read-only. To read
+one scene's or block's `gameData` without walking the outline, use
 [`gameDataForScene` / `gameDataForBlock`](/play/integration/#scene-and-block-game-data).
 
-Text comes from the source locale. `text`, `characterName`, `qualifierName`, and `speakerLabel` come from the source language, and an
+Text comes from the source locale. That goes for `text`, `characterName`, `qualifierName`, and `speakerLabel`, and an
 IDs-only bundle has no embedded text, so `text` is empty.
 
 Order is authored order. Within a scene, blocks / nodes / beats are in the order they were written.

@@ -5,19 +5,19 @@ sidebar:
   label: Languages
 ---
 
-Patter is built to ship in multiple languages, and the rule that keeps it sane is: **writers
+Patter is built to ship in multiple languages, and one rule keeps that manageable. **Writers
 only ever see and edit the source language.** Translations live in their own files and never
-clutter the writing surface. If you record voice, it's in one language: the text and
-subtitles are what you translate.
+clutter the writing surface. If you record voice, you record it in one language, and
+translate the text and subtitles.
 
-Setting that up is one step: in **Project Settings ▸ Language**, list the languages you'll
-ship and mark the **default** (the one writers author in). That's it. The project is now
-exportable for translation at any point.
+Setting that up takes one step. In **Project Settings ▸ Language**, list the languages you'll
+ship and mark the **default** (the one writers author in). That's it, and from then on you
+can export the project for translation at any point.
 
 Everything that happens *after* setup is the running-the-project side, covered in
 [Localisation](/production/localisation/). That means exporting for translators (JSON / Excel /
 PO), importing the results back, the staleness tracking that survives rewrites, and the
-Embedded-vs-IDs-only choice of how strings ship in the build.
+choice between Embedded and IDs-only for how strings ship in the build.
 
 > **Voice production?** The same source of truth feeds **Production ▸ Export Voice Script**
 > (a recording script for actors) and the recording-status tracking in
