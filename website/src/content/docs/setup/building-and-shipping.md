@@ -53,8 +53,8 @@ path, because it's the document of record rather than a playthrough (that's the 
 
 You get the source language only. Cut lines and engine-only beats are omitted.
 
-PDF uses standard built-in fonts, which are great for Latin and Western-European text. For a
-non-Latin script (Cyrillic, CJK, …) choose **Word**, which embeds full Unicode fonts.
+The PDF embeds its own fonts, so it shows any script or emoji your source language uses. The Word
+file uses fonts every computer has, so Word opens it without a missing-font warning.
 
 From the terminal, `patter export-script [path] -o script.pdf` (or `.docx`) writes the same
 document, and the format follows the extension, as [the CLI](/cli/) page describes.

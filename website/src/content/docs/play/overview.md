@@ -52,7 +52,7 @@ reading them, and also save and load, which is one call each way. The whole run 
 state, visit counts, even the PRNG) serialises to a string and restores later.
 
 [Localisation](/play/localisation/) works in both modes. Read resolved text in Embedded mode,
-or voice clip ids in IDs-only mode and feed them to your own system, and switch language live either
+or each beat ID in IDs-only mode and feed it to your own system, and switch language live either
 way.
 
 [Closed captions](/play/closed-captions/) are a runtime toggle. Players can turn off the
