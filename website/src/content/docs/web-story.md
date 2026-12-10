@@ -21,7 +21,7 @@ In Patterpad, choose **File ▸ New Project…** and pick the **Starter project*
 called `Start` with one line of text, so it plays straight away.
 
 Write your opening as **text**: prose with no speaker, the part of a gamebook the reader reads. Then
-give the reader a decision: on a blank line, type **`/`** and follow on with a **Choice**. Give it two options
+give the reader a decision. On a blank line, type **`/`** followed by **Choice**. Give it two options
 with the **+ option** control. Each option has a **prompt**, the words on the reader's button, and
 **content**, the passage they get when they pick it.
 
@@ -57,10 +57,10 @@ Double-click `index.html` and your story plays in the browser. That page is the
 [ready-made player](/patterpad/publishing/#make-it-yours-publish-for-web). Next you replace it with
 your own.
 
-The file that matters here is **`story.js`**: your whole story as a single JavaScript statement,
-`window.PATTER_BUNDLE = …`. A page reads it with a plain `<script>` tag, and that's why none of this
-needs a server: most browsers won't let a page opened from your disk load a data file, but it will always
-run a script that sits beside it.
+The file that matters here is **`story.js`**, which holds your whole story as a single JavaScript
+statement, `window.PATTER_BUNDLE = …`. A page reads it with a plain `<script>` tag, and that's why none
+of this needs a server. Most browsers won't let a page opened from your disk load a data file, but
+they'll always run a script that sits beside it.
 
 ## 3. Get the drop-in engine
 
@@ -207,8 +207,8 @@ Double-click `index.html`. Your story plays from the top, stops at each choice, 
 again at the end.
 
 `my-story` now holds five files. Your page uses `index.html`, `style.css`, `story.js`, and
-`patterplay.min.js`. The ready-made page's `patterplay.js` is still there; yours doesn't use it, and
-it does no harm.
+`patterplay.min.js`. The ready-made page's `patterplay.js` is still there, but yours doesn't use it,
+and it does no harm.
 
 ## How it works
 
@@ -219,7 +219,7 @@ page about each one as an event:
 |---|---|---|
 | `line` | a character speaking | shows the line with their name, then asks for the next beat |
 | `text` | narration, or action in a scene where characters speak | shows it, then asks for the next beat |
-| `gameEvent` | a cue for a game, such as a sound | nothing; asks for the next beat |
+| `gameEvent` | a cue for a game, such as a sound | nothing, it just asks for the next beat |
 | `choice` | the reader decides | a button for each option; a click calls `runner.choose(id)` |
 | `ended` | the story is over | "The End" and a Play again button |
 
@@ -228,15 +228,14 @@ page calls `next()` straight away, so the story runs on until it reaches a choic
 gamebook. **`runner.begin()`** starts the story at your project's start scene, and calling it again
 starts a new game.
 
-Everything else about the story, its choices, conditions, memory, and jumps, plays exactly as it did
+Everything else about the story (its choices, conditions, memory, and jumps) plays exactly as it did
 in Patterpad's Play window, because it's the same engine.
 
 ## Make it yours
 
-**Restyle it.** Every paragraph carries a class, so `style.css` decides how each kind looks:
-`.narration`, `.line`, `.action`, `.chosen` (the option the reader picked), and `.end`; add a rule for
-any of them. Change the
-fonts, the colours, the width, or the buttons. Put a title image, a credit, or a link to your other
+**Restyle it.** Every paragraph has a class, so `style.css` decides how each kind looks. The classes
+are `.narration`, `.line`, `.action`, `.chosen` (the option the reader picked), and `.end`, and you can
+add a rule for any of them. Change the fonts, the colours, the width, or the buttons. Put a title image, a credit, or a link to your other
 work in `index.html`.
 
 **One passage at a time.** To have the reader click on through the story rather than see it all up to
@@ -258,9 +257,9 @@ name in the cast. Use `step.character` as a class to give each character a colou
 **Bold and italic.** If you turn on formatting for the project (**Project Settings ▸ General**), text can arrive with `<b>` and `<i>`
 tags in it. [Formatting markup](/play/formatting/) explains how to draw them.
 
-**Keep writing.** Your `index.html` and `style.css` are safe from now on: **Publish for Web** to the
-same folder refreshes `story.js` (and its own `patterplay.js`) and leaves the page and stylesheet you
-wrote alone. Write, publish, and refresh the browser.
+**Keep writing.** Your `index.html` and `style.css` are safe from now on. When you **Publish for Web** to
+the same folder, Patterpad refreshes `story.js` (and its own `patterplay.js`) and leaves the page and
+stylesheet you wrote alone. Write, publish, and refresh the browser.
 
 ## Bonus: add voice-over
 
@@ -300,7 +299,7 @@ off:
 
 - Browsers won't play sound until the reader has clicked something, so start with a button. Replace
   the last line, `runner.begin();`, with `button("Begin", () => runner.begin());`.
-- Stop the voice when the reader starts again: make the Play again button
+- To stop the voice when the reader starts again, make the Play again button
   `button("Play again", () => { stopVoice(); story.innerHTML = ""; runner.begin(); });`.
 
 If your recordings are `.wav` or `.ogg` files, change `.mp3` to match. Safari may not play `.ogg`, so use

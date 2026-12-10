@@ -32,9 +32,9 @@ Mark these properties read-only to the story, so a scene can read the simulation
 ## Decisions that feed back
 
 A decision is a [`choice`](/format/choices-and-logic/#choices-and-options). When the player picks, your game
-needs to know what was decided, and does the rest itself. Put the decision's id in the option's
+needs to know what they decided so it can do the rest itself. Put the decision's id in the option's
 [Game Data](/format/gamedata-and-addressing/), such as `decision: "raise_wages"`, and your simulation applies it.
-The dialogue says what the player chose. What raising wages does to the economy is your game's.
+The dialogue says what the player chose. What raising wages does to the economy is up to your game.
 
 ## Values in the text
 

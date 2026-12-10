@@ -12,8 +12,8 @@ vocabulary, and only this:
 - `<i>…</i>`: italic
 - `<bi>…</bi>`: bold + italic
 
-The runtime treats the line as an **opaque string**: it interpolates `{@refs}` and strips closed-caption
-cues, but it never parses or rewrites these tags, it hands them to you verbatim. **Rendering them is your
+The runtime treats the line as an **opaque string**. It interpolates `{@refs}` and strips closed-caption
+cues, but it never parses or rewrites these tags, and hands them to you verbatim. **Rendering them is your
 job**, because every engine's rich-text system differs (Unity TextMeshPro `<b>`, Godot BBCode `[b]`,
 Unreal decorators, HTML `<b>`…). Map Patter's three tags to whatever your renderer wants.
 
@@ -32,5 +32,5 @@ If formatting is **off** for the project, lines are plain text with no tags at a
 [the writing surface](/patterpad/writing-surface/) for how a writer applies bold and italic.
 
 Each runtime's bundled tour demo shows its engine's mapping in working code: HTML tags on the
-web, IMGUI rich text in Unity, an `SRichTextBlock` style set in Unreal, BBCode in Godot, and
-all four strip the tags where a widget (a choice button) renders plain text.
+web, IMGUI rich text in Unity, an `SRichTextBlock` style set in Unreal, and BBCode in Godot.
+All four strip the tags where a widget (such as a choice button) renders plain text.

@@ -84,7 +84,7 @@ The order is the point, so conditions can ask about position rather than listing
 - `@investigation >= "suspicious"` means at that stage or past it
 - `@investigation < "confronted"` means not that far yet
 
-and an effect moves it with `advance(@investigation)`: one rung, without naming where it
+and an effect moves it up one rung with `advance(@investigation)`, without naming where it
 lands. It stops at the last stage rather than wrapping or erroring.
 
 Use a quality for the spine of an arc: the thing that only moves forwards, one step at a
@@ -108,8 +108,8 @@ as a quality:
 @investigation < "certain"
 ```
 
-Same behaviour, but the condition now says what the story is doing, a stage name that
-does not exist is an error where a wrong number never could be, and `advance()` replaces
+Same behaviour, but now the condition says what the story is doing. A stage name that
+doesn't exist is an error, which a wrong number never could be, and `advance()` replaces
 `+ 1`, so nobody has to remember the ceiling.
 
 ### Why not just an enum?
@@ -189,7 +189,7 @@ stage in a scene's own properties (`@scene`) is renamed within that scene.
 
 Reordering is different: no value changes, but every condition that asks "at this stage or past
 it" now means something else. So when you move a stage, Patterpad tells you how many conditions
-order that quality by its stages, which is where to look before you carry on.
+compare that quality by stage order, so you know where to look before you carry on.
 
 From there the condition editor treats it as what it is: the property appears in the
 clause picker, the operator step offers the ordering comparisons as well as the equality

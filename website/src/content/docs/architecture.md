@@ -61,7 +61,7 @@ how the pieces connect, so the rest of the docs make sense in context.
 1. **Writers author in [Patterpad](/patterpad/overview/).** The project is just a folder
    of plain-text [files](/format/overview/) (scenes, strings, and their notes) that live
    in your version control alongside the rest of the game.
-2. **A build compiles the project to one `.patterc` bundle**: It's a single file and the
+2. **A build compiles the project to one `.patterc` bundle.** It's a single file, and the
    only thing you ship. The [`patter` CLI](/cli/) does this from the terminal (handy for
    automation), and Patterpad's own Build menu runs the exact same compile.
 3. **A [Patterplay](/play/overview/) runtime loads the bundle and plays it.** There's one
@@ -73,7 +73,7 @@ what finally runs in your game never drift apart.
 
 ## The components
 
-| Component | Who it's for | What it's |
+| Component | Who it's for | What it is |
 |---|---|---|
 | **[Patterpad](/patterpad/overview/)** | Writers and the project lead | The desktop editor, with a screenplay-style writing surface, live validation, an in-app play window, review and comments, status tracking, localisation, and all project settings. |
 | **[The Patter format](/format/overview/)** | Tooling authors and the curious | The on-disk project (text shards in your VCS) and the compiled `.patterc` bundle you ship. |
@@ -95,4 +95,4 @@ work to producers, translators, and voice actors. Game developers putting the st
 start at [Playing in your game](/play/overview/), which has a guide for each engine plus the
 runtime API.
 
-Everyone shares one vocabulary, the [Core concepts](/concepts/) primer.
+Everyone shares one vocabulary, which the [Core concepts](/concepts/) primer sets out.

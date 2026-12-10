@@ -6,15 +6,15 @@ sidebar:
 ---
 
 The cast is the project's character roster, in **Project Settings ▸ Cast**. Each entry has a
-**character ID**, what a writer types before a line (`BARKEEP:`), which is the character's stable identity.
+**character ID**, which is what a writer types before a line (`BARKEEP:`) and the character's stable identity.
 An optional **character name** is the name the player sees, and it can be **translated** (so
-`BARKEEP` shows as "The Barkeep" in English and "Le tavernier" in French). A **grammatical
-gender**, sent to translators, is free text (blank means not specified), with auto-suggest for
-the everyday values (male / female / neuter) plus any others already used in the cast, so a
-project can name whatever gender a language needs while keeping spellings consistent. **Notes**
-and an **actor** are optional, for production. The **character colour** is drawn from the character ID rather
-than picked, so the same character is the same colour everywhere: in the editor, the play
-window, and the readable script alike. Rename a character and they keep their colour: the
+`BARKEEP` shows as "The Barkeep" in English and "Le tavernier" in French). There's also a **grammatical
+gender**, which is sent to translators. It's free text (blank means not specified), and it suggests
+the everyday values (male / female / neuter) plus any others already used in the cast, so you can
+name whatever gender a language needs and still keep the spellings consistent. **Notes**
+and an **actor** are optional, for production. You don't pick the **character colour**. Patterpad works it out from the character ID,
+so the same character is the same colour everywhere: in the editor, the play
+window, and the readable script alike. If you rename a character they keep their colour, because the
 project file remembers it for them (a cast member's `colour`, a slot in the palette).
 
 Gender, notes, and actor sit behind the ▸ expander on each row.

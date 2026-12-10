@@ -26,9 +26,9 @@ define up front.
    problem, with a fix that offers the stages. Rename a stage and every value naming it
    follows.
 
-The runtime never looks inside Game Data: to Patter it's just opaque data, and it's
+The runtime never looks inside Game Data. To Patter it's opaque data, and it's
 entirely yours. Your host reads it off each beat to drive audio, camera, portraits,
-quest state, whatever you need, reads an option's off the choice that offers it, and reads a scene's or block's with
+quest state, or whatever else you need. It reads an option's Game Data off the choice that offers it, and a scene's or block's with
 `gameDataForScene(scene)` and `gameDataForBlock(scene, block)` (see
 [Scene and block Game Data](/play/integration/#scene-and-block-game-data)).
 
@@ -67,13 +67,13 @@ authoring-only notes, tags are compiled into the bundle, so they ship to the run
 
 Patter gives content two different identifiers, each with its own job.
 
-Each line and beat has a short, stable **id** like `L_0n7vdq42`. You never write it, it's
+Each line and beat has a short, stable **id** like `L_0n7vdq42`. You never write it, because it's
 assigned for you (the inspector shows it as a small, copyable `#id`), and it's **fixed**,
 never based on the wording or where the line sits, so it **survives editing, moving,
-renaming, and re-ordering**. Change a line's words, drag it to another block, its `id`
-doesn't change. It's the key that a line's **[localisation](/production/localisation/)
-string, its [audio](/production/audio/#recording-status) file, and its place in a save** all
-join on, which is *why* it can't encode location. If it changed when you moved a line, the
+renaming, and re-ordering**. Change a line's words or drag it to another block, and its `id`
+stays the same. A line's **[localisation](/production/localisation/)
+string, its [audio](/production/audio/#recording-status) file, and its place in a save** are all
+keyed on it, which is *why* it can't encode location. If it changed when you moved a line, the
 translation and the recorded voice clip would be orphaned. A game that needs to react to one
 *specific* line watches for its `id`.
 

@@ -29,15 +29,15 @@ Right-click a dialogue or text beat and choose **Suggest rewrite…** to propose
 without touching the original. A pencil in the gutter opens the review, where you can
 **Accept** the proposal (it makes the edit) or **Reject** it. If the original line has changed
 since, the suggestion is flagged **stale**. Bring archived proposals back with **Review ▸ Show
-Resolved Suggestions**. It's a script-editor's redline, an editor can float a better line
+Resolved Suggestions**. It's a script editor's redline, so an editor can float a better line
 without overwriting the writer's.
 
-Suggestions also arrive from outside: an editor who changed an
-[editable script](/production/editable-script/) in Word or Google Docs sends it back, and each change
-lands here. Those can propose a new speaker, a new direction, or cutting the line as well as new words,
-and say which handoff they came from. To review a whole file's worth at once, **Review ▸ Review
-Suggestions…** opens the search window's **Suggestions** tab: every open suggestion, **Accept** or
-**Reject** on each, and **Accept all clean** for the ones that still apply.
+Suggestions can also come from outside. When an editor changes an
+[editable script](/production/editable-script/) in Word or Google Docs and sends it back, each change
+lands here. As well as new words, these can propose a new speaker, a new direction, or cutting the line,
+and each says which handoff it came from. To review a whole file's worth at once, **Review ▸ Review
+Suggestions…** opens the search window's **Suggestions** tab, which lists every open suggestion with
+**Accept** or **Reject** on each, plus **Accept all clean** for the ones that still apply.
 
 ## Documentation notes
 
@@ -53,16 +53,16 @@ So a pronunciation note reaches the voice actor and a context note reaches the t
 each in the export that's meant for them, without cluttering anyone else's view. Which classes
 you can pick depends on the beat (no VO note on text or a game event, no localiser note
 on a game event). Choose which classes you see while editing under **View ▸ Notes**. A note
-with no class is yours alone: it can never slip into an export.
+with no class is yours alone, and it can never slip into an export.
 
 ## The review walk
 
 **Review ▸ Review Feedback** (`⌘⇧R`) turns on a looping bar along the bottom that walks you
 through every open comment and suggestion in the *whole project*. **F8** / **Shift+F8** move to
-the next and previous. Land on one and it loads its scene, reveals the beat, and opens the
+the next and previous. When you land on one, Patterpad loads its scene, reveals the beat, and opens the
 thread, so you can clear feedback end to end without going looking for it.
 
 ---
 
 Tracking how done the writing is, the coverage test, and the production reports and exports
-live under **Running the project**: see [Tracking & reports](/production/tracking-and-reports/).
+live under **Running the project**. See [Tracking & reports](/production/tracking-and-reports/).

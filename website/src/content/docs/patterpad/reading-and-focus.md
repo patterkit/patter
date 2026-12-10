@@ -21,7 +21,7 @@ Writing View" pill at the bottom-left.
 
 ## Colour themes and fonts
 
-The **View** menu carries two reading controls, both remembered.
+The **View** menu has two reading controls, and Patterpad remembers both.
 
 Under **Colour Theme** you get Follow System, Paper, Mist, Slate, or Night. Each is a
 hand-tuned set where the background, accents, and character colours all sit well
@@ -52,8 +52,8 @@ runs the story on the real engine, right there beside the editor. See
 
 ## Open where you left off
 
-These reading and focus tools sit on top of the way Patterpad just picks up where you
-left off: your last project, your last scene, your exact cursor position, with the scene
-you land on drawn first and the rest filling in behind it. The
+Patterpad also opens where you left off, with your last project, your last scene, and
+your exact cursor position. It draws the scene you land on first and fills in the rest
+behind it. The
 [Overview](/patterpad/overview/) covers the workspace, the panes, and the
 project-overview landing.

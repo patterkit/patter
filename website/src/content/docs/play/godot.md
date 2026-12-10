@@ -42,26 +42,30 @@ while true:
 
 Render each `step` into your own dialogue UI. A `"choice"` step carries the choice's `groupId` and
 its `options`, each `{ "id", "prompt", "eligible", "gameData" }` (`prompt` and `gameData` only when
-set): present each option's `prompt["text"]`, greyed when `eligible` is false, and call
+set). Show each option's `prompt["text"]`, greyed out when `eligible` is false, and call
 `flow.choose(id)` with the player's pick. The `prompt` is `{ "kind": "line" | "text", "text" }`, and a
 `"line"` prompt also carries the speaker's `character`, `characterName`, `direction`, `qualifier`,
-`qualifierName`, and `speakerLabel` when set, the same shape every Patterplay runtime gives. A `"line"`
-step carries `qualifier` and `qualifierName` the same way: the line's
-[speaker qualifier](/setup/cast/#speaker-qualifiers) by its `gameId`, and its localised shown name.
-Show `speakerLabel` as the speaker's name: it's localised and already puts the two together the way
-the writer and the translator chose (see [How a qualified speaker is shown](/setup/cast/#how-a-qualified-speaker-is-shown)).
-A `"line"` or `"text"` step always carries `"padAfter"`, the writer's pause after it in seconds,
-already resolved; the [timing rules](/play/engine/#step-shapes) say how to play it, and
-`PatterBundle.estimate_line_duration(step.get("spokenText", ""), step.get("spokenLocale", ""), step["estimateSpeed"])`
-how long a line with no recording lasts: `"spokenText"` is the line in the project's main language, the one
-it's spoken in, whatever language is shown (absent in an IDs-only bundle), and `"estimateSpeed"` the
-project's speed for an estimate (1 unless the writer changes it, higher is faster). A `"text"` step
-with `step["action"]` set to `true` is [action](/play/engine/#step-shapes), a direction for whoever
-stages the scene: stage it, or let it pass, but don't show it as on-screen text. The key is absent on
-shown text, and a replayed prompt is never action.
+`qualifierName`, and `speakerLabel` when they're set, in the same shape every Patterplay runtime gives.
 
-`open_flow` returns null, with `push_error`, when the address does not resolve: an unknown scene, or
-a block that is not in the scene you named. Nothing opens, and a flow already open under that name
+A `"line"` step carries `qualifier` and `qualifierName` in the same way, giving the line's
+[speaker qualifier](/setup/cast/#speaker-qualifiers) by its `gameId` and its localised name for display.
+Show `speakerLabel` as the speaker's name. It's localised, and it already puts the two together the way
+the writer and the translator chose (see [How a qualified speaker is shown](/setup/cast/#how-a-qualified-speaker-is-shown)).
+
+A `"line"` or `"text"` step always carries `"padAfter"`, the writer's pause after it in seconds,
+already resolved, and the [timing rules](/play/engine/#step-shapes) say how to play it. To find out
+how long a line with no recording lasts, call
+`PatterBundle.estimate_line_duration(step.get("spokenText", ""), step.get("spokenLocale", ""), step["estimateSpeed"])`.
+Here `"spokenText"` is the line in the project's main language, the one it's spoken in, whatever
+language is shown (absent in an IDs-only bundle), and `"estimateSpeed"` is the project's speed for an
+estimate (1 unless the writer changes it, and higher is faster).
+
+A `"text"` step with `step["action"]` set to `true` is [action](/play/engine/#step-shapes), a direction
+for whoever stages the scene. Stage it or let it pass, but don't show it as on-screen text. The key is
+absent on shown text, and a replayed prompt is never action.
+
+`open_flow` returns null, with `push_error`, when the address doesn't resolve (an unknown scene, or
+a block that isn't in the scene you named). Nothing opens, and a flow already open under that name
 carries on as it was. Leave the scene out (`open_flow("main")`) and the flow starts where the project
 says the story starts, or at the first scene when it doesn't say.
 
@@ -72,12 +76,12 @@ calls that succeeds clears it; a refused `advance()` returns `{"type": "end", "r
 the reason, as below.
 
 Problems the engine plays past go to your `on_error` option, a Callable taking `{flow, kind, node,
-message}` (`push_warning` when you set none). Beside a content error (`"condition"`, `"effect"`,
-`"best-match"`), it reports how the engine was set up (`"setup"`, with `flow` empty: an option key it
-doesn't take, a locale the bundle doesn't have, a host scope it doesn't declare), as the engine finishes
-building, a load whose place has gone from an edited build (`"save"`), and a choice that ran dry with
-nothing after it, so the flow ended there (`"dry-choice"`; the end Dictionary's `"reason"` is then
-`"ran-dry"`, otherwise `"ended"`).
+message}` (or to `push_warning` if you don't set one). As well as content errors (`"condition"`,
+`"effect"`, `"best-match"`), it reports three other kinds. `"setup"` (with `flow` empty) arrives as the
+engine finishes building and covers how it was set up, such as an option key it doesn't take, a locale
+the bundle doesn't have, or a host scope it doesn't declare. `"save"` is a load whose place has gone
+from an edited build. `"dry-choice"` is a choice that ran dry with nothing after it, so the flow ended
+there, and the end Dictionary's `"reason"` is then `"ran-dry"` rather than `"ended"`.
 
 The `locale` option and `engine.set_locale(locale)` resolve a locale by
 [one rule](/play/localisation/) (`"fr_FR"` finds `"fr-FR"`, then `"fr"`, then the default);
@@ -86,11 +90,11 @@ The `locale` option and `engine.set_locale(locale)` resolve a locale by
 The Game Data and tags a step, an option, or a lookup hands you are your own copies: change them as you
 like. Extension values are the bundle's own, so read them and never change them.
 
-Two demos ship **inside the addon**, under `addons/patterplay/demo/` (delete the folder freely):
+Two demos ship **inside the addon**, under `addons/patterplay/demo/` (you can delete the folder):
 a headless **play-through demo** (`demo.gd`, the smallest possible integration) and the **Tour
 scene** (`tour.tscn`), which plays the full interactive Patter tour with clickable choice
-buttons. The tour also shows per-line audio resolution via `PatterAudioResolver`; audio files are not
-bundled (playback is your platform call), so point its **audio base** at a Patter audio folder
+buttons. The tour also shows per-line audio resolution via `PatterAudioResolver`; the audio files aren't
+included (playback is up to your platform), so point its **audio base** at a Patter audio folder
 to hear it, or leave it unset to play silently.
 
 ## Your game's state
@@ -115,18 +119,18 @@ func _ready() -> void:
 
 A condition on `@world.knows_road` now reads your value, and an effect that writes `@world` lands in
 the node. Names match case-insensitively, as the story's references do. `PatterBundle.declares_world(bundle)`
-says whether the story reads `@world` at all. A name you haven't set reads its declared default, and a story
-write to a name you've made read-only is refused and reported to `on_error` as a failed effect, and the story
+says whether the story reads `@world` at all. A name you haven't set reads its declared default. If the story writes to a name
+you've made read-only, the write is refused and reported to `on_error` as a failed effect, and the story
 plays on.
 
 `host_scopes` takes any object with a `get_property(name)` method (and a `set_property(name, value)`
 method if the story may write), so a node of your own can be the World, or you can extend `PatterWorld`
 and override those two to read your game's state where it already lives. Without `set_property`,
 the whole of `@world` is read-only to the story. A `set_property` that returns a reason (a non-empty
-String) refuses that write, reported as above; one that returns nothing lets it land. It also takes a `get` / `set` pair of Callables,
+String) refuses that write, reported as above, and one that returns nothing lets it through. It also takes a `get` / `set` pair of Callables,
 keyed by property name, that the story reads before every condition and writes through on an effect.
-Make those methods too, not GDScript lambdas: the engine keeps them, and a GDScript lambda kept until
-quit can crash a game on Godot .NET as it closes.
+Make those methods as well, not GDScript lambdas, because the engine keeps them, and a GDScript lambda
+kept until quit can crash a game on Godot .NET as it closes.
 
 ```gdscript
 var engine := PatterEngine.new(bundle, {"host_scopes": {"world": {
@@ -138,10 +142,10 @@ var engine := PatterEngine.new(bundle, {"host_scopes": {"world": {
 Each binding is registered as a **foreign** scope: the values stay in your store, and no Patterplay
 save holds them, so your game saves them. Leave `host_scopes` out and a standalone engine
 **self-backs** `@world` from the declared defaults, as a property it stores and saves with the rest of
-the run. A property declared `writable: false` in the project is the *story's* promise, so the engine
-refuses the story's write with a `push_error` (`'@world.x' is read-only`) and no write, bound or
-self-backed. Your own `set_property` isn't refused for that, because the value is the game's, but it
-is refused, changing nothing, when the value doesn't fit what the project declared (a string for a
+the run. A property declared `writable: false` in the project is the *story's* promise, so whether it's bound or
+self-backed, the engine refuses the story's write with a `push_error` (`'@world.x' is read-only`) and
+writes nothing. Your own `set_property` isn't refused for that, because the value is the game's. It is
+refused, and changes nothing, when the value doesn't fit what the project declared (a string for a
 number, a value an enum doesn't list) or names a property the project doesn't declare. It returns the
 reason, or `""` when the value was written:
 
@@ -151,8 +155,8 @@ if refused != "":
     print(refused)   # "@world.time_of_day" takes text; 7 doesn't fit
 ```
 
-A scope that declares no properties takes anything. A per-name policy of your own is yours to refuse
-from `set`. Tokens are case-sensitive: binding `"World"` when the project declares `world` is reported
+A scope that declares no properties takes anything. If you keep a per-name policy of your own, refuse
+the write from your `set`. Tokens are case-sensitive: binding `"World"` when the project declares `world` is reported
 (`"setup"`) and binds nothing the story reads. [World Properties](/play/world-properties/) has the full
 picture.
 
@@ -195,13 +199,13 @@ condition can test another engine's `@story.act` once that engine is in the same
 **Other engines' scopes need no setting.** A Patter line can name the Storylet Engine's `@story.act`
 (in a condition, an effect, or a `{@story.act}` slot) in any project, and the bundle records it in
 `externalScopes` (`PatterBundle.external_scopes(bundle)` reads it). That content runs only where the
-other engine is on the same registry. If it is not, `open_flow` and `load_game` refuse before anything
+other engine is on the same registry. If it isn't, `open_flow` and `load_game` refuse before anything
 changes: each `push_error`s `this content names @story, which no engine on this registry registered:
 give every engine the game's one registry`, then `open_flow` returns null and `load_game` returns
 false. If that engine takes its scope away mid-game, a write to it fails in the registry naming the
 scope (a `push_error`, `unknown scope '@story'`) rather than landing in `@patter`.
 
-A token is taken once. Two engines that both want the same one clash as you build the second: GDScript
+A token is taken once. Two engines that both want the same one clash as you build the second. GDScript
 has no exceptions, so the registry `push_error`s a message naming who got there first, the engine's
 `init_error()` returns it, the new engine is inert, and your registry is left as it was. Values a load
 left for a flow that never reopened stay in the registry, and in its next save, until you call
@@ -219,12 +223,12 @@ var lines: Array = engine.run_flow("guard-42", "npc-barks", "greet")
 for line in lines:
     print("%s: %s" % [line.get("speakerLabel", ""), line["text"]])
 
-# Or move a flow you are already driving, exactly as an authored jump would
-var moved: bool = flow.goto("throne-room", "audience")   # false = did not resolve, cursor unmoved
+# Or move a flow you're already driving, exactly as an authored jump would
+var moved: bool = flow.goto("throne-room", "audience")   # false = didn't resolve, cursor unmoved
 ```
 
-Give each independent speaker its own flow name. Full rules, and why `open_flow` behaves
-differently: [Host navigation](/play/navigation/).
+Give each independent speaker its own flow name. [Host navigation](/play/navigation/) has the full
+rules, and explains why `open_flow` behaves differently.
 
 For a letter, a book page, or a sign, `run_text` gives you the block's text as one string. It refuses
 dialogue and choices: it reports an error and returns `null` if it meets either, or if the address
@@ -239,7 +243,7 @@ if letter != null:
 ## Live property inspector
 
 A Godot game runs in its own process, so the live state inspector ships as an **in-game
-overlay**, `PatterStatePanel`, it watches and edits a running engine's `@patter` properties and
+overlay**, `PatterStatePanel`, which watches and edits a running engine's `@patter` properties and
 saves / loads the whole run:
 
 ```gdscript
@@ -251,12 +255,12 @@ add_child(panel)                    # (or set panel.engine = my_engine)
 Each property gets a type-aware editor (bool / number / string / enum / flags) with a
 reset-to-default button; values live-refresh without clobbering the field you're editing. The
 panel is a debug tool: in a release export (`OS.is_debug_build()` false) it stays hidden and
-builds nothing, so it is safe to leave in a scene that ships.
+builds nothing, so it's safe to leave in a scene that ships.
 
 ## Follow the live cursor in Patterpad
 
 `PatterDebugLink` streams the running story position back to Patterpad so the editor follows the
-cursor like a debugger. It only opens the link in a debug build, so it is inert in a release export:
+cursor like a debugger. It only opens the link in a debug build, so it's inert in a release export:
 
 ```gdscript
 var link := PatterDebugLink.new(engine.build_id(), "My Game")
@@ -275,7 +279,7 @@ run: every flow's position, visit counts, selector cursors, and the seeded rando
 tagged JSON envelope. An engine you built on its own also carries every property value, `@patter`,
 `@scene`, and a self-backed `@world` alike, so one call is still the whole game; an engine you gave a
 registry leaves them to [the registry's save](#one-registry-per-game). `deserialize_state` returns
-`false`, with a `push_error`, for a blob it cannot read. It is the **same `patter/save@0` format every
+`false`, with a `push_error`, for a blob it can't read. It's the **same `patter/save@0` format every
 Patterplay runtime uses**, so a save written by a web build or by Patterpad loads here, and a save
 written here loads in Unity or Unreal. Saves are version 4, and a version 3 save still loads; older
 ones don't. A save at a choice keeps
@@ -284,7 +288,7 @@ an edited build whose saved place has gone resumes at the nearest safe point (it
 again, or carries on after what was removed) and reports it to `on_error` as `"save"`. [Save/load & Game Data](/play/integration/) covers the format.
 
 To set one flow aside instead, `engine.capture_flow(id)` returns its part of a save as a Dictionary, and
-`engine.restore_flow(new_id, state)` opens it again later (null, with a `push_error`, if it is refused). See
+`engine.restore_flow(new_id, state)` opens it again later (null, with a `push_error`, if it's refused). See
 [Taking one flow out](/play/integration/#taking-one-flow-out).
 
 ## Exporting your game
@@ -293,10 +297,10 @@ To set one flow aside instead, `engine.capture_flow(id)` returns its part of a s
 itself, so an exported build has its story on every platform (desktop, mobile, and web). Export as
 you would any Godot project.
 
-That is worth stating plainly because it used to be a trap. Godot packs the files it recognises as
+That's worth saying plainly, because it used to be a trap. Godot packs the files it recognises as
 *resources* and can silently drop everything else, so a game ran perfectly in the editor, which
 reads loose project files, and shipped without its story. If you followed an older version of this
-page and added `*.patterc` to your export filters, you can leave it: it is harmless, and it still
+page and added `*.patterc` to your export filters, you can leave it. It's harmless, and it still
 covers you if the plugin is ever disabled.
 
 **Other loose files are still yours to handle.** The plugin knows about bundles and nothing else,

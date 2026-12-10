@@ -16,7 +16,7 @@ the evidence, shows it, and runs any deduction it has.
 Each clue the player learns is a flag, set by an effect when they hear it. The interview is a
 [`choice`](/format/choices-and-logic/#choices-and-options), and an option gated on a clue appears once the
 player has it. Each answer jumps back to the list, so the player keeps asking until they're done. Options are
-once-only by default, so asked questions go, and a sticky "That's all" stays.
+once-only by default, so a question disappears once it's asked, while a sticky "That's all" stays.
 
 ```
 (block interview: choice)
@@ -36,9 +36,9 @@ test for one.
 
 ## Presenting evidence
 
-Showing a witness an item is an option gated on what your game says the player holds. If your game shows the
-evidence in its own interface, such as a case file the player picks from, it can play the block for that item
-and witness instead, such as `wren-photo`, the same way a
+To let the player show a witness an item, add an option gated on what your game says the player holds. If your
+game shows the evidence in its own interface, such as a case file the player picks from, it can instead play the
+block for that item and witness (`wren-photo`, say), the same way a
 [point and click](/game-types/point-and-click/) game plays a line for an item on a hotspot.
 
 ## Witnesses who change their story
@@ -49,10 +49,9 @@ gets a new answer once the player knows more.
 
 ## The accusation
 
-The final scene plays the ending that matches the flags: a branch on the clues the player has, most specific
-first.
-If your game has a deduction board of its own, it decides, reports the verdict as `@world`, and the scene plays
-the ending that fits.
+The final scene plays the ending that matches the flags, using a branch on the clues the player has, most
+specific first. If your game has a deduction board of its own, the board decides, your game reports the verdict
+as `@world`, and the scene plays the ending that fits.
 
 ## What stays in your game
 

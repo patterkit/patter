@@ -15,8 +15,8 @@ without ever asking you to wire up a flow chart. You change the structure throug
 Every snippet and group has a quiet **⋯** button at its top-right, and
 **right-clicking** anywhere on it opens the same menu. It holds the structural moves:
 
-- Use **Follow with ▸** to add something after this piece, a Snippet, a Branch, a Choice,
-  or a Sequence in one of its ready-made shapes (**Once each**, **Cycle**, **Shuffle**, or
+- Use **Follow with ▸** to add a Snippet, a Branch, a Choice, or a Sequence after this piece,
+  with the Sequence in one of its ready-made shapes (**Once each**, **Cycle**, **Shuffle**, or
   **Best match**).
 - Use **Wrap in ▸** to wrap this piece (or several you've selected) in a Branch, a Choice,
   or a Sequence (**Once each**, **Cycle**, **Shuffle**, or **Best match**).
@@ -24,8 +24,8 @@ Every snippet and group has a quiet **⋯** button at its top-right, and
 - Choose **Ungroup** to undo a group, so its contents move up a level.
 - For snippets, **Split here**, **Join with previous**, and **Join with next** appear only
   when they make sense.
-- Reach for **Duplicate** to copy this piece *and everything inside it* in just after
-  itself, as described below.
+- Reach for **Duplicate** to copy this piece *and everything inside it*, with the copy placed
+  just after it, as described below.
 - Finish with **Delete**, which removes the piece (with a quick confirm unless it's already
   empty).
 
@@ -34,7 +34,7 @@ All of it is undoable.
 ### Duplicating a piece
 
 **Duplicate** copies a whole snippet, group, option, or **block** along with its contents,
-dropping the copy in right after the original. It is the quick way to make a variant. Build
+dropping the copy in right after the original. It's the quick way to make a variant. Build
 one option the way you want it, duplicate it, and reword the copy. It's also on
 **Edit ▸ Duplicate** (`⌘D`), which copies whatever you have selected, or the piece the
 cursor is in.
@@ -117,22 +117,22 @@ An option is available only when its **condition** is met. Options carry conditi
 like snippets do (a required item, a story flag, a visit count), and that condition is
 what decides whether the player can take it. By default an option whose condition fails is
 **still shown, not removed**: your game receives it flagged as unavailable, along with the
-reason, and decides how to present it (dimmed, locked, struck through, or hidden, that
-part is up to your UI). It lets you show "the path you couldn't take." Reach for
+reason, and decides how to present it (dimmed, locked, struck through, or hidden, as your
+UI chooses). That lets you show "the path you couldn't take." Reach for
 **Secret** only when an option must stay invisible until it's unlocked.
 
 :::caution[A choice can run dry]
-If a choice ends up with nothing the player can take and no fallback, it steps past itself and the
+If a choice ends up with nothing the player can take and no fallback, it's skipped and the
 story carries on, rather than dead-ending the game at runtime. That's deliberate (a shipped game should
 never hard-lock on a choice), and "ask until there's nothing left, then move on" is a real pattern. But
-when nothing comes after the choice, running dry ends the dialogue, which is usually an accident, so it
-doesn't hide:
+when nothing comes after the choice, running dry ends the dialogue, which is usually an accident, so it's
+never silent:
 
 - Patterpad **warns**, on the choice itself, when a choice can run dry with nothing after it: every
-  option is conditional, or the choice comes round again (directly or through other blocks) and every
+  option is conditional, or the story reaches the choice again (directly or through other blocks) and every
   option is once-only. **Add a fallback** in the Problems bar adds one for you. Where play carries on
   after the choice, it's a quieter note instead.
-- **Play** says so when a playtest ends because a choice ran dry, and points at the choice.
+- **Play** tells you when a playtest ends because a choice ran dry, and points at the choice.
 - A **Coverage Test** (Review ▸ Coverage Test…) **flags any choice it actually saw run dry**, with a
   click-through to the offending choice.
 - A game hears about it too: the dialogue ends with the reason "ran-dry".
@@ -150,7 +150,7 @@ first eligible item, which is your if / else-if / else, just conditions on an or
 **Choice** offers everything inside as options and waits for the player.
 
 **Sequence** is a picker with a memory and two dials. Its **Order** is *In order* or
-*Shuffle*, and shuffle never repeats a line right after itself, and works through them all
+*Shuffle*. Shuffle never plays the same line twice in a row, and it works through them all
 before reshuffling. Its **Exhaust** is *Play once*, *Repeat*, or *Stick on last*.
 
 Those two Sequence dials cover the everyday patterns: "say each line once", "cycle
@@ -199,11 +199,11 @@ snippet asks for `@connected && !@seen`, and the only thing that ever sets
 `@connected` is itself behind `@seen`, then `@connected` can only be true *after*
 `@seen` is, and nothing ever sets `@seen` back. The snippet can never run.
 
-Patterpad checks for this as you type and says so in the Problems panel, naming the
+Patterpad checks for this as you type and reports it in the Problems panel, naming the
 chain: *"@connected can only become true after @seen, which nothing sets back."*
 It works on a single flag of a flags property too.
 
-It is a **warning, never an error**, and it never fails a build or `patter validate`:
+It's a **warning, never an error**, and it never fails a build or `patter validate`:
 writing the bit that sets a value later in the week is completely normal.
 
 The check is deliberately narrow, because a wrong *"this can never happen"* on

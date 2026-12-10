@@ -33,7 +33,7 @@ scenes sit at each stage, so you can see which are furthest from done.
 ## Action text
 
 In a scene where characters speak, a text line is usually [action](/production/localisation/#what-gets-translated),
-a direction for whoever stages the scene that the player never reads. The report counts it **beside**
+meaning a direction for whoever stages the scene, which the player never reads. The report counts it **beside**
 the written lines, never inside them, so the written lines and words are what the player actually reads,
 and the localisation counts are what translators are actually sent. Action still carries a writing
 status, and still counts towards its scene's status.

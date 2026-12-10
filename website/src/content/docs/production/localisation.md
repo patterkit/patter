@@ -79,7 +79,7 @@ on puts them in the next export.
 If your game does show that text to the player, as a text game does, or one that captions its action,
 turn on **Localise text lines in dialogue scenes** in **Project Settings ▸ Language**. A dialogue
 scene's text is then translated and shown just like a text scene's. The setting is off by default, and
-a text scene is translated whatever it says.
+a text scene is translated whatever the setting is.
 
 :::caution[Upgrading an existing project]
 A project made before this setting existed picks up the default, off. If your project is localised
@@ -103,8 +103,8 @@ slip in or out of translation unnoticed:
 - **`patter validate`** warns, naming the scene, when a scene's kind no longer matches its
   translations, so you see the change before you export.
 
-Each language's file for a scene notes whether that scene's text was action when an import last wrote
-it, which is how a change is spotted in either direction.
+For each scene, every language's file records whether the scene's text was action the last time an
+import wrote it, which is how Patter spots a change in either direction.
 
 ## The loop: export, translate, import
 
@@ -169,7 +169,7 @@ All three carry the same IDs and the same staleness signal; pick by who's receiv
   it is.
 - **PO / POT** is for agencies and gettext-based tooling (Poedit, Weblate, Crowdin, …), where
   exporting with no language gives a blank POT template and staleness is `#, fuzzy`.
-- **JSON** is for pipelines and engines, plain ID → string tables, easy to transform or feed into
+- **JSON** is for pipelines and engines. It's plain ID → string tables, easy to transform or feed into
   your game's own localisation system.
 
 Translator-facing **comments** come from your documentation notes routed to the `loc`
@@ -213,16 +213,16 @@ alongside that character's lines:
 | PO / POT | an extracted comment, `#. Gender: female` |
 | JSON | `context.gender` on the entry |
 
-The field is **free text**, because three genders don't cover every language: it auto-suggests the
+The field is **free text**, because three genders don't cover every language. It auto-suggests the
 everyday values (*male*, *female*, *neuter*) plus any others already used in the cast, so you can name
 a common, animate, or inanimate gender while keeping spellings consistent. Whatever you type is passed
-to translators verbatim. It rides the character's own dialogue and their character name. Text, which has no
-speaker, and characters left blank carry nothing, so you only send what you actually know.
+to translators verbatim. It goes with the character's own dialogue and their character name. Text (which has no
+speaker) and characters left blank get nothing, so you only send what you actually know.
 
-Gender is **export-only context**: it is regenerated from the cast on every export, never read back
+Gender is **export-only context**. It's regenerated from the cast on every export, never read back
 on import, and never shipped in the compiled `.patterc` bundle. Change a character's gender and the
 next export tells translators the truth. It describes the character as a grammatical subject
-for translation purposes; it is not shipped to, or read by, your game.
+for translation purposes, and your game never sees it.
 
 ## How the strings ship: two approaches
 
@@ -248,7 +248,7 @@ ships them.
 
 ## Previewing translations
 
-The **Play window** always previews **fully translated**, whatever the build mode: switch
+The **Play window** always previews **fully translated**, whatever the build mode. Switch
 language from its menu and read the script in any locale, even on an IDs-only project. A
 string missing in a locale plays as the source text flagged `<Untranslated: …>`, so a
 half-finished translation is impossible to miss.

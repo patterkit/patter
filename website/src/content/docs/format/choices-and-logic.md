@@ -39,9 +39,9 @@ first time it runs.
 
 `sequence` with **order `specificity`** (shown as **Best match** in Patterpad) is the selector for
 lines that should *comment on the exact situation*, and quietly fall back to something generic when
-nothing more specific applies. In one sentence: **among the children whose conditions currently
-pass, play the one whose condition is the most specific to the present state; reach for a generic
-filler only when nothing more specific is eligible.**
+nothing more specific applies. In short, **among the children whose conditions currently
+pass, it plays the one whose condition is the most specific to the present state, and reaches for a
+generic filler only when nothing more specific is eligible.**
 
 ### What it's for
 
@@ -65,11 +65,11 @@ the right tier every time, with no hand-built decision tree.
 
 Each eligible child gets a **specificity score**: roughly, *how many separate conditions are
 actively holding it true right now*. The highest score wins. A child with **no condition scores
-zero**, so it is the filler; it only wins when nothing more specific is eligible. When children
+zero**, so it's the filler, and it only wins when nothing more specific is eligible. When children
 tie, Best match breaks the tie with the same seeded shuffle as `shuffle`, so it stays reproducible
 and never repeats a line back-to-back.
 
-Walking a condition to score it:
+To score a condition, Best match walks through it like this:
 
 - `and` **adds** its two sides (both must hold, so both count).
 - `or` takes the **stronger** side (only one side is carrying the truth).
@@ -91,7 +91,7 @@ empty-handed; and the filler otherwise.
 
 ### Repeating vs using lines up
 
-Best match composes with the sequence **exhaust** setting.
+Best match works together with the sequence's **exhaust** setting.
 
 `repeat` is Patterpad's default for Best match. It re-scores and re-picks every time the
 group is reached, so the character keeps preferring the most on-topic line as the state
@@ -113,7 +113,7 @@ behaves like `shuffle`; Patterpad points that out.)
 
 The score is a pure function of the condition and the current state, and ties use the shared seeded
 shuffle, so a Best-match group plays **identically on all four runtimes** (JavaScript, Unity,
-Unreal, Godot), the same as every other selector. It is locked by the conformance corpus.
+Unreal, Godot), the same as every other selector. The conformance corpus holds every runtime to that.
 
 ## Choices and options
 
@@ -122,7 +122,7 @@ an optional **condition** and Game Data, a few flags, and the **content** that p
 when the player takes it (anything from a single line to a whole subtree).
 
 The **prompt** is exactly one beat (a line or text), handed to your game as-is. Patter
-doesn't look ahead or guess: the prompt is the choice text, full stop. An empty prompt
+doesn't look ahead or guess. The prompt is the choice text, full stop. An empty prompt
 is allowed, so your game can draw the option from Game Data or an icon instead.
 
 ### The flags
@@ -148,14 +148,15 @@ the runtime won't let them pick it. Reach for `secretUntilEligible` only when an
 option has to stay truly invisible, so it can't even leak through a save.
 
 If no normal option survives and there's no eligible fallback, the choice
-**gathers**: the flow carries on past it. When nothing comes after it, the dialogue ends
-there, and the runtime says so: the `end` step's `reason` is `"ran-dry"` and the game's
+**gathers**, which means the flow carries on past it. When nothing comes after it, the dialogue
+ends there and the runtime tells you so. The `end` step's `reason` is `"ran-dry"`, and the game's
 `onError` hears a `dry-choice` problem. A block that ends, with or without `END`,
 is a normal ending.
 
-The validator looks for choices that can run dry: one whose every option (and fallback)
-is conditional, and one that can be played again (its options, or what follows it, lead
-back to it, round any number of blocks) with no sticky option and no fallback. Where
+The validator looks for two kinds of choice that can run dry. One is a choice whose every
+option (and fallback) is conditional. The other is a choice that can be played again (its
+options, or what follows it, lead back to it, round any number of blocks) with no sticky
+option and no fallback. Where
 nothing follows such a choice, so running dry would end the dialogue, it's a
 `choice-ends-dry` warning. Where play carries on after it, it's a `choice-can-empty`
 note, since asking until there's nothing left and then moving on is often what you mean.
@@ -181,8 +182,8 @@ everywhere. `@scene` is local to one scene, but still kept for the life of the p
 `@name` means `@patter.name`, and there's no block- or group-local scope.
 
 The types are `boolean`, `number`, `string`, `enum`, `flags` (enum and flags behave like Ink
-LISTs), and `quality`, a story stage as an ordered ladder. Which to reach for, and how to
-tell the confusable pairs apart, is [Property types](/format/property-types/).
+LISTs), and `quality`, a story stage as an ordered ladder. [Property types](/format/property-types/)
+explains which to reach for, and how to tell apart the pairs that are easy to confuse.
 
 A per-property `shared` flag controls *where the value lives*, either one value for the
 whole world or one per concurrent flow. `@patter` is shared by default and `@scene` is
@@ -200,7 +201,7 @@ selected.
 ## The expression language
 
 Conditions, effects, and value expressions are written in a small, type-aware
-expression language. A writer in Patterpad **never types this by hand**: the
+expression language. A writer in Patterpad **never types this by hand**. The
 [visual expression editor](/patterpad/conditions-and-data/#conditions) builds it
 from pills (a property, a comparison, a value) and stores the result. The language below is
 what that editor produces and what the format keeps on disk, useful to know if you're reading
@@ -226,7 +227,7 @@ replaced with the property's current value:
 
 - The body is a **bare property reference**, the same `@` reference you'd use in a
   [condition](#conditions-and-effects): a project property `{@gold}`, a scene property
-  `{@scene.threat}`, a host value `{@world.faction}`. It's a reference, not a formula:
+  `{@scene.threat}`, a host value `{@world.faction}`. It's a reference, not a formula, so
   you can't write `{@gold + 1}`.
 - Only a `{…}` whose body starts with `@` is a slot. To print a literal brace, double it:
   `{{` shows as `{`.

@@ -7,9 +7,9 @@ sidebar:
 
 How translated text reaches the player is a **build choice** with two modes. The mode is baked
 into the bundle, so your integration code constructs the engine the same way either way. What
-changes is what a step hands you. (The translation *workflow*, exporting for translators,
-importing back, and staleness, is the project team's side, on the
-[Localisation](/production/localisation/) page.)
+changes is what a step hands you. (The translation *workflow*, which covers exporting for
+translators, importing back, and spotting stale text, is the project team's side, and has its
+own [Localisation](/production/localisation/) page.)
 
 ## The two modes side by side
 
@@ -84,8 +84,8 @@ The ID → source tables your loc system needs come from the same export the tra
 [the workflow page](/production/localisation/#the-formats) describes.
 
 If the build was made with `--source-debug`, the engine resolves the embedded **source**
-strings (so the build is playable before your loc system exists) and exposes
-`engine.isSourceDebug === true` plus a one-time console warning: never ship that build.
+strings (so the build is playable before your loc system exists), sets
+`engine.isSourceDebug === true`, and prints a one-time console warning. Never ship that build.
 
 ## Everywhere the same
 

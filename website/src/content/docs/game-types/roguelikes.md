@@ -20,8 +20,8 @@ integration with cutscene animation.
 
 Report what happened as [`@world` properties](/play/world-properties/), such as the run count, what killed the
 player, and how far they got. A [Best match](/format/choices-and-logic/#best-match-lines-that-fit-the-moment)
-group then plays the line that fits the run most closely: the one whose condition holds the most facts true, with
-a line that has no condition as the filler when nothing stands out.
+group then plays the line that fits the run most closely, which is the one whose condition holds the most facts
+true. A line with no condition fills in when nothing stands out.
 
 ```
 (Best match, repeat)
@@ -39,8 +39,8 @@ SMITH: You look terrible. Sit down.
 
 A veteran killed by the Warden gets the first line, since its condition holds two facts. A newer player killed by
 him on the upper floors gets one of the two Warden lines, which tie, so Best match shuffles between them and
-never plays the same one twice in a row. Killed by him five floors down, the depth line ties with them too, and
-joins the shuffle. A run with nothing special gets one of the fillers. With `repeat`, the group scores again every time,
+never plays the same one twice in a row. If he killed them five floors down, the depth line ties with those two
+and joins the shuffle. A run with nothing special gets one of the fillers. With `repeat`, the group scores again every time,
 so it keeps up as the runs go on.
 
 ## Remarks that are used up
@@ -48,7 +48,7 @@ so it keeps up as the runs go on.
 Some lines should only ever be said once, such as the smith's remarks on the bosses the player has beaten. Best
 match with `once` uses each line up as it plays, so the group slides down from the most specific line to the
 general ones, one per visit. Specificity counts the facts a condition holds true, and `check_flags` counts each
-flag it checks, so the line for both bosses outranks the line for either.
+flag it checks, so the line for both bosses outranks the line for either boss.
 
 ```
 (Best match, once)
@@ -128,7 +128,7 @@ reset each run, such as a per-run flag, set it back from your game when a run st
 ## What stays in your game
 
 - The runs, the rooms, the enemies, and what killed the player.
-- What carries over between runs, by what it saves.
+- What carries over between runs, which comes down to what it saves.
 - When the hub characters get to speak.
 
 ## Where Storylet Studio fits

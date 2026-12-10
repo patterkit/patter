@@ -6,8 +6,8 @@ sidebar:
 ---
 
 **Placeholder Speech** gives every spoken line a stand-in voice, made from its words, so you can hear a scene,
-time it, and play it in your game before anyone records a line. Google's Text-to-Speech makes it, on a key your
-team provides.
+time it, and play it in your game before anyone records a line. It's made by Google's Text-to-Speech, using a key
+your team provides.
 
 By default it sounds like a stand-in on purpose. It uses Google's plainer Standard voices at a low sample rate, so
 nobody mistakes it for the finished thing. For a better read, a project can choose [HD voices](#hd-voices), which cost
@@ -41,8 +41,8 @@ Each character's voice is in **Project Settings ▸ Cast**: open a character's d
 Speech voice**, with **Hear** to listen to it. With no voice chosen, the character's name picks one, so everyone
 has a voice from the start, and each character always gets the same one.
 
-A character's [grammatical gender](/production/localisation/) narrows the pick when it's **male** or **female**:
-if the name picked a voice of the other kind, it moves to one that fits. Characters whose voice already fits keep
+A character's [grammatical gender](/production/localisation/) narrows the pick when it's **male** or **female**.
+If the name picked a voice of the other kind, Patterpad moves it to one that fits. Characters whose voice already fits keep
 it. Renaming a character keeps their voice.
 
 Change a voice, a gender, or the accent and Patterpad offers to make that character's lines again. If you'd
@@ -62,7 +62,7 @@ before you switch.
 
 To switch, choose **HD** under **Voices** in **Project Settings ▸ Placeholder Speech**. HD has its own voices, so
 every character without a voice of their own gets a new one, and **all their lines are made again, at the HD
-rate**. The settings page says so before you save, and Patterpad asks before it starts making them.
+rate**. The settings page warns you before you save, and Patterpad asks before it starts making them.
 
 To switch back, choose **Standard**. The lines are made again with Standard voices.
 
@@ -106,7 +106,7 @@ home folder, and point Patterpad at it with **Choose…**. Patterpad stores the 
 - A path under your home folder is stored as `~/…`, which works on Windows, macOS, and Linux, so a team that keeps
   the key in the same place on every computer shares one setting.
 - A path relative to the project works too, for a team that keeps the key beside its checkouts.
-- If the path is empty, or the file isn't on a computer, Patterpad uses the standard
+- If the path is empty, or the file isn't on this computer, Patterpad uses the standard
   `GOOGLE_APPLICATION_CREDENTIALS` environment variable instead, and then a gcloud sign-in (below).
 
 ### If you already use gcloud
@@ -118,7 +118,7 @@ project's id, so Google knows which project to bill. Patterpad finds that sign-i
 set, or you can choose the file itself. It belongs to one person, so a team shares a service account's key instead.
 
 The settings page says whether the key works on this computer, and which Google project and account it belongs
-to. If the key sits inside your project's folder, it says so.
+to. If the key sits inside your project's folder, it warns you.
 
 ### Without a key
 
@@ -132,5 +132,5 @@ A team can also keep the key on one build machine only, and make the speech ther
 ## Keeping it out of version control
 
 Speech is made from the script, so it can always be made again. To save repository space, tick **Keep Placeholder
-Speech out of version control**: the speech is then written straight to disk and never added, and its folder
+Speech out of version control**. The speech is then written straight to disk and never added, and its folder
 tells git to ignore it. Each computer with a key makes its own; a teammate without one hears none.

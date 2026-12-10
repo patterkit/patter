@@ -7,9 +7,9 @@ sidebar:
 
 Your first ten minutes with Patter are spent writing a scene. You open Patterpad, name a
 project, type a character's cue and the line they say, add another, and press play. The scene
-runs in the Play window above the script, and from there the branches, the conditions, and the
-game are one step each. This page is that path, from an empty project to a story running in
-your engine.
+runs in the Play window above the script. Branches, conditions, and getting it into your game
+are each one more step from there, and this page walks you through them, from an empty project
+to a story running in your engine.
 
 If you would rather read the ideas first, skim [Core concepts](/concepts/) or
 [how it fits together](/architecture/).

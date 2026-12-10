@@ -32,8 +32,8 @@ that doesn't exist.
 | **`@scene`** | One scene, saved | Bookkeeping local to a scene: `@scene.asked_about_work`. |
 | **`@world`**, and any other game scope | Your game owns it | Values the game sets while it runs: `@world.threat`, `@player.hp`. |
 
-A short, well-named property list is a kindness to writers: the condition editor stays easy to
-use, and there are fewer ways to write a logic bug.
+A short, well-named property list is a kindness to writers, because the condition editor stays easy to
+use and there are fewer ways to write a logic bug.
 
 ## Game scopes: values your game owns
 
@@ -50,8 +50,8 @@ a difficulty setting, or a live threat level. Declare those in **Project Setting
   declared.
 
 A scope's name is letters, digits, and `_`, and doesn't start with a digit. It can't be Patter's own
-`@patter` or `@scene`, another engine's scope such as `@story`, or a name already used; the field
-says which when it can't be used. **Renaming** a scope renames every reference to it across the
+`@patter` or `@scene`, another engine's scope such as `@story`, or a name already used. If a name can't be
+used, the field tells you why. **Renaming** a scope renames every reference to it across the
 project, in conditions, effects, and `{@player.hp}` in text, and one undo puts it all back.
 **Removing** one takes its declarations away; references to it then show as problems.
 
@@ -63,11 +63,11 @@ Two payoffs:
   to the defaults you declared and saves them with the rest of the run (see
   [Save/load & Game Data](/play/integration/)).
 
-One thing to know now is that because the game sets these values while it runs, the editor's
+Because the game sets these values while it runs, the editor's
 [coverage test](/production/coverage-testing/) can't know them, so a branch gated on
-`@world.threat` shows up as *needs input* until you give the test stand-in values. Those
-stand-ins, **coverage drivers**, live in the same Game scopes tab and are covered with
-the test itself under [Coverage drivers](/production/coverage-testing/#coverage-drivers).
+`@world.threat` shows up as *needs input* until you give the test stand-in values. You set
+those stand-ins, called **coverage drivers**, in the same Game scopes tab, and they're explained
+alongside the test itself under [Coverage drivers](/production/coverage-testing/#coverage-drivers).
 
 ## Sharing scopes with the game's other tools
 
@@ -98,10 +98,10 @@ my-game/
   scopes** edits that file when you save the settings (and leaves the scopes it doesn't show alone),
   and the project keeps a copy, so it still compiles packed or checked out on its own. Removing a
   scope there removes it from the file too. Renaming one renames it in the file, but not in the
-  other tools' projects, so update those where they use it. The shared file wins: if the two ever
-  differ, `validate` says so. Its scopes are compiled into the bundle, so a game running Patter
+  other tools' projects, so update those where they use it. The shared file wins, and if the two ever
+  differ, `validate` reports the difference. Its scopes are compiled into the bundle, so a game running Patter
   alone still starts from those defaults.
-- **Previews stand the other tools in.** The Play window, `patter play`, and coverage runs play a
+- **Previews stand in for the other tools.** The Play window, `patter play`, and coverage runs can play a
   line that names `@story`, reading the defaults the Storylet Engine's file declares. A real game
   still needs the other engine on the same registry (see
   [One registry per game](/play/integration/#one-registry-per-game)).
@@ -114,10 +114,10 @@ it somewhere else, name it in the project file, relative to it:
 gameScopes: "../../shared/game-scopes",
 ```
 
-A **`.patterpack`** carries a read-only snapshot of the folder, and unpacking puts it in
+A **`.patterpack`** includes a read-only snapshot of the folder, and unpacking puts it in
 `game-scopes/` inside the new project folder, so the person you sent it to has the same checks,
-pickers, and previews. Merging their pack back never writes that snapshot anywhere: your folder
-stays the truth. If they changed the game scopes, the merge writes their change to your
+pickers, and previews. Merging their pack back never writes that snapshot anywhere, because your folder
+stays the source of truth. If they changed the game scopes, the merge writes their change to your
 `game.scopes.json` and tells you so (see
 [Handing the project to someone](/setup/building-and-shipping/#the-games-shared-scopes-travel-too)).
 
@@ -129,28 +129,28 @@ scopes before the folder existed is superseded once Storyletter writes its file 
 
 ### Scenes that storylets play
 
-A common shape for a game is storylets choosing the beat and Patter performing it: the game deals
+A common shape for a game is that storylets choose the beat and Patter performs it. The game deals
 a card, plays the scene named after it, and takes the outcome the scene ends on (see the
 Storylets site's *Working with Patter*). A Storyletter project can be paired with your Patter
 project, and then:
 
 - Storyletter checks every card against the scene of its name in your **published** bundle, so
   publish after you change a scene's choices.
-- It can write a stub scene for a card that has none: named after the card, one option per
+- It can write a stub scene for a card that doesn't have one, named after the card with one option per
   outcome. It lands in your project's `scenes/` folder, and Storyletter opens it here for you.
 - **Edit ▸ Show Card in Storyletter** opens the card the scene you're on belongs to. It appears
   once Patterpad finds a Storyletter project nearby that is paired with this one.
 - Storyletter's Board plays your scenes as it deals. Turn on **Live Link** here and it connects
-  like a game: each save reaches it, and the playhead follows the line it's on.
+  just as a game would, so each save reaches it and the playhead follows the line it's on.
 
 ## Game Data: what your game reads back
 
 Properties drive the *story*; **Game Data** hands cues to the *game*. In **Project
-Settings ▸ Game Data**, decide what fields each kind of beat can carry: for example, an `emotion`
+Settings ▸ Game Data**, decide what fields each kind of beat can carry, for example an `emotion`
 pick-list on **line** beats, a `camera` field on **text**, an `sfx` id on a **game event**. Each
-field has a name, a type, and a default if you want one: Text, Text (multiline), Number,
+field has a name, a type, and a default if you want one. The types are Text, Text (multiline), Number,
 True / False, List, Flags, or **Quality**, a step on the field's own ordered ladder (an act, a
-mood that only escalates). Left blank, a default is the type's own, and the field says so,
+mood that only escalates). If you leave the default blank, the field falls back to its type's own default and labels it, as in
 "default (calm)".
 
 Writers then see only the fields that apply to the beat they're on, and fill them in from the
@@ -168,6 +168,6 @@ your game in the script.
 
 For lighter, freeform labelling, writers can add **tags** to beats and structure (`#flashback`,
 `#tutorial`). A tag on a scene or group counts for everything inside it, and every tag reaches
-your game as the beat plays: no setup, nothing to declare. They're ideal for marks that cut
+your game as the beat plays, with no setup and nothing to declare. They're ideal for marks that cut
 across the story and don't warrant their own field.
 [Game Data & addressing](/format/gamedata-and-addressing/) has the rules for tags.

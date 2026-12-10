@@ -36,7 +36,7 @@ The last line has no condition, so it plays for any other state, such as a quest
 
 When a conversation starts or finishes a quest, an effect sets a writable `@world` value, or a
 [game event](/format/structure/#beats) carries a `quest` field in its Game Data, and your quest system acts on it.
-Which of the two to use is your call: a value your game reads, or a cue it reacts to.
+Which you use is up to you. One is a value your game reads, the other a cue it reacts to.
 
 ## Hub conversations
 
@@ -52,8 +52,8 @@ work.
   "[Charisma 6] Talk them down" greyed out. Mark it `secretUntilEligible` to keep it hidden instead.
 - **Asked once, or always there.** Options are once-only by default, so a question goes once asked. Sticky ones,
   such as "What do you sell?" or "Goodbye", stay.
-- **A way out.** A sticky "Goodbye" ends it from anywhere. Without one, a fallback is taken by itself once
-  nothing else is left.
+- **A way out.** A sticky "Goodbye" ends the conversation from anywhere. Without one, a fallback option is taken
+  automatically once nothing else is left.
 
 ```
 (block hub: choice)
@@ -127,8 +127,8 @@ current state wins, and a plain one covers the rest.
 
 ## Shops
 
-A shopkeeper's greeting can follow reputation the same way. The shop itself, its stock and prices, is your
-game's: an option sends a game event to open it, as in the hub above.
+A shopkeeper's greeting can follow reputation the same way. The shop itself, with its stock and prices, belongs
+to your game, and an option sends a game event to open it, as in the hub above.
 
 ## A large cast and a lot of voice
 

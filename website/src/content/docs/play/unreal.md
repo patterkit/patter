@@ -21,8 +21,8 @@ directly: same bundle, same behaviour, held to the same
 The release zip (from the `play-unreal-v*` Release: see the
 [downloads page](/download/)) contains **two sibling folders**: the **`Patterplay/`**
 runtime plugin, and **`PatterplayDemo/`**, a ready-to-open **sample project**. To try
-Patterplay first, just open `PatterplayDemo.uproject` where it sits, and it finds the plugin in
-the sibling folder, nothing to install. To use it in your game, drop `Patterplay/` into your
+Patterplay first, open `PatterplayDemo.uproject` where it is. It finds the plugin in the
+sibling folder, so there's nothing to install. To use it in your game, drop `Patterplay/` into your
 project's `Plugins/` folder, restart the editor, and enable it. Everything ships
 **source-only**. The runtime core is header-only standard C++, so it compiles inside your
 project with no extra dependencies (a C++ project is required).
@@ -49,7 +49,7 @@ Flow->Choose(Step.Options[0].Id);     // your UI chooses; here, the first option
 
 The same `UPatterEngine` / `UPatterFlow` API is exposed to **Blueprint**, with `FPatterStep` and
 `FPatterOption` as Blueprint structs, so a designer can drive the flow and bind steps to a
-dialogue widget without touching C++. It is the API the other runtimes have, under the same names:
+dialogue widget without touching C++. It's the same API the other runtimes have, under the same names:
 a flow's `GetChoices`, `GetProperty` and `SetProperty` (its `@scene` values included), `Log`,
 `Interpolate` and `StripCaptions`; and the engine's `Flows`, addresses, tags, Game Data, and
 `OpenFlow` with a block and a seed. A step's `bHasCharacter`, `bHasCharacterName`,
@@ -61,8 +61,8 @@ way the writer and the translator chose (see [How a qualified speaker is shown](
 `PadAfter` is the writer's pause after a line or text step, in seconds, already resolved. It's always
 set on a `Line` or `Text` step and 0 on any other, so it has no `bHas` flag. The
 [timing rules](/play/engine/#step-shapes) say how to play it, and `Estimate Line Duration`
-(`UPatterGameData::EstimateLineDuration`, `patter::estimateLineDuration` in C++) how long a line with no
-recording lasts: pass it the step's `SpokenText`, `SpokenLocale`, and `EstimateSpeed`. `SpokenText` is the line
+(`UPatterGameData::EstimateLineDuration`, `patter::estimateLineDuration` in C++) tells you how long a line
+with no recording lasts. Pass it the step's `SpokenText`, `SpokenLocale`, and `EstimateSpeed`. `SpokenText` is the line
 in the project's main language, the one it's spoken in, whatever language is shown (`bHasSpokenText` is false
 in an IDs-only bundle), and `EstimateSpeed` the project's speed for an estimate (1 unless the writer changes it,
 higher is faster). It counts code points, so an emoji is one character, though it takes two in an `FString`. A
@@ -80,7 +80,7 @@ that the Patterplay it finds is one it was built for: `patter::versionInRange(pa
 "2.0.0")` (Blueprint: `Patterplay Version In Range`, `UPatterGameData::PatterplayVersionInRange`) is true from
 1.0.0 up to, but not including, 2.0.0.
 
-Blueprint can't catch what the engine throws, so a refused call says so in the open. A flow keeps the reason
+Blueprint can't catch what the engine throws, so a refused call tells you where you can see it. A flow keeps the reason
 its last `Advance`, `AdvanceToStop`, `Choose`, `Goto`, or `Reset` was refused in **`GetLastError`** (empty when
 it wasn't, and cleared by the next one that succeeds). Each `SetProperty*` returns `""` when the write
 landed and otherwise why it didn't: a value that doesn't fit the property's declaration
@@ -100,14 +100,14 @@ UPatterEngine* Engine = UPatterEngine::CreateWithOptions(Bundle, Options, {});
 ```
 
 `Locale()` is the locale in use and `Locales()` the bundle's default and included locales. The `Locale`
-option and `SetLocale` resolve a locale by one rule, the same on every runtime: case and `_` / `-` don't
-matter, so the locale itself wins, then its language (`fr` for `fr-FR`), then the default, whose text is
+option and `SetLocale` resolve a locale by one rule, the same on every runtime. Case and `_` / `-` don't
+matter. The locale itself wins, then its language (`fr` for `fr-FR`), then the default, whose text is
 marked `<Untranslated: id>`. Each fallback is reported. A choice already on screen follows `SetLocale`
 too.
 
-The engine's **`OnError`** event hears every problem it carried on past (an `FPatterPlayError`): a content
-error, a `Setup` problem (a locale the bundle doesn't have, a host scope it doesn't declare), or a `Save`
-report (a load whose place has gone from this build), or a `DryChoice` (a choice that ran dry with nothing
+The engine's **`OnError`** event receives every problem the engine played on past, as an `FPatterPlayError`.
+That's a content error, a `Setup` problem (a locale the bundle doesn't have, a host scope it doesn't declare),
+a `Save` report (a load whose place has gone from this build), or a `DryChoice` (a choice that ran dry with nothing
 after it, so the flow ended there). `OnError` can only be bound once `Create` has returned, so a `Setup`
 problem found while the engine is made is logged and put in the decision log at once, and reaches `OnError`
 on the first `OpenFlow`. An end step's **`EndReason`** is `RanDry` in that last case and `Ended` otherwise
@@ -163,7 +163,7 @@ case-insensitively, as the story's references do. The engine registers a bound w
 **external** scope: the values stay in your container, and no Patter save holds them. Leave `world`
 out of the map and the engine **self-backs** `@world` from the declared defaults, as a property it
 stores and saves with the rest of the run, which is right for a run that never leaves the engine;
-`GetHostScope(TEXT("world"))` says which you have. The map binds any host scope the project declares,
+`GetHostScope(TEXT("world"))` tells you whether `@world` is external or self-backed. The map binds any host scope the project declares,
 by its token, in the same way. Tokens are case-sensitive: one the bundle doesn't declare (`World` for
 `world`) is reported through `OnError` as a `Setup` problem, naming the declared spelling, and never folded.
 
@@ -244,7 +244,7 @@ Storylet Engine plugin carries the same kernel, byte for byte. In a game with bo
 `UStoryletEngine::CreateWithRegistry` too, and each engine reads the other's scopes through it.
 
 - **Build both plugins from the same kernel.** Their headers are compiled into your game module, so
-  if one plugin is older, the module that includes both stops at a compile error that says so.
+  if one plugin is older, the module that includes both stops at a compile error saying one plugin is older.
   Update the older plugin.
 - **The module that makes the registry needs exceptions**: `bEnableExceptions = true` in its
   `Build.cs`, and `#include "Patter/Kernel.h"`, since the registry refuses by throwing. A module
@@ -266,8 +266,8 @@ TArray<FPatterStep> Lines = Engine->RunFlow(TEXT("guard-42"), TEXT("npc-barks"),
 bool bMoved = Flow->Goto(TEXT("throne-room"), TEXT("audience"));   // false = cursor unmoved
 ```
 
-Give each independent speaker its own flow name. Full rules, and why `OpenFlow` behaves
-differently: [Host navigation](/play/navigation/). (In the underlying std C++ core the method
+Give each independent speaker its own flow name. [Host navigation](/play/navigation/) has the full
+rules, and explains why `OpenFlow` behaves differently. (In the underlying std C++ core the method
 is `gotoAddress`, because `goto` is a reserved word; the Blueprint-facing name is `Goto`.)
 
 For a letter, a book page, or a sign, `RunText` (also BlueprintCallable) gives you the block's text as
@@ -297,7 +297,7 @@ number or flip a flag while you playtest. Every editor is also a plain Blueprint
 (`ListProperties`, `GetProperty*` / `SetProperty*`), so you can build the same watch-and-edit UI
 into an in-game debug widget if you prefer. The panel lives in the plugin's **editor module**, so it
 never ships in a packaged game; the debug registry it reads is compiled out of Shipping builds too.
-It's the Unreal parity of Unity's Runtime State window and Godot's in-game inspector panel.
+It's Unreal's counterpart to Unity's Runtime State window and Godot's in-game inspector panel.
 
 ## Follow the live cursor in Patterpad
 

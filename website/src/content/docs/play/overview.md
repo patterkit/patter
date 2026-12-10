@@ -48,7 +48,7 @@ decides where the story goes, or plays an address in one call for barks and one-
 
 Game Data and tags arrive on every step, your typed cues merged with their defaults and ready
 to drive audio, animation, and quests. [Save/load & Game Data](/play/integration/) covers
-reading them, and covers save and load, which is one call each way. The whole run (position,
+reading them, and also save and load, which is one call each way. The whole run (position,
 state, visit counts, even the PRNG) serialises to a string and restores later.
 
 [Localisation](/play/localisation/) works in both modes. Read resolved text in Embedded mode,
@@ -59,8 +59,8 @@ way.
 non-spoken cues inside dialogue, and the runtime strips them while the line still fires so the
 audio plays.
 
-[Audio](/play/audio/) stays yours. Patter doesn't play audio in engine. Every line carries a stable id
-you tie voice-over to, your way. An optional resolver maps a beat to its winning voice clip if you
+[Audio](/play/audio/) stays yours, because Patter doesn't play audio in your engine. Every line has a
+stable id, and you tie voice-over to it however you like. An optional resolver maps a beat to its winning voice clip if you
 use Audio Folders, and you still play it.
 
 A live state inspector ships with every engine. Watch and edit a running engine's `@patter`

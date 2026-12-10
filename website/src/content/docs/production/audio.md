@@ -94,11 +94,11 @@ reappears in the recording script as work to do, and the production report pulls
 **re-record** tally rather than leaving it hidden in "recorded". The audio file itself is untouched
 (you can still play the bad voice clip from the inspector) until a new one replaces it.
 
-Patterpad also ticks it for you when you **change what a recorded or final line says**: the voice clip no
-longer matches the script. Undo the edit and the tick goes with it. Changing only spaces or
+Patterpad also ticks it for you when you **change what a recorded or final line says**, because the voice clip
+no longer matches the script. Undo the edit and the tick goes with it. Changing only spaces or
 formatting, or the line's direction, leaves it alone, since the actor would say the same words. A
 line with no voice clip yet, or only a scratch voice clip or [placeholder speech](/production/placeholder-speech/),
-isn't flagged: placeholder speech is made again on its own.
+isn't flagged, because placeholder speech is made again on its own.
 
 When you tick it and the line has no [VO note](/patterpad/reviewing/) yet, Patterpad opens the note
 editor so you can jot down **why** it needs redoing. That note travels with the line into the
@@ -107,11 +107,11 @@ in the shipped game.
 
 ## Getting the audio into your game
 
-Patter itself doesn't play audio in engine: your engine and audio tooling do. The durable hook is the line
+Patter itself doesn't play audio in your engine. Your engine and audio tooling do that. The durable hook is the line
 **id** from the callout above, and plenty of teams tie voice-over straight to that id through their own
 audio system or middleware and skip the rest of this section.
 
-If you'd rather have Patterpad do the file-picking for you, it's an **optional** convenience: on
+If you'd rather have Patterpad pick the files for you, there's an **optional** convenience. On
 **Publish Bundle** (or **Production ▸ Update Audio Manifest**), Patterpad writes a small
 `patteraudio.json` next to your audio listing each line's winning file. Ship the audio folder, point a
 tiny resolver at it, and the runtime maps a beat to its clip (it finds the file; you still play it). The
@@ -123,7 +123,7 @@ you want to ship and leave the rest, the placeholder and scratch folders among t
 only voice clips whose line is still in the project, so a deleted line's voice clip never reaches a game.
 
 For a release build, write a shipping manifest to your build folder with
-`patter export --audio-manifest-out build/patteraudio.json --no-placeholder-speech`: it leaves Placeholder
+`patter export --audio-manifest-out build/patteraudio.json --no-placeholder-speech`. That leaves Placeholder
 Speech out, so it names no file you didn't package, and the manifest beside your audio stays as it was for
 development builds. Its files are named relative to the audio root, as in the development one.
 

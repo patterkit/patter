@@ -7,17 +7,17 @@ sidebar:
 
 There are good tools for branching narrative already. This page is for the person deciding
 whether to bring one to their team. It says what Patter optimises for and how it differs from
-the ones you have probably heard of, Ink, Yarn Spinner, and articy:draft.
+the ones you've probably heard of, Ink, Yarn Spinner, and articy:draft.
 
 Patter is built **indie-first, but team-ready**. Your story is plain files you own. Your
 writers work in a calm screenplay-style editor with no markup and no node graph. The same
-compiled bundle plays **identically** on JavaScript, Unity, Unreal, and Godot, and that is
+compiled bundle plays **identically** on JavaScript, Unity, Unreal, and Godot, and that's
 tested rather than promised. It leans on your existing version control rather than a server,
 and because it can merge a whole team's edits without collisions, it scales from one writer to
 a large team on git or Perforce. It also cares about production, localisation, and recording
 scripts.
 
-If you would rather start with the ideas, [Core concepts](/concepts/) is the primer,
+If you'd rather start with the ideas, [Core concepts](/concepts/) is the primer,
 [Getting started](/getting-started/) is the ten-minute path, and
 [How it fits together](/architecture/) shows how the pieces connect. If you're evaluating
 for a game team, [Playing in your game](/play/overview/) shows the integration for your
@@ -118,7 +118,7 @@ Yarn Spinner is a friendly, open-source dialogue system, hugely popular in Unity
 life on *Night in the Woods*). Writers work in `.yarn` files, light nodes with options,
 commands, and variables, so there's still a little scripting syntax and a node-graph model to
 hold in your head. Unlike Ink, Yarn *does* give each line an id for its string tables, so
-localisation is built in, and that part of the problem it solves much as Patter does. Where
+localisation is built in, and Yarn solves that part of the problem much as Patter does. Where
 Patter differs is that it puts writers on a **screenplay surface** rather than a scripting
 language, keeps logic out of the prose entirely, and ships **one tested runtime per engine**
 (JS, Unity, Unreal, Godot) rather than being Unity-first with community ports elsewhere. If

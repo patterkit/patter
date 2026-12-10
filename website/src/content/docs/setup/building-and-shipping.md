@@ -74,8 +74,8 @@ Restart, and Save/Load (kept in that browser).
 Lines arrive on the scene's own timing. With no recordings in the page, each line is held for
 [Patter's estimate of its reading time](/play/engine/#step-shapes), then waits for the writer's
 [pause](/patterpad/writing-surface/#pauses-between-lines), so a cut-in arrives before the line it
-cuts into has finished. [Action](/production/localisation/#what-gets-translated), a dialogue
-scene's text when the project doesn't localise it, reads as a direction, in muted italic, and takes
+cuts into has finished. [Action](/production/localisation/#what-gets-translated) (the text in a
+dialogue scene, when the project doesn't localise it) shows as a direction in muted italic, and takes
 no time of its own, only its pause. A **Speed** control (Half / Normal / Double / Instant) slows the timing
 down, speeds it up, or drops the waits, and that browser remembers the choice. A line with a
 [speaker qualifier](/setup/cast/#speaker-qualifiers) shows it after the name, `TAM (O.S.)`.
@@ -151,7 +151,7 @@ Without Patterpad, resolve a clash by hand: make the line read the way it should
 from the shard's `unresolved` list, and delete the `.patterconflict` file once the list is empty.
 
 If the pack that came back, the pack you sent, and your open project don't all belong to the same
-project, Patterpad says so first and makes **Cancel** the default. It's a warning rather than a
+project, Patterpad warns you first and makes **Cancel** the default. It's a warning rather than a
 refusal, since a project can legitimately be forked, but usually it means one of the two files was
 the wrong one. `patter unpack --merge` prints the same warning.
 
@@ -165,13 +165,13 @@ your version control is the way back, so commit or check in before you run one.
 If your game keeps a [`game-scopes/` folder](/setup/properties-and-data/#sharing-scopes-with-the-games-other-tools),
 the pack carries a snapshot of it, and unpacking puts it in `game-scopes/` inside the new project
 folder. The person you sent it to gets the same checks on `@story` names, the same properties in the
-pickers, and previews that stand the other tools in, without needing the rest of your game.
+pickers, and previews that fill in for the other tools, without needing the rest of your game.
 
 The snapshot is read-only in spirit. Merging their pack back never writes it anywhere, even if they
-changed it: your folder stays the truth. The one edit that does come home is to the **game scopes**,
+changed it, because your folder stays the source of truth. The one edit that does come home is to the **game scopes**,
 which travels in the project file's own copy of the game's scopes. When the returned pack's game
 scopes differ from the pack you sent, the merge writes their change to your `game.scopes.json`
-(only the scopes they changed; the rest of the file stays as it is now), and says so: Patterpad in the
+(only the scopes they changed; the rest of the file stays as it is now), and reports it: Patterpad in the
 merge summary, `patter unpack --merge` with a `game scopes:` line. Without that, your next save would
 bring the project's copy back in line with the shared file and quietly drop their edit.
 
@@ -184,5 +184,5 @@ bring the project's copy back in line with the shared file and quietly drop thei
 4. In CI, `patter validate` gates the bundle, and `patter coverage` can fail the build if a flow
    can't reach its end.
 
-The bundle is engine-agnostic: the *same* `.patterc` plays identically on JavaScript, Unity,
+The bundle is engine-agnostic. The *same* `.patterc` plays identically on JavaScript, Unity,
 Unreal, and Godot, so you build once and ship everywhere.

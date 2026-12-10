@@ -14,7 +14,7 @@ backgrounds, and keeps the save slots.
 ## Chapters and routes
 
 Write a scene per chapter, and let choices set the flags that decide the route. Route flags and affection are
-`@patter` [properties](/format/choices-and-logic/#properties): they belong to the story, last the whole game,
+`@patter` [properties](/format/choices-and-logic/#properties). They belong to the story, last the whole game,
 and save with it. A [`branch`](/format/choices-and-logic/#selectors) at the end of a chapter sends the player
 down the route their flags point to, with an unconditional last child as the default.
 
@@ -33,7 +33,7 @@ MIO: So, are you coming to the festival?
 A visual novel shows a portrait, an expression, and a background for each line. Declare those as
 [Game Data](/setup/properties-and-data/#game-data-what-your-game-reads-back) fields once, such as an
 `expression` pick-list on line beats and a `background` on scenes, and writers set them in the inspector as they
-write. Your game reads them off each step and swaps the art. Music and sound cues can ride on wordless
+write. Your game reads them off each step and swaps the art. Music and sound cues can go on wordless
 [game events](/format/structure/#beats).
 
 ```
@@ -91,8 +91,8 @@ JUN: Do you ever think about leaving this town?
   JUN: Huh. I suppose someone has to.
 ```
 
-An ending scene follows the values the story has built up: a branch, most specific first, with a default ending
-last. [Coverage testing](/production/coverage-testing/) plays every route and shows any ending nobody can reach.
+An ending scene picks its ending from the values the story has built up, using a branch with the most specific
+ending first and a default ending last. [Coverage testing](/production/coverage-testing/) plays every route and shows any ending nobody can reach.
 
 ## What stays in your game
 

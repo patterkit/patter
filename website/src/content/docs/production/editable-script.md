@@ -21,7 +21,7 @@ Choose **Review ▸ Export Editable Script…**.
    your choice for next time.
 2. Optionally say **who it's for**. Their name goes on the front page, and their edits are credited to
    them when they don't use Track Changes.
-3. Choose what rides along:
+3. Choose what else to include:
    - **Include all notes**: every classed documentation note. Without it, only notes of the **Editors**
      class are shown (add one from a line's Notes; it's there for exactly this).
    - **Show writing status**: each line's status beside it.
@@ -64,7 +64,7 @@ what it holds before writing anything: the handoff it belongs to, how many lines
 unchanged or out of date, how many comments there are, and anything that needs your attention, each with
 **Go to**.
 
-- **Edits by** names who untracked changes are credited to. It starts as the person you sent it to.
+- **Edits by** is who gets the credit for changes made without Track Changes. It starts as the person you sent it to.
 - **Treat quote style changes as edits** is off by default: Word and Google Docs swap straight and curly
   quotes as you type, and that isn't the editor's doing.
 

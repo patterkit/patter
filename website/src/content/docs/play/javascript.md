@@ -20,15 +20,15 @@ walks through a whole page, step by step, on the [runner](/play/runner/).
 ```
 
 Grab `patterplay.min.js` from the [downloads page](/download/) or a CDN. It's a single
-self-contained file: no module loader, no bundler. It carries the runtime **and**
+self-contained file, with no module loader and no bundler. It includes the runtime **and**
 `@patterkit/play-helpers` under the one `Patterplay` global, so `Patterplay.serializeState(engine)`
-writes the family's save text from a plain page (see [Helpers](#helpers-state-and-localisation)). The same release also carries
-**`patterplay-js-<version>.zip`**, the whole JS runtime as a plain download, symmetric with
+writes the family's save text from a plain page (see [Helpers](#helpers-state-and-localisation)). The same release also includes
+**`patterplay-js-<version>.zip`**, the whole JS runtime as a plain download, to match
 the Unity / Unreal / Godot plugin zips: the drop-in, the module builds of the runtime and the
 helpers (under `@patterkit/runtime/dist/` and `@patterkit/play-helpers/dist/`, to copy into your
 project and import from), the changelog, and two bundled demos (a zero-build drop-in page and the
-interactive Patter tour). The zip's builds carry everything they need inside them, so no npm is
-needed anywhere.
+interactive Patter tour). The zip's builds have everything they need inside them, so you don't need npm
+anywhere.
 
 **npm (for an app you bundle):**
 
@@ -51,11 +51,11 @@ npm install @wildwinter/scoperegistry
 ```
 
 If two packages in your game need registry versions that can't be the same copy, the install stops
-and says so, rather than quietly installing two.
+and tells you why, rather than quietly installing two.
 
 **npm or the zip.** The two are built differently for exactly this reason. From npm, the packages
-share the one registry in your install. The zip's builds and the drop-in carry their own registry
-inside them, because there is no install to share one from. A game with only Patter won't notice. A
+share the one registry in your install. The zip's builds and the drop-in have their own registry
+built in, because there's no install to share one from. A game with only Patter won't notice. A
 game that also runs another engine, such as the Storylet Engine, from its zip or its drop-in has one
 registry per engine, so for engines sharing one store, install them all from npm.
 
@@ -150,7 +150,7 @@ the last.
 `deserializeState` (exactly what `saveGame()` does), typed property setters, a state logger, a live
 state inspector (below), and the [live refresh & debug](/play/live-debug/) link, including
 `applyLiveBundle` so editor saves land in the running game. It's optional, but it saves boilerplate.
-The drop-in carries all of it on `window.Patterplay`; the npm package is the module form.
+The drop-in includes all of it on `window.Patterplay`; the npm package is the module form.
 [Save/load & Game Data](/play/integration/) has the detail.
 
 Read your Game Data and tags off each step to drive audio and visuals, supply your `@world` values,
@@ -163,8 +163,8 @@ yourself, and switch language live. [Localisation](/play/localisation/) covers b
 
 `@patterkit/play-helpers` ships a drop-in **state inspector**: a small DOM panel that watches and edits a
 running engine's `@patter` properties live, with type-aware editors (toggle / number / text / enum /
-flags) and a reset-to-default on each row. It's the browser parity of Unity's Runtime State window and
-Godot's `PatterStatePanel`; because the JS game runs in-process, you pass the engine directly instead of
+flags) and a reset-to-default on each row. It's the browser's counterpart to Unity's Runtime State window and
+Godot's `PatterStatePanel`. Because the JS game runs in-process, you pass the engine directly instead of
 going through a registry.
 
 ```ts
@@ -175,7 +175,7 @@ const inspector = createPropertyInspector(engine, { container: document.body });
 // inspector.destroy();   // remove the panel when you're done
 ```
 
-Edits write through `engine.setProperty`, so a change takes effect on the next beat, handy for poking at
+Edits write through `engine.setProperty`, so a change takes effect on the next beat. That's handy for poking at
 values while you playtest. Leave it out of your shipping build.
 
 ## Which Patterplay is this?
@@ -186,7 +186,7 @@ first version and below the second, by semantic-version order. Every runtime has
 
 ## Going deeper
 
-This page gets you playing. For the full method-by-method reference: `advance`,
-`advanceToStop`, `getChoices`, property access, multiple flows: see
+This page gets you playing. For the full method-by-method reference (`advance`,
+`advanceToStop`, `getChoices`, property access, multiple flows), see
 [The Engine API](/play/engine/). To send a flow somewhere from the game (`goto`, and `runFlow`
 for barks), see [Host navigation](/play/navigation/).

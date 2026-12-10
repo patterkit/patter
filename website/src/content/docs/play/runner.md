@@ -6,7 +6,7 @@ sidebar:
 ---
 
 The runner is the quickest way to get a conversation on screen. It plays one flow a beat at a time and hands
-each beat to your game as an event: you show it however you like, then call `next()` when the player's ready.
+each beat to your game as an event. You show it however you like, then call `next()` when the player's ready.
 At a choice it waits for `choose(id)`. That's all it does.
 
 It's built for **straightforward games**: a conversation, a choice, the next conversation. It has no timing,
@@ -14,8 +14,8 @@ no auto-advance, no arbitration between speakers, and it dictates no UI and no a
 that. A fuller dialogue manager for more complex games, **Patterstage**, is coming. For more detail, contact
 the Patterkit team at [ian@storytools.se](mailto:ian@storytools.se).
 
-The runner sits on the [Engine API](/play/engine/), so you can always drop down to it: the flow the runner plays
-is an ordinary flow.
+The runner sits on the [Engine API](/play/engine/), so you can always drop down to that, because the flow the runner
+plays is an ordinary flow.
 
 ## How it plays
 
@@ -37,8 +37,8 @@ is an ordinary flow.
 Handlers may call `next()` or `choose()` themselves. The runner finishes the event it's delivering first, so a
 long run never deepens the stack.
 
-**Saving.** The runner keeps nothing a save needs: [`saveGame` and `loadGame`](/play/engine/) stay the one way
-to save. After a load, call `next()` to carry on. A load lands after the last line delivered, so if you want to
+**Saving.** The runner keeps nothing a save needs, so [`saveGame` and `loadGame`](/play/engine/) are still the
+one way to save. After a load, call `next()` to carry on. A load lands after the last line delivered, so if you want to
 show that line again, get it from the flow with `stepFor(id)`.
 
 **Audio.** A line carries its beat id, the same id the [audio resolver](/play/audio/) takes. Play its recording
@@ -92,15 +92,15 @@ From the Inspector: add **Patter Runner Behaviour** to a GameObject, give it a b
 `Attach(engine)` from code), and wire **On Line**, **On Text**, **On Game Event**, **On Choice**, and **On Ended**
 to your UI (**On Ended** passes the `FlowEndReason`). Buttons call `Next()` and `Choose(id)`; `Begin()` or
 `Begin(scene)` starts the conversation. If the story reads `@world`, drag your game's **Patter World** (or any
-component of yours that implements `IHostScope`) into the **World** field; left empty, the runner warns once and
+component of yours that implements `IHostScope`) into the **World** field. If you leave it empty, the runner warns once and
 `@world` plays from its declared defaults ([Your game's state](/play/unity/#your-games-state)).
 
 ## Godot
 
 `PatterRunner` is a node with signals. Add it to your scene, give it its engine, and connect the signals. In the
 Inspector, set its **Bundle** to your imported bundle and, if the story reads `@world`, its **World** to your
-game's **PatterWorld** node: it makes its own engine when it's ready, playing **Flow Id**. Left without a World, it
-warns once and `@world` plays from its declared defaults ([Your game's state](/play/godot/#your-games-state)). Or
+game's **PatterWorld** node. The runner then makes its own engine when it's ready, and plays **Flow Id**. Without
+a World, it warns once and `@world` plays from its declared defaults ([Your game's state](/play/godot/#your-games-state)). Or
 build the engine in code and `attach` it, as here:
 
 ```gdscript
@@ -124,8 +124,8 @@ pending) prints the error and keeps it for `runner.last_error()`, as the flow's 
 
 Add a **Patter Runner** component (`UPatterRunnerComponent`) to an actor and give it its engine. In Details, set
 its **Bundle** and, if the story reads `@world`, its **World** to the actor holding your game's **Patter World**
-component (left empty, it looks on its own actor): it makes its own engine at BeginPlay, playing **Flow Id**, and
-warns once if the story reads `@world` and it finds no Patter World
+component (if you leave it empty, it looks on its own actor). The runner then makes its own engine at BeginPlay,
+plays **Flow Id**, and warns once if the story reads `@world` and it finds no Patter World
 ([Your game's state](/play/unreal/#your-games-state)). Or build the engine in code and hand it over with
 `SetEngine`. Then bind its events: **On Line**, **On Text**, **On Game Event**, **On Choice**, and **On Ended**
 (its **Reason** pin is `Ended`, or `RanDry` when a choice had nothing left).
@@ -149,6 +149,6 @@ For C++ outside Blueprint, the engine-free core has the same runner, `patter::Ru
 `onLine`, `onText`, `onGameEvent`, `onChoice`, and `onEnded`.
 
 **Voice-over as imported assets (optional).** If you import your voice clips as sound assets, `UPatterAudioResolver`
-can find them for you: `SoundAsset(BeatId, ContentRoot)` gives the soft pointer to the asset the import made of a
+can find them for you: `SoundAsset(BeatId, ContentRoot)` gives the soft pointer to the asset imported from a
 beat's voice clip, and `LoadSound` loads it there and then (a bigger game loads the soft pointer asynchronously
 itself). The runner doesn't use either; they're there if you want them. See [Audio](/play/audio/).

@@ -10,7 +10,7 @@ and reading your own **Game Data** off each step (plus host events, which ride o
 below are shown in JavaScript, but every engine exposes the same shape. Other runtime topics have their
 own pages, [linked at the end](#more-runtime-topics).
 
-**The same calls in your engine.** You only ship on one engine, so here is the local naming for the
+**The same calls in your engine.** You'll only ship on one engine, so here's what yours calls the
 operations you reach for most (see your engine's [guide](/play/overview/) for the rest):
 
 | Operation | JavaScript | Unity (C#) | Unreal (C++) | Godot (GDScript) |
@@ -39,10 +39,10 @@ and shuffle bags, each flow's position and call/return stack, the PRNG position,
 choice (saved as its exact option set and replayed verbatim on load, so conditions aren't
 re-evaluated and the PRNG never double-draws). An engine you built on its own also carries every
 property value, `@patter`, `@scene`, and a self-backed `@world` alike, so one call is still the
-whole game. **Locale is not in the save**: it's presentation, not game state. A pending choice keeps
+whole game. **Locale isn't in the save**, because it's presentation, not game state. A pending choice keeps
 which options it offered, not their text, so a save loaded into an engine in another language shows the
-choice in that language. (A prompt that `replayPromptOnChoose` is still to speak back is the exception:
-it's kept as the player saw it.)
+choice in that language. (The exception is a prompt that `replayPromptOnChoose` hasn't spoken back yet,
+which is kept as the player saw it.)
 
 ### Loading a save into an edited build
 
@@ -58,13 +58,13 @@ move them. When the place itself has gone, the flow resumes at the nearest safe 
   now, or, if the choice itself has gone, play carries on after it.
 
 Each of these is reported to `onError` as a `save` problem (see
-[When something goes wrong](/play/engine/#when-something-goes-wrong)), and only these: a load that finds
-its place has nothing to say.
+[When something goes wrong](/play/engine/#when-something-goes-wrong)), and only these, so a load that finds
+its place reports nothing.
 
 A saved value that the content no longer allows goes back to its default as the save loads: a stage
 you've deleted from a quality, an enum value or a flag you've removed, or a value of a type the
 property no longer has. Otherwise the first condition that ordered that quality would fail. Each one
-is reported, so a save that drifted is never silent: pass `onRefit` to hear about them. Each says
+is reported, so a save that drifted never goes unnoticed. Pass `onRefit` to hear about them. Each report gives
 where it was (`scope`, the registry key such as `patter`), its `name`, and what the save held.
 
 ```ts
@@ -87,8 +87,8 @@ its own scopes claim their values.
 **Every runtime writes and reads the same save format**, `patter/save@0`, so a save crosses
 engines. A game that saves from a web build loads in Godot, and a Patterpad Play-window save loads
 in Unity. The shape is the JS runtime's, documented in `@patterkit/model`, and the conformance corpus
-holds every engine to it by carrying a save the JS runtime wrote that each engine must load, write
-back in the same shape, and continue. Semantically equivalent is the promise, not byte-identical.
+holds every engine to it. It includes a save the JS runtime wrote, and each engine must load it, write it
+back in the same shape, and carry on playing. The promise is that saves are semantically equivalent, not byte-identical.
 Key order and number formatting can differ between engines, and nothing should compare the text.
 Every runtime reads saves of version 3 and 4, and writes version 4. A version 3 save's pending prompt
 text is discarded as it loads, since prompts are built in the language in use. Saves of version 2, from
@@ -166,21 +166,23 @@ when the registry should store and save it, or foreign, with a resolver, when yo
 values. Every expression can read every registered scope.
 
 **Other engines' scopes need no setting.** A Patter line can name the Storylet Engine's
-`@story.act` (in a condition, an effect, or a `{@story.act}` slot) in any project: the compiler
+`@story.act` (in a condition, an effect, or a `{@story.act}` slot) in any project. The compiler
 lets it through without checking its names, since the Storylet Engine owns them. Only the other
-engine's shared values are visible. Content that names another engine runs only where that
-engine is on the same registry: without it, `openFlow` and `loadGame` refuse, naming the token,
-before anything changes. A tool that runs Patter alone, such as a preview or a coverage run,
-refuses that content for the same reason, unless the game shares its scopes: with a
+engine's shared values are visible. Content that names another engine only runs where that
+engine is on the same registry. Without it, `openFlow` and `loadGame` refuse before anything
+changes, and the error names the token.
+
+A tool that runs Patter alone, such as a preview or a coverage run, refuses that content for the
+same reason, unless the game shares its scopes. With a
 [`game-scopes/` folder](/setup/properties-and-data/#sharing-scopes-with-the-games-other-tools),
 the compiler checks `@story`'s names and types against the Storylet Engine's file (as warnings),
-and Patterpad's Play window, `patter play`, and coverage stand `@story` in from that file's
-defaults. That is a preview's convenience only: a bundle never carries another engine's
+and Patterpad's Play window, `patter play`, and coverage fill `@story` in from that file's
+defaults. That's only a convenience for previews. A bundle never contains another engine's
 declarations, and your game still registers every engine on the one registry. A game scope that
-`game.scopes.json` declares and the project doesn't (an `@player`, say) is treated the same way:
-named in `externalScopes`, for your game to register. `@world` from that file is the exception,
-compiled into the bundle so a standalone engine backs it from its defaults. The list of these
-tokens is shared by every engine in the family, so combining them never needs wiring.
+`game.scopes.json` declares and the project doesn't (an `@player`, say) is treated the same way, and
+is named in `externalScopes` for your game to register. `@world` from that file is the exception.
+It's compiled into the bundle so a standalone engine can back it from its defaults. Every engine in
+the family shares the list of these tokens, so combining them never needs wiring.
 
 A token is taken once. Two engines that both want the same one fail as you build the second,
 with an error that names who got there first. Rebuilding an engine on an edited bundle
@@ -189,8 +191,8 @@ with an error that names who got there first. Rebuilding an engine on an edited 
 ## Reading Game Data
 
 In practice you read one field: **`step.gameData`** off each beat as it plays. It holds the
-author's **overrides** for that beat, exactly as stored: only the values set on the node, not the
-field defaults (it's absent when the beat sets none):
+author's **overrides** for that beat exactly as stored, which means only the values set on the node
+and not the field defaults. It's absent when the beat sets none.
 
 ```ts
 if (step.type === "line" && step.gameData?.portrait) showPortrait(step.gameData.portrait);
@@ -204,7 +206,7 @@ When you want the defaults filled in, resolve the overrides against the project'
 the helpers (also on the `window.Patterplay` drop-in). Every field in the bundle carries a default
 (the one the project gave, else its type's, which the compiler writes in), so the resolved object has
 every declared field. They work on any node's overrides, whether from a step, the accessors below,
-or a node you are not currently playing:
+or a node you aren't currently playing:
 
 ```ts
 import { gameDataFields, gameDataValue, effectiveGameData } from "@patterkit/runtime";
@@ -276,7 +278,7 @@ In Unreal's C++ core they are `gameDataForScene` and `gameDataForBlock`.
 
 ## Host events
 
-Patter effects are **set-only**, so "fire this now" is not an effect: it's Game Data.
+Patter effects are **set-only**, so "fire this now" isn't an effect. It's Game Data.
 Put a `sound`, `camera`, or `quest` field on a beat (typically a wordless **game event**
 beat) and act on `step.gameData` when that beat arrives. This keeps all
 fire-and-forget host signalling in one explicit place you control.
@@ -290,5 +292,5 @@ The rest of wiring a runtime into your game lives on its own pages:
 - [Tags](/play/tags/): read the accumulated author tags off each step.
 - [Formatting markup](/play/formatting/): render the bold / italic the runtime hands you.
 - [Localisation](/play/localisation/): Embedded vs IDs-only, `setLocale`, and `interpolate` at
-  `interpolate` at runtime.
+  runtime.
 - [The play-helpers package](/play/play-helpers/): optional save/load and property conveniences.
