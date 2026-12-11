@@ -9,6 +9,12 @@
 # the demo. Those need Unreal, so a green TestHost is not evidence that the
 # plugin builds.
 #
+# It builds two targets. The Editor target is what the editor loads; the Game
+# target is what packaging a game compiles, with WITH_EDITORONLY_DATA off, so an
+# include that only an editor-only header brings in fails there and nowhere else
+# (patter issue 167: FAssetRegistryTagsContext). A green Editor build is not
+# evidence that the plugin packages.
+#
 # NO LICENCE SECRET IS INVOLVED. An installed Unreal compiles from the command
 # line, which is what this does. A GitHub-hosted runner has no Unreal on it at
 # all, which is why .github/workflows/ports.yml cannot run this; a self-hosted
@@ -37,6 +43,9 @@ if [ -z "$ue" ] || [ ! -x "$ue/Engine/Build/BatchFiles/Mac/Build.sh" ]; then
 fi
 
 echo "check-unreal-plugin: $ue"
-"$ue/Engine/Build/BatchFiles/Mac/Build.sh" PatterplayDemoEditor Mac Development \
-  -Project="$project" -waitmutex
-echo "check-unreal-plugin: the plugin modules compile."
+for target in PatterplayDemoEditor PatterplayDemo; do
+  echo "check-unreal-plugin: building $target"
+  "$ue/Engine/Build/BatchFiles/Mac/Build.sh" "$target" Mac Development \
+    -Project="$project" -waitmutex
+done
+echo "check-unreal-plugin: the plugin modules compile, for the editor and for a packaged game."
