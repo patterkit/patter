@@ -4,6 +4,8 @@ All notable changes to Patterplay for Unreal are documented here (the release zi
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-11
+
 ### Fixed
 
 - **Packaging a game works again.** 1.1.1 added a line that only compiled in the editor, so packaging a game (for Windows, Mac, or any platform) stopped with a compile error in the bundle code, `use of undefined type 'FAssetRegistryTagsContext'`. Playing in the editor wasn't affected.
