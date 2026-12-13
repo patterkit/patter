@@ -18,7 +18,7 @@ import {
 import type { MergedScopes, NamedScopesFile, ScopesCatalogueEntry, ScopesFile, ScopesFs, ScopesIssue } from "@wildwinter/scoperegistry/scopes";
 import type { ScopeDeclaration, ScopeRegistry, ScopeSpec } from "@wildwinter/scoperegistry";
 import { canonicalStringify } from "@patterkit/core";
-import { PATTER_SCOPE, EXTERNAL_SCOPES } from "@patterkit/compiler";
+import { PATTER_SCOPE, EXTERNAL_SCOPES } from "@patterkit/core";
 import type { Bundle, HostScopeRegistry, HostScopeSpec, ProjectFile } from "@patterkit/model";
 import type { PlannedWrite } from "./write.js";
 

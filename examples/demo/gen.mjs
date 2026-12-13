@@ -10,17 +10,17 @@ import { dirname } from "node:path";
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 
 const alias = {
-  "@patterkit/compiler": here("../../packages/compiler/src/index.ts"),
   "@patterkit/runtime": here("../../packages/runtime/src/index.ts"),
-  "@patterkit/dialect": here("../../packages/dialect/src/index.ts"),
   "@patterkit/model": here("../../packages/model/src/index.ts"),
   "@patterkit/core": here("../../packages/core/src/index.ts"),
   "@wildwinter/expr": here("../../../expr/packages/expr/src/index.ts"),
+  // The subpath first: the bare-package alias below would otherwise swallow it.
+  "@wildwinter/scoperegistry/scopes": here("../../../expr/packages/scoperegistry/src/scopes.ts"),
   "@wildwinter/scoperegistry": here("../../../expr/packages/scoperegistry/src/index.ts"),
 };
 
 const entry = `
-import { exportBundle } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
 import { demoInput } from "./story.js";
 export const bundle = exportBundle(demoInput);
 `;

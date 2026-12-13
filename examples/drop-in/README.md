@@ -30,10 +30,10 @@ Then open [`index.html`](./index.html) directly in a browser. (`gen.mjs` resolve
 
 `bundle.js` is the compiled bundle (the same artifact Patterpad's **Publish Bundle** writes as `<name>.patterc`) wrapped as `window.PATTER_BUNDLE`. In a real game you would ship the `.patterc` and `fetch()` it instead.
 
-Save / load use `serializeState` / `deserializeState` straight off `window.Patterplay`: the drop-in carries [`@patterkit/play-helpers`](../../packages/play-helpers) as well as the runtime (plus its property setters, state logger, Patterpad Live Link client, and audio resolution), so a plain page writes the family's save text with no bundler. The same names come from the npm package for module hosts:
+Save / load use `serializeState` / `deserializeState` straight off `window.Patterplay`: the drop-in carries the runtime's [helpers](../../packages/runtime#helpers-patterkitruntimehelpers) as well as the engine (plus its property setters, state logger, Patterpad Live Link client, and audio resolution), so a plain page writes the family's save text with no bundler. The same names come from the npm package for module hosts:
 
 ```js
-import { serializeState, deserializeState } from "@patterkit/play-helpers";
+import { serializeState, deserializeState } from "@patterkit/runtime/helpers";
 localStorage.setItem("save", serializeState(engine));
 deserializeState(engine, localStorage.getItem("save"));
 ```

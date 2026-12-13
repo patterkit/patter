@@ -14,7 +14,7 @@ import type { Block, DocLine, Effect, GameEventBeat, Group, Scene, Snippet } fro
 import { DEFAULT_DOCUMENTATION_CLASSES, projectQualifiers } from "@patterkit/model";
 import type { ProjectFile } from "@patterkit/model";
 import { humanizeNodeRefs } from "@patterkit/core";
-import { splitRef } from "@patterkit/dialect";
+import { splitRef } from "@patterkit/model";
 import { parse } from "@wildwinter/expr";
 import type { Dialect, ExprNode } from "@wildwinter/expr";
 import { stageDialect } from "./stages.js";

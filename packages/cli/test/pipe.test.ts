@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const WORKSPACE = ["model", "core", "dialect", "compiler", "runtime", "play-helpers", "ops"];
+const WORKSPACE = ["model", "core", "runtime", "ops"];
 const BIG = 300_000; // well past the 64 KB a macOS pipe holds
 
 let tmp: string;

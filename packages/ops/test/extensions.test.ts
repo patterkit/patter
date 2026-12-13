@@ -5,7 +5,7 @@
 // for the scene and one for the project, validated, compiled, merged, carried
 // in packs, upgraded by `format`, and following a cast rename. The shared
 // spec's own cases are in @wildwinter/toolkit/extensions, and the pass's in
-// @patterkit/compiler; these are the project's half (patterkit design/
+// @patterkit/core (its compiler); these are the project's half (patterkit design/
 // proposals/patter-storylet-extensions.md, phase 3).
 // ---------------------------------------------------------------------------
 

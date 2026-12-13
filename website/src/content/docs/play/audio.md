@@ -53,10 +53,10 @@ for you.
 Each engine has the same tiny resolver. You build it from the manifest and the base path where you deployed
 the audio, and then `resolve(beatId)` returns the full path/URL (or nothing when a line has no recording).
 
-**JavaScript** (`@patterkit/play-helpers`):
+**JavaScript** (`@patterkit/runtime/helpers`):
 
 ```js
-import { createAudioResolver } from "@patterkit/play-helpers";
+import { createAudioResolver } from "@patterkit/runtime/helpers";
 
 const manifest = await (await fetch("audio/patteraudio.json")).text();
 const audio = createAudioResolver(manifest, "audio");     // base = where you served the folder

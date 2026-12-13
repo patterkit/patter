@@ -18,13 +18,12 @@
 //        ports/godot/addons/patterplay/plugin.cfg       version=
 //      and into its version constant, the one game code reads (scripts/lib/patterplay-version-constants.mjs)
 //      (ports/unreal/PatterplayDemo is a versionless sample .uproject riding the same zip)
-//      and, for JS, raises the floors of its ranges on @patterkit/model and @patterkit/dialect to the versions in
-//      this workspace
+//      and, for JS, raises the floor of its range on @patterkit/model to the version in this workspace
 //   2. stamps today's date into its CHANGELOG.md: an existing
 //        "## [<version>] - Unreleased" heading is dated in place; otherwise the
 //        "## [Unreleased]" section (which must have content) becomes "## [<version>] - <date>"
 //        and a fresh empty "## [Unreleased]" is inserted above it
-//   3. for JS only, writes a changeset for the published packages whose runtime pin it moved (play-helpers, ops), so
+//   3. for JS only, writes a changeset for the published packages whose runtime pin it moved (ops), so
 //      they get a new version too. A Unity, Unreal, or Godot patch touches npm not at all
 //   4. prints the tag commands that trigger the release pipelines
 //
@@ -105,17 +104,16 @@ for (const f of readdirSync(resolve(root, ".changeset"))) {
 
 const jsVersion = plan.js;
 if (has("js")) {
-  // The floors of the runtime's wide ranges on model and dialect move up to the versions in this
-  // workspace, the ones it was built and tested against. The top is the floor's next major (`<1.0.0`
-  // on a 0.x floor, `<2.0.0` on a 1.x one): what keeps a model or dialect minor from cascade-bumping
+  // The floor of the runtime's wide range on model moves up to the version in this
+  // workspace, the one it was built and tested against. The top is the floor's next major (`<1.0.0`
+  // on a 0.x floor, `<2.0.0` on a 1.x one): what keeps a model minor from cascade-bumping
   // the runtime (see RELEASING.md), and what lets a 1.0.0 floor install at all, since a fixed `<1.0.0`
   // top would have written a range that matches nothing (found in the 1.0 readiness survey). A stale
   // floor fails nothing here; it breaks a consumer whose lockfile still holds an older model, which
   // npm keeps because it satisfies the range (2026-10-17: Storylets kept model 0.6.0 under runtime
-  // 0.26.0's `>=0.4.0`, and the runtime broke on imports that arrived in model 0.14.0). Dialect pins
-  // model exactly, so an old dialect would bring an old model with it.
+  // 0.26.0's `>=0.4.0`, and the runtime broke on imports that arrived in model 0.14.0).
   const floors = {};
-  for (const name of ["model", "dialect"]) {
+  for (const name of ["model"]) {
     floors[`@patterkit/${name}`] = JSON.parse(
       readFileSync(resolve(root, `packages/${name}/package.json`), "utf8"),
     ).version;
@@ -137,7 +135,6 @@ if (has("js")) {
 
   // In-repo dependents pin @patterkit/runtime exactly; keep the pins on the JS runtime's version.
   for (const rel of [
-    "packages/play-helpers/package.json",
     "packages/ops/package.json",
     "packages/patterpad/package.json",
   ]) {
@@ -146,12 +143,11 @@ if (has("js")) {
 
   // Moving a published package's pin changes what installs under a version npm already has, so each
   // one needs a new version of its own: without it, npm goes on serving the old pin beside the new
-  // runtime (2026-09-27: play-helpers 0.7.1 and ops 0.10.1 kept runtime 0.14.0, and with it a second
+  // runtime (2026-09-27: the then-separate helpers 0.7.1 and ops 0.10.1 kept runtime 0.14.0, and with it a second
   // copy of the registry, after 0.14.1 shipped). The changeset gives them one; `npm run ship:npm`
   // then publishes them with the runtime. Patterpad is private and versioned by its own route.
   const repinned = [];
   for (const [rel, name] of [
-    ["packages/play-helpers/package.json", "@patterkit/play-helpers"],
     ["packages/ops/package.json", "@patterkit/ops"],
   ]) {
     if (pending.some((p) => p.rel === rel)) repinned.push(name);
@@ -180,7 +176,7 @@ if (has("js")) {
     for (const [dep, floor] of Object.entries(floors)) {
       if (runtime.dependencies?.[dep]) runtime.dependencies[dep] = `>=${floor} ${top(floor)}`;
     }
-    for (const dir of ["packages/play-helpers", "packages/ops", "packages/patterpad"]) {
+    for (const dir of ["packages/ops", "packages/patterpad"]) {
       const deps = lock.packages?.[dir]?.dependencies;
       if (deps && "@patterkit/runtime" in deps) deps["@patterkit/runtime"] = jsVersion;
     }

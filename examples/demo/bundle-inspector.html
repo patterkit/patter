@@ -7,7 +7,7 @@
     things an integrator most needs to see and the demo story has neither of.
 
     Served from the REPO ROOT so the import map can reach the built packages:
-      npm run build -w @patterkit/model -w @patterkit/dialect -w @patterkit/runtime -w @patterkit/play-helpers
+      npm run build -w @patterkit/model -w @patterkit/runtime
       node examples/drop-in/serve.mjs 8093
       open http://localhost:8093/examples/demo/bundle-inspector.html
   -->
@@ -32,13 +32,12 @@
         "@patterkit/model": "/packages/model/dist/index.js",
         "@wildwinter/expr": "/node_modules/@wildwinter/expr/dist/index.js",
         "@wildwinter/expr-specificity": "/node_modules/@wildwinter/expr-specificity/dist/index.js",
-        "@wildwinter/scoperegistry": "/node_modules/@wildwinter/scoperegistry/dist/index.js",
-        "@patterkit/dialect": "/packages/dialect/dist/index.js"
+        "@wildwinter/scoperegistry": "/node_modules/@wildwinter/scoperegistry/dist/index.js"
       }
     }
   </script>
   <script type="module">
-    import { createBundleInspector } from "/packages/play-helpers/dist/index.js";
+    import { createBundleInspector } from "/packages/runtime/dist/helpers.js";
     const bundle = await fetch("/examples/demo/demo.patterc").then((r) => r.json());
     createBundleInspector(bundle, { container: document.getElementById("a") });
     // The same bundle, with the sections an integrator cares about most: a host scope

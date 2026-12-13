@@ -3,7 +3,7 @@
 
 import { describe, it, expect } from "vitest";
 import { Engine } from "@patterkit/runtime";
-import { exportBundle } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
 
 const bundle = exportBundle({
   project: { schema: "patter/project@0", project: { id: "b", name: "B" }, locales: { default: "en", all: ["en"] } },

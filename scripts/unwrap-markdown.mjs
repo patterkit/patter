@@ -22,7 +22,6 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const SHIPPED_MARKDOWN = [
   "packages/runtime/README.md",
   "packages/runtime/CHANGELOG.md",
-  "packages/play-helpers/README.md",
   "examples/drop-in/README.md",
   "examples/tour-web/README.md",
   "ports/unity/Patterplay/README.md",

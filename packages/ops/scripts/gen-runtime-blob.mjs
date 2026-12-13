@@ -1,6 +1,6 @@
 // Inline a minified IIFE of @patterkit/runtime into an ops module, so runExportHtml can produce a SINGLE
 // self-contained playable HTML file with no external <script src>. Bundled HERE, runtime alone: the
-// shared browser drop-in (patterplay.min.js, built by play-helpers) carries the helpers too, whose
+// shared browser drop-in (patterplay.min.js, built by the runtime package) carries the helpers too, whose
 // inspector and Live Link code the export never runs and whose `href=` / URL strings would trip the
 // export's self-containment guard. Run after the runtime is built (the root build orders
 // @patterkit/runtime before @patterkit/ops). Commit the generated file.

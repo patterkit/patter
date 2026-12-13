@@ -21,11 +21,11 @@ walks through a whole page, step by step, on the [runner](/play/runner/).
 
 Grab `patterplay.min.js` from the [downloads page](/download/) or a CDN. It's a single
 self-contained file, with no module loader and no bundler. It includes the runtime **and**
-`@patterkit/play-helpers` under the one `Patterplay` global, so `Patterplay.serializeState(engine)`
+its helpers (`@patterkit/runtime/helpers`) under the one `Patterplay` global, so `Patterplay.serializeState(engine)`
 writes the family's save text from a plain page (see [Helpers](#helpers-state-and-localisation)). The same release also includes
 **`patterplay-js-<version>.zip`**, the whole JS runtime as a plain download, to match
-the Unity / Unreal / Godot plugin zips: the drop-in, the module builds of the runtime and the
-helpers (under `@patterkit/runtime/dist/` and `@patterkit/play-helpers/dist/`, to copy into your
+the Unity / Unreal / Godot plugin zips: the drop-in, the module builds of the runtime and its
+helpers (under `@patterkit/runtime/dist/`, to copy into your
 project and import from), the changelog, and two bundled demos (a zero-build drop-in page and the
 interactive Patter tour). The zip's builds have everything they need inside them, so you don't need npm
 anywhere.
@@ -146,11 +146,11 @@ the last.
 
 ## Helpers, state, and localisation
 
-`@patterkit/play-helpers` wraps the common chores. It gives you `serializeState` /
+`@patterkit/runtime/helpers` wraps the common chores. It gives you `serializeState` /
 `deserializeState` (exactly what `saveGame()` does), typed property setters, a state logger, a live
 state inspector (below), and the [live refresh & debug](/play/live-debug/) link, including
 `applyLiveBundle` so editor saves land in the running game. It's optional, but it saves boilerplate.
-The drop-in includes all of it on `window.Patterplay`; the npm package is the module form.
+The drop-in includes all of it on `window.Patterplay`; `@patterkit/runtime/helpers` is the module form.
 [Save/load & Game Data](/play/integration/) has the detail.
 
 Read your Game Data and tags off each step to drive audio and visuals, supply your `@world` values,
@@ -161,14 +161,14 @@ yourself, and switch language live. [Localisation](/play/localisation/) covers b
 
 ## Live state inspector
 
-`@patterkit/play-helpers` ships a drop-in **state inspector**: a small DOM panel that watches and edits a
+`@patterkit/runtime/helpers` ships a drop-in **state inspector**: a small DOM panel that watches and edits a
 running engine's `@patter` properties live, with type-aware editors (toggle / number / text / enum /
 flags) and a reset-to-default on each row. It's the browser's counterpart to Unity's Runtime State window and
 Godot's `PatterStatePanel`. Because the JS game runs in-process, you pass the engine directly instead of
 going through a registry.
 
 ```ts
-import { createPropertyInspector } from "@patterkit/play-helpers";
+import { createPropertyInspector } from "@patterkit/runtime/helpers";
 
 const inspector = createPropertyInspector(engine, { container: document.body });
 // It refreshes a few times a second and never clobbers a field you're editing.

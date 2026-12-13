@@ -156,9 +156,9 @@ want Node.
 
 ## npm packages (Changesets)
 
-Published: `@patterkit/runtime`, `@patterkit/play-helpers`, `@patterkit/cli`,
-`@patterkit/model`, `@patterkit/core`, `@patterkit/dialect`, `@patterkit/compiler`,
-`@patterkit/ops`. (`conformance`, `patterpad`, `patterpad-surface` are `private` and never published.)
+Published: `@patterkit/runtime`, `@patterkit/cli`, `@patterkit/model`, `@patterkit/core`,
+`@patterkit/ops`. (Until December 2026 there were three more: `dialect` is now part of `model`, `compiler` part of
+`core`, and `play-helpers` part of `runtime`, at `@patterkit/runtime/helpers`.) (`conformance`, `patterpad`, `patterpad-surface` are `private` and never published.)
 
 No Patter package carries a font. ops depends on the upstream font packages (Fontsource, and IBM's own
 Plex pinned at exactly 1.0.0, the last release without install-time telemetry), and the npm
@@ -176,13 +176,13 @@ one. The runtime's copy reaches npm with its next Patterplay release, since its 
 > below). `changeset publish` still publishes it (it publishes any public package whose
 > local version is ahead of the registry), but its version comes from `bump:play` - so do
 > not add a changeset that names it, and if a "Version Packages" PR touches
-> `packages/runtime`, something went wrong. Its dependencies on `@patterkit/model` and
-> `@patterkit/dialect` are wide ranges (`>=0.27.0 <1.0.0` on a 0.x model; `>=1.0.0 <2.0.0` once it's
-> 1.x) rather than carets, so a MINOR of either does not cascade-bump it on its own (a caret on model
+> `packages/runtime`, something went wrong. Its dependency on `@patterkit/model`
+> is a wide range (`>=0.27.0 <1.0.0` on a 0.x model; `>=1.0.0 <2.0.0` once it's
+> 1.x) rather than a caret, so a model MINOR does not cascade-bump it on its own (a caret on model
 > let that happen twice, on the Version Packages PRs 42 and 50, unseen because bot-PR CI never ran; the
 > caret on dialect did it again on PR 76, for dialect 0.2.0). Any internal dependency the runtime gains
 > takes a wide range for the same reason: on a 0.x caret, every minor is out of range.
-> `bump:play` writes both ends: the floor is the model or dialect version in the workspace, and the top is
+> `bump:play` writes both ends: the floor is the model version in the workspace, and the top is
 > the floor's next major. The floor moves on every release because npm keeps any older copy a consumer's
 > lockfile holds while it satisfies the range: runtime 0.26.0 still said `>=0.4.0`, and a lockfile
 > holding model 0.6.0 broke it on imports that arrived in model 0.14.0.
@@ -193,7 +193,7 @@ one. The runtime's copy reaches npm with its next Patterplay release, since its 
 > names it, and a conflict stops the install instead of quietly adding a second copy. Runtime 0.14.0
 > shipped it as a caret dependency (`^0.7.0`) beside a dialect on `^0.8.0`, and every install got
 > two copies, so a game's `ScopeRegistry` was not the type the runtime used. Never move it back to
-> `dependencies`, and never give it a caret. The runtime and play-helpers also build a second
+> `dependencies`, and never give it a caret. The runtime also builds a second
 > library, `dist-zip/`, with every dependency inlined, and the patterplay-js zip carries that, since
 > nothing in the zip has npm behind it (the Storylet Engine's zip is built the same way).
 
@@ -205,8 +205,8 @@ one. The runtime's copy reaches npm with its next Patterplay release, since its 
    bumps the affected packages, fixes their internal dependency ranges, and writes
    CHANGELOGs.
 3. Merging that PR publishes the bumped packages to npm (with provenance) and tags
-   them. `@patterkit/play-helpers` builds and carries the `patterplay.min.js` drop-in (runtime +
-   helpers under one global) for unpkg/jsDelivr and the play-js release; the runtime alone is the library.
+   them. `@patterkit/runtime` builds and carries the `patterplay.min.js` drop-in (the engine and its
+   helpers under one global) for unpkg/jsDelivr and the play-js release.
 
 **No npm secret is needed.** Publishing authenticates with npm **trusted publishing
 (OIDC)**: each `@patterkit` package trusts this repo + `.github/workflows/release.yml` on
@@ -393,11 +393,11 @@ date, all-or-nothing. Each pipeline **refuses a tag whose version does not match
 manifest / changelog**, so a release cannot ship out of sync. `npm run release:status` shows each runtime's
 version, whether it's tagged, and whether its source has moved since.
 
-**npm only moves when the JS runtime does.** A JS release also writes **a changeset for `@patterkit/play-helpers`
-and `@patterkit/ops`**, whose exact pin on the runtime it moves. Without one, npm goes on serving their old versions
-pinned to the old runtime (2026-09-27: play-helpers 0.7.1 and ops 0.10.1 kept runtime 0.14.0, and a second registry
+**npm only moves when the JS runtime does.** A JS release also writes **a changeset for
+`@patterkit/ops`**, whose exact pin on the runtime it moves. Without one, npm goes on serving its old version
+pinned to the old runtime (2026-09-27: the then-separate helpers 0.7.1 and ops 0.10.1 kept runtime 0.14.0, and a second registry
 copy with it, after 0.14.1 shipped). Because that changeset is pending, the Release run on the bump opens a Version
-Packages PR instead of publishing, and the runtime reaches npm with them when `npm run ship:npm` merges it.
+Packages PR instead of publishing, and the runtime reaches npm with it when `npm run ship:npm` merges it.
 `release:play` stages the changeset and says so. A Unity, Unreal, or Godot release touches npm not at all.
 
 Two CI checks hold the set together on every PR, long before a tag exists:

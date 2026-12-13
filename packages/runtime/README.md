@@ -6,9 +6,9 @@
 
 Three equivalent channels - pick whichever fits how you work; **no npm is required**:
 
-- **Release zip**: `patterplay-js-<version>.zip` on every [`play-js-v*` GitHub Release](https://github.com/patterkit/patter/releases) - this runtime as a plain download, symmetric with the Unity / Unreal / Godot plugin zips. It carries `patterplay.min.js` (the `<script>` drop-in: this runtime plus `@patterkit/play-helpers` under one global), the module builds of both packages under `@patterkit/runtime/dist/` and `@patterkit/play-helpers/dist/` (ESM + CJS + types, with their dependencies inside them, so they need nothing installed), this README, the CHANGELOG, and two `demos/` (the zero-build drop-in page and the interactive tour). The zip's builds carry their own registry; to share one registry between engines, install from npm.
+- **Release zip**: `patterplay-js-<version>.zip` on every [`play-js-v*` GitHub Release](https://github.com/patterkit/patter/releases) - this runtime as a plain download, symmetric with the Unity / Unreal / Godot plugin zips. It carries `patterplay.min.js` (the `<script>` drop-in: this runtime plus its helpers under one global), the module builds of the runtime and its helpers under `@patterkit/runtime/dist/` (ESM + CJS + types, with their dependencies inside them, so they need nothing installed), this README, the CHANGELOG, and two `demos/` (the zero-build drop-in page and the interactive tour). The zip's builds carry their own registry; to share one registry between engines, install from npm.
 - **npm**: `npm install @patterkit/runtime` (the same version as the JS zip). `@wildwinter/scoperegistry` is a peer dependency, so a game holds one registry that every engine shares; npm installs it for you, and a package manager that doesn't install peers needs `npm install @wildwinter/scoperegistry`.
-- **CDN**: `patterplay.min.js` via unpkg/jsDelivr from `@patterkit/play-helpers` (the package that builds it), or loose on the same Release.
+- **CDN**: `patterplay.min.js` via unpkg/jsDelivr from this package, or loose on the same Release.
 
 ## Use it (npm / bundler)
 
@@ -46,10 +46,10 @@ The above is the **Embedded** build (strings ship inside the `.patterc`). An **I
 
 ## Drop-in (`<script>`)
 
-`patterplay.min.js` is a single self-contained, minified IIFE - every dependency inlined - for plain HTML pages with no bundler. It carries this runtime AND [`@patterkit/play-helpers`](../play-helpers) on the one `Patterplay` global, so a plain page can also write and read the family's save text:
+`patterplay.min.js` is a single self-contained, minified IIFE - every dependency inlined - for plain HTML pages with no bundler. It carries this runtime AND its [helpers](#helpers-patterkitruntimehelpers) on the one `Patterplay` global, so a plain page can also write and read the family's save text:
 
 ```html
-<script src="https://unpkg.com/@patterkit/play-helpers/dist/patterplay.min.js"></script>
+<script src="https://unpkg.com/@patterkit/runtime/dist/patterplay.min.js"></script>
 <script>
   const { Engine, serializeState, deserializeState } = window.Patterplay; // also: Flow, gameDataFields, createStateLogger, ...
   const engine = new Engine(BUNDLE);
@@ -58,7 +58,7 @@ The above is the **Embedded** build (strings ship inside the `.patterc`). An **I
 </script>
 ```
 
-It is built by the play-helpers package, the one that depends on both: `npm run build -w @patterkit/play-helpers` (emits `packages/play-helpers/dist/patterplay.min.js`).
+It is built with the rest of this package: `npm run build -w @patterkit/runtime` (emits `packages/runtime/dist/patterplay.min.js`).
 
 ## Demos
 
@@ -69,7 +69,7 @@ The release zip's `demos/` folder holds two working references (in the repo: [ex
 
 ## Save / load
 
-`engine.saveGame()` returns a JSON-serialisable snapshot of the whole game (visit counts, selector cursors, every live flow, and, for an engine built without a registry, every property value); `engine.loadGame(blob)` restores it. Saves are version 4; version 3 saves still load, and version 2 saves no longer do. A save whose place has gone from an edited build resumes at the nearest safe point and says so to `onError`. [@patterkit/play-helpers](../play-helpers) wraps these as `serializeState` / `deserializeState` with a tagged envelope.
+`engine.saveGame()` returns a JSON-serialisable snapshot of the whole game (visit counts, selector cursors, every live flow, and, for an engine built without a registry, every property value); `engine.loadGame(blob)` restores it. Saves are version 4; version 3 saves still load, and version 2 saves no longer do. A save whose place has gone from an edited build resumes at the nearest safe point and says so to `onError`. The [helpers](#helpers-patterkitruntimehelpers) wrap these as `serializeState` / `deserializeState` with a tagged envelope.
 
 To set one flow aside instead, `engine.captureFlow(id)` returns its part of a save as plain data (its position, PRNG, visits, selectors, and its own property values, without its id); close it after capturing, and `engine.restoreFlow(newId, state)` opens it again later, under any id, without rewinding shared state.
 
@@ -86,3 +86,111 @@ const save = { registry: registry.save(), patter: engine.saveGame() };   // save
 ```
 
 The engine registers `@patter` under `patter` and every per-flow and per-scene bag under a key starting `patter/`; `@world` is the game's to register. Loading works in either order.
+
+## Helpers (`@patterkit/runtime/helpers`)
+
+Thin game-integration helpers around the `Engine`. None are required to play a bundle; they smooth the host wiring most games end up writing anyway. They come with this package (before Patterplay JS 1.1.2 they were the separate `@patterkit/play-helpers`: change the import and remove that package).
+
+```ts
+import { Runner, serializeState, createStateLogger } from "@patterkit/runtime/helpers";
+```
+
+### Runner
+
+`Runner` plays a flow a beat at a time as events, for straightforward games: `begin()`, then `next()` for each beat and `choose(id)` at a choice. It dictates no UI and no audio. See [The runner](https://patterkit.dev/play/runner/).
+
+```ts
+import { Runner } from "@patterkit/runtime/helpers";
+
+const runner = new Runner(engine);
+runner.on("line", (step) => show(step.speakerLabel, step.text));
+runner.on("choice", (step) => offer(step.options));   // then runner.choose(id)
+runner.on("ended", () => close());
+runner.begin();
+```
+
+### Save / load
+
+Wrap the engine's whole-game snapshot in a tagged, versioned envelope - drop it into localStorage or a file, and a foreign blob throws instead of corrupting a run.
+
+```ts
+import { serializeState, deserializeState } from "@patterkit/runtime/helpers";
+
+localStorage.setItem("slot1", serializeState(engine));
+deserializeState(engine, localStorage.getItem("slot1")!);   // throws on a non-patter blob
+```
+
+`saveState` / `loadState` are the object-level variants (no JSON string).
+
+### Runtime properties
+
+Read / write `@patter` globals, `@scene` props, or a wired foreign scope at runtime - e.g. the game pushing inventory into the dialogue. Pass the engine for game-wide properties, or a flow for those plus `@scene`, since each flow has its own scene properties.
+
+```ts
+import { setProperty, setProperties, getProperty } from "@patterkit/runtime/helpers";
+
+setProperties(engine, { "@hp": 10 });
+setProperties(flow, { "@scene.locked": false });
+getProperty(engine, "@hp");   // 10
+```
+
+(Localisation needs no helper: an **Embedded** bundle carries its strings - construct with `{ locale }` or switch live via `engine.setLocale()`; an **IDs-only** bundle emits beat IDs your game localises itself, re-interpolated with `flow.interpolate()`. See the [Localisation guide](https://patterkit.dev/play/localisation/).)
+
+### State logger
+
+A debug companion that watches the mutable runtime state (`@patter` / `@scene` / visit counts, shared + per-flow) and reports what changed between captures. `logStep` traces each played step, including its `gameData` (the host-event channel).
+
+```ts
+import { createStateLogger } from "@patterkit/runtime/helpers";
+
+const log = createStateLogger(engine, { label: "main" });
+const step = flow.advance();
+log.logStep(step);   // [main] line WATCHMAN: "..." gameData={...}
+log.capture();       // [main] @patter.bell_tolls: 0 -> 1
+```
+
+`snapshotState(engine)` / `diffState(a, b)` are the underlying pure functions.
+
+### Live Link (Patterpad debug + hot reload)
+
+`createDebugLink` streams the running story's cursor to Patterpad over a localhost WebSocket, so the editor follows the game like a debugger - and receives **live bundle pushes** back when the author edits, for hot reload without restarting:
+
+```ts
+import { createDebugLink, applyLiveBundle } from "@patterkit/runtime/helpers";
+
+let engine = new Engine(bundle);
+let flow = engine.openFlow("main");
+const link = createDebugLink({
+  build: bundle.content.hash,
+  onBundle: (msg) => {
+    const r = applyLiveBundle(engine, bundle, msg.data);
+    ({ engine, bundle } = r);
+    if (r.kind === "structure") flow = engine.getFlow("main")!;   // a hot swap made a new engine and flow
+    link.setBuild(msg.build);   // re-hello under the new build id
+    rerender();
+  },
+});
+link.flowOpened("main");
+// after each step: link.observe(flowId, sceneId, beatId, step.type)
+```
+
+`applyLiveBundle` picks the cheapest tier itself: same `structureHash` -> in-place `replaceStrings` (`kind: "text"`, nothing lost); structural change -> `hotSwap` to a fresh engine restored from the old one (`kind: "structure"`). Wire it behind a dev flag - it is a development tool, not a shipping feature.
+
+**Play in game**: Patterpad can ask the running game to start a block now. Pass `onPlay`; it gets `{ id, sceneId, blockId, takeOver, build? }` and answers with `link.replyPlay(id, { started, reason?, detail? })`, then or a frame or more later. With no `onPlay`, the link answers `{ started: false, reason: "unhandled" }` itself. Details and the reason codes Patterpad words: [Play in game](https://patterkit.dev/play/live-debug/#play-in-game).
+
+### Property inspector
+
+`createPropertyInspector(engine)` builds a small DOM panel of the engine's `@patter` properties with type-aware editors (toggle / number / text / enum / flags) and reset-to-default - the JS equivalent of the Unity / Unreal / Godot runtime-state panels. `refresh()` re-reads values; `destroy()` unhooks; `pollMs` auto-refreshes.
+
+### Audio resolution
+
+`createAudioResolver(manifestJson, basePath)` reads a `patteraudio.json` manifest (the sidecar Patterpad's Build writes next to the audio root) and resolves a beat to its **winning take**:
+
+```ts
+import { createAudioResolver } from "@patterkit/runtime/helpers";
+
+const audio = createAudioResolver(await (await fetch("audio/patteraudio.json")).text(), "audio");
+const src = audio.resolve(step.id);   // "audio/scratch/beat42.wav" | null
+```
+
+It resolves; **you** play (an `<audio>` element, your engine's mixer, anything).

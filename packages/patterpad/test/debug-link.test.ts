@@ -1,12 +1,12 @@
 // The live debug link (#181) end to end: the editor-side WebSocket server (main/debug-link.ts) talking to
-// the game-side client (@patterkit/play-helpers createDebugLink) over a real localhost socket. Verifies the
+// the game-side client (@patterkit/runtime/helpers createDebugLink) over a real localhost socket. Verifies the
 // build handshake (match / stale / unknown), per-flow tracking, that only the FOLLOWED flow forwards, the
 // most-recent mode across flows opening and closing, and the hand-over to the next flow's last frame.
 
 import { describe, it, expect, afterEach } from "vitest";
 import { WebSocket } from "ws";
 import { createDebugServer, isLocalOrigin, type DebugFrame, type DebugServer } from "../src/main/debug-link.js";
-import { createDebugLink, type DebugSocketLike } from "@patterkit/play-helpers";
+import { createDebugLink, type DebugSocketLike } from "@patterkit/runtime/helpers";
 import type { DebugStatus } from "../src/shared/api.js";
 
 const WS = WebSocket as unknown as new (url: string) => DebugSocketLike;

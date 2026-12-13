@@ -99,7 +99,7 @@ Two tiers, picked automatically:
 **JavaScript** wiring, via `applyLiveBundle` (a one-time developer task; writers just save):
 
 ```js
-import { createDebugLink, applyLiveBundle } from "@patterkit/play-helpers";
+import { createDebugLink, applyLiveBundle } from "@patterkit/runtime/helpers";
 
 let engine = new Engine(BUNDLE);
 let bundle = BUNDLE;
@@ -207,10 +207,10 @@ Every engine's client has the same shape: open it with the build id, tell it whe
 report the position after each `advance()` / `choose()`, and tell it when a flow closes. It never
 throws into your game loop, and if Patterpad isn't listening every call is a no-op.
 
-**JavaScript.** `@patterkit/play-helpers` ships `createDebugLink`:
+**JavaScript.** `@patterkit/runtime/helpers` ships `createDebugLink`:
 
 ```js
-import { createDebugLink } from "@patterkit/play-helpers";
+import { createDebugLink } from "@patterkit/runtime/helpers";
 
 const link = createDebugLink({
   build: engine.buildId,            // the build identity: your compiled bundle's content hash

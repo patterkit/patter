@@ -9,7 +9,7 @@
 
 import { Engine } from "@patterkit/runtime";
 import type { Flow, StepResult, SaveGame } from "@patterkit/runtime";
-import { exportBundle } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
 import type { Bundle } from "@patterkit/model";
 import { demoInput } from "./sample.js";
 

@@ -8,7 +8,7 @@ property, and `{@ref}` interpolation reading it back.
 - [`story.ts`](./story.ts): the authored flow.
 - [`demo.patterc`](./demo.patterc): the compiled bundle (regenerate with `npm run gen`).
 - [`play.ts`](./play.ts): the **JavaScript** demo: loads the bundle and plays it through
-  `@patterkit/runtime` + `@patterkit/play-helpers` (advance / choose / get+set property /
+  `@patterkit/runtime` and its helpers (advance / choose / get+set property /
   save+load).
 
 ## Run the JS demo

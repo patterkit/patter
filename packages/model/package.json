@@ -1,7 +1,7 @@
 {
   "name": "@patterkit/model",
   "version": "1.3.0",
-  "description": "Patter data-model types: source (scene/block/group/snippet/beat/jump), project, locale, authoring. The shape source-of-truth.",
+  "description": "Patter's shared contract: the data-model types (source, project, locale, bundle, saves) and the Patter dialect of @wildwinter/expr (scopes, built-in functions, {@name} placeholders).",
   "keywords": [
     "patter",
     "patterkit",
@@ -11,7 +11,9 @@
     "game-dev",
     "narrative",
     "data-model",
-    "types"
+    "types",
+    "expressions",
+    "expr"
   ],
   "type": "module",
   "license": "MIT",
@@ -47,5 +49,11 @@
   "dependencies": {
     "@wildwinter/expr": "^1.0.1",
     "@wildwinter/toolkit": "^1.3.0"
+  },
+  "peerDependencies": {
+    "@wildwinter/scoperegistry": ">=1.0.0 <2.0.0"
+  },
+  "devDependencies": {
+    "@wildwinter/scoperegistry": ">=1.0.0 <2.0.0"
   }
 }

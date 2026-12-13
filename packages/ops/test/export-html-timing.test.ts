@@ -12,7 +12,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { exportBundle } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
 import { estimateLineDuration } from "@patterkit/model";
 import type { Bundle, LocaleFile, ProjectFile, Scene } from "@patterkit/model";
 import { loadProject, runExportHtml, runExportWeb } from "../src/index.js";

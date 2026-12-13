@@ -5,8 +5,8 @@ name: Patterplay JS release
 # Gated on the full JS test suite (which replays the conformance corpus through this runtime,
 # the cross-engine reference), it attaches to the matching GitHub Release:
 #   - patterplay-js-<ver>.zip    the JS runtime as a plain download, symmetric with the three
-#                                engine-plugin zips: patterplay.min.js (runtime + play-helpers,
-#                                one global, built by play-helpers) + the module builds
+#                                engine-plugin zips: patterplay.min.js (the engine and its helpers,
+#                                one global) + the module builds
 #                                (dist/) + README + CHANGELOG + demos/ (the zero-build drop-in
 #                                page and the interactive tour, audio-less). No npm needed.
 #   - patterplay.min.js          the <script> drop-in, loose, for a one-file grab
@@ -68,9 +68,9 @@ jobs:
         working-directory: patter
         run: npm test
 
-      - name: Build the runtime, the helpers and the patterplay.min.js drop-in (npm and zip builds)
+      - name: Build the runtime, its helpers and the patterplay.min.js drop-in (npm and zip builds)
         working-directory: patter
-        run: npm run build -w @patterkit/runtime -w @patterkit/play-helpers
+        run: npm run build -w @patterkit/runtime
 
       - name: Assemble the patterplay-js zip
         working-directory: patter
@@ -84,23 +84,20 @@ jobs:
           # the zip has npm behind it. (The npm packages carry dist/, which leaves them external.
           # Until 2026-09-27 the zip carried that, and its modules could not load without npm.)
           mkdir -p "${out}"
-          cp packages/play-helpers/dist/patterplay.min.js packages/play-helpers/dist/patterplay.min.js.map "${out}/"
+          cp packages/runtime/dist/patterplay.min.js packages/runtime/dist/patterplay.min.js.map "${out}/"
           cp packages/runtime/README.md packages/runtime/CHANGELOG.md LICENSE "${out}/"
-          for p in runtime play-helpers; do
-            mkdir -p "${out}/@patterkit/${p}/dist"
-            cp packages/${p}/dist-zip/index.js packages/${p}/dist-zip/index.js.map \
-               packages/${p}/dist-zip/index.cjs packages/${p}/dist-zip/index.cjs.map \
-               packages/${p}/dist-zip/index.d.ts packages/${p}/dist-zip/index.d.cts \
-               "${out}/@patterkit/${p}/dist/"
-            cp packages/${p}/package.json packages/${p}/README.md "${out}/@patterkit/${p}/"
-          done
+          # The whole of dist-zip/: the engine (index), its helpers (helpers), and the chunk the two
+          # ESM entries share, so both sit on one copy of the code they have in common.
+          mkdir -p "${out}/@patterkit/runtime/dist"
+          cp packages/runtime/dist-zip/* "${out}/@patterkit/runtime/dist/"
+          cp packages/runtime/package.json packages/runtime/README.md "${out}/@patterkit/runtime/"
 
           # Demo 1: the zero-build drop-in page (own runtime copy so it opens from anywhere).
           mkdir -p "${out}/demos/drop-in"
           cp examples/drop-in/index.html examples/drop-in/bundle.js examples/drop-in/README.md \
              examples/drop-in/patterplay-icon.svg "${out}/demos/drop-in/"
-          cp packages/play-helpers/dist/patterplay.min.js "${out}/demos/drop-in/"
-          sed -i 's|\.\./\.\./packages/play-helpers/dist/patterplay.min.js|./patterplay.min.js|' "${out}/demos/drop-in/index.html"
+          cp packages/runtime/dist/patterplay.min.js "${out}/demos/drop-in/"
+          sed -i 's|\.\./\.\./packages/runtime/dist/patterplay.min.js|./patterplay.min.js|' "${out}/demos/drop-in/index.html"
 
           # Demo 2: the interactive tour (audio-less; node serve.mjs).
           node examples/tour-web/build.mjs
@@ -130,7 +127,7 @@ jobs:
           body_path: ${{ runner.temp }}/release-notes.md
           files: |
             ${{ env.JS_ZIP }}
-            patter/packages/play-helpers/dist/patterplay.min.js
+            patter/packages/runtime/dist/patterplay.min.js
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

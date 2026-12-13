@@ -24,8 +24,8 @@
 
 import { parse, renameStageInExpression, stageGateCount as gatesIn } from "@wildwinter/expr";
 import type { Dialect, StageTargetRef } from "@wildwinter/expr";
-import { dialectWithForeignScopes } from "@patterkit/dialect";
-import { hostScopesToSpec, projectScopes } from "@patterkit/compiler";
+import { dialectWithForeignScopes } from "@patterkit/model";
+import { hostScopesToSpec, projectScopes } from "@patterkit/core";
 import { walkNodes } from "@patterkit/model";
 import type { Effect, GameData, GameDataNodeKind, ProjectFile, Scene } from "@patterkit/model";
 import type { GameScopes } from "./game-scopes.js";

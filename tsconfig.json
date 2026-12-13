@@ -17,10 +17,8 @@
     "paths": {
       "@patterkit/model": ["packages/model/src/index.ts"],
       "@patterkit/core": ["packages/core/src/index.ts"],
-      "@patterkit/dialect": ["packages/dialect/src/index.ts"],
-      "@patterkit/compiler": ["packages/compiler/src/index.ts"],
+      "@patterkit/runtime/helpers": ["packages/runtime/src/helpers/index.ts"],
       "@patterkit/runtime": ["packages/runtime/src/index.ts"],
-      "@patterkit/play-helpers": ["packages/play-helpers/src/index.ts"],
       "@patterkit/ops": ["packages/ops/src/index.ts"],
       "@wildwinter/expr": ["../expr/packages/expr/src/index.ts"],
       "@wildwinter/scoperegistry": ["../expr/packages/scoperegistry/src/index.ts"],

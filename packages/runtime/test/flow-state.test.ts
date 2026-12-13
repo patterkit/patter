@@ -4,7 +4,7 @@
 // the flow has left (or hasn't yet re-entered after a load).
 import { describe, it, expect } from "vitest";
 import { Engine, type FlowState } from "@patterkit/runtime";
-import { exportBundle } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
 import type { ProjectFile, Scene, LocaleFile } from "@patterkit/model";
 
 const project: ProjectFile = {

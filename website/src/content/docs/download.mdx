@@ -44,12 +44,11 @@ number is each engine's own fixes, so Unity 1.1.3 beside Godot 1.1.0 is right: b
 
 <Downloads kind="plugins" />
 
-The JS runtime is also on npm as `@patterkit/runtime` (plus the optional
-`@patterkit/play-helpers`), or from a CDN. The drop-in includes both under one global and is
-served from the helpers package:
+The JS runtime is also on npm as `@patterkit/runtime` (its optional helpers are in the same package,
+at `@patterkit/runtime/helpers`), or from a CDN. The drop-in includes both under one global:
 
 ```html
-<script src="https://unpkg.com/@patterkit/play-helpers/dist/patterplay.min.js"></script>
+<script src="https://unpkg.com/@patterkit/runtime/dist/patterplay.min.js"></script>
 ```
 
 See [The Engine API](/play/engine/) and the per-engine guides to get started.

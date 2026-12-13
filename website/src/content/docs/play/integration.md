@@ -94,10 +94,10 @@ Every runtime reads saves of version 3 and 4, and writes version 4. A version 3 
 text is discarded as it loads, since prompts are built in the language in use. Saves of version 2, from
 before property values moved into the registry, no longer load.
 
-The **`@patterkit/play-helpers`** package wraps this for storage:
+The runtime's helpers (**`@patterkit/runtime/helpers`**) wrap this for storage:
 
 ```ts
-import { serializeState, deserializeState } from "@patterkit/play-helpers";
+import { serializeState, deserializeState } from "@patterkit/runtime/helpers";
 
 localStorage.setItem("save", serializeState(engine));   // → a JSON string in an envelope
 deserializeState(engine, localStorage.getItem("save"));
@@ -293,4 +293,4 @@ The rest of wiring a runtime into your game lives on its own pages:
 - [Formatting markup](/play/formatting/): render the bold / italic the runtime hands you.
 - [Localisation](/play/localisation/): Embedded vs IDs-only, `setLocale`, and `interpolate` at
   runtime.
-- [The play-helpers package](/play/play-helpers/): optional save/load and property conveniences.
+- [The JavaScript helpers](/play/play-helpers/): optional save/load and property conveniences.

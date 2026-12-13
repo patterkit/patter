@@ -18,10 +18,8 @@ export default defineConfig({
     alias: {
       "@patterkit/model": fileURLToPath(new URL("./packages/model/src/index.ts", import.meta.url)),
       "@patterkit/core": fileURLToPath(new URL("./packages/core/src/index.ts", import.meta.url)),
-      "@patterkit/dialect": fileURLToPath(new URL("./packages/dialect/src/index.ts", import.meta.url)),
-      "@patterkit/compiler": fileURLToPath(new URL("./packages/compiler/src/index.ts", import.meta.url)),
+      "@patterkit/runtime/helpers": fileURLToPath(new URL("./packages/runtime/src/helpers/index.ts", import.meta.url)),
       "@patterkit/runtime": fileURLToPath(new URL("./packages/runtime/src/index.ts", import.meta.url)),
-      "@patterkit/play-helpers": fileURLToPath(new URL("./packages/play-helpers/src/index.ts", import.meta.url)),
       "@patterkit/ops": fileURLToPath(new URL("./packages/ops/src/index.ts", import.meta.url)),
       // @wildwinter/simple-vc-lib resolves from the npm registry via node_modules - no alias.
       ...(expr("expr") ? { "@wildwinter/expr": expr("expr")! } : {}),

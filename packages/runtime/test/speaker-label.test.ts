@@ -3,7 +3,7 @@
 // back, in the locale active at the load; and the beat info gives the source-locale label.
 import { describe, it, expect } from "vitest";
 import { Engine, type SaveGame } from "@patterkit/runtime";
-import { exportBundle } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
 import { castStringKey, type ProjectFile, type Scene, type LocaleFile } from "@patterkit/model";
 
 const project: ProjectFile = {

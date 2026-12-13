@@ -7,7 +7,7 @@
 // wrong rule, rather than in a story that plays differently.
 import { describe, expect, it } from "vitest";
 import { compile } from "@wildwinter/expr";
-import { patterDialect } from "@patterkit/dialect";
+import { patterDialect } from "@patterkit/model";
 import { RESERVED_PROPERTY_NAMES, isValidPropertyName } from "../src/index.js";
 
 const ast = (src: string): unknown => JSON.parse(JSON.stringify(compile(src, patterDialect).ast));

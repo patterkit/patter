@@ -24,3 +24,17 @@ export type { NeverRuns, RunTreeNode } from "./never-runs.js";
 export { planProject, planScene } from "./scene-scaffold.js";
 export type { SceneScaffold, ScenePlanTarget, ScenePlan } from "./scene-scaffold.js";
 export type { ValidationIssue, ProjectInput } from "./validate.js";
+
+// The compiler (once the separate @patterkit/compiler package; part of @patterkit/core since 1.3.0):
+// compile condition/effect expressions, validate them, and export source to the runtime bundle.
+export { compileExpression, validateConditions, validateInterpolation } from "./compile/expressions.js";
+export type { ConditionIssue, ValidateOptions } from "./compile/expressions.js";
+export { hostScopesToSpec, EXTERNAL_SCOPES } from "@patterkit/model";
+export { exportBundle } from "./compile/export.js";
+export type { ExportInput } from "./compile/export.js";
+export { extensionNodes, extensionPass } from "./compile/extensions.js";
+export type {
+  CompiledExtensions, ExtensionIssue, ExtensionPools, ExtensionManifestFile, ExtensionNode, ExtensionPassInput, ExtensionShardFile,
+} from "./compile/extensions.js";
+export { projectScopes, externalGameScopes, PATTER_SCOPE } from "./compile/game-scopes.js";
+export type { ProjectScopes, HostScopeNote } from "./compile/game-scopes.js";

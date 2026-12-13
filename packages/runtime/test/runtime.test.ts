@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Engine } from "@patterkit/runtime";
-import { exportBundle } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
 import type { ProjectFile, Scene, LocaleFile } from "@patterkit/model";
 
 // A small bundle exercising: a line, a block jump, a choice group with one

@@ -4,6 +4,21 @@ All notable changes to `@patterkit/runtime` (Patterplay JS) are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **The helpers now come with the runtime.** Import them from `@patterkit/runtime/helpers` and remove
+  `@patterkit/play-helpers`, which isn't published any more. The helpers themselves haven't changed: `Runner`,
+  save and load, the property setters, the state logger, the Live Link client, the inspectors, and audio resolution
+  all work as before. The Unity, Unreal, and Godot runtimes already carried theirs inside the plugin.
+  - The `patterplay.min.js` drop-in is now served from this package:
+    `https://unpkg.com/@patterkit/runtime/dist/patterplay.min.js`. The old address keeps serving the last version it
+    had.
+  - The release zip holds one package folder, `@patterkit/runtime`, with the engine and the helpers in it.
+  - Don't keep the old `@patterkit/play-helpers` beside a newer runtime: its last version pins runtime 1.1.1, so
+    an install would hold two runtimes.
+  - `@patterkit/dialect` is now part of `@patterkit/model`, which the runtime already depended on, so an install
+    has one package fewer.
+
 ## [1.1.1] - 2026-11-29
 
 ### Changed

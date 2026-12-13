@@ -253,7 +253,7 @@ property lists, one of a quality's stages. One that doesn't fit, or that names a
 doesn't declare, throws and changes nothing. The message says what the property takes:
 `"@patter.gold" takes a number; "lots" doesn't fit`. Checking another engine's scope is up to that engine.
 The
-[`@patterkit/play-helpers`](/play/integration/) package adds conveniences like
+[`@patterkit/runtime/helpers`](/play/integration/) module adds conveniences like
 `setProperties(engine, { "@hp": 10 })`.
 
 ### Qualities

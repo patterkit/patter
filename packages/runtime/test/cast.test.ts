@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from "vitest";
 import { Engine } from "@patterkit/runtime";
-import { exportBundle } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
 import type { ProjectFile, Scene, LocaleFile } from "@patterkit/model";
 
 // Declaration order is deliberately NOT the order anyone speaks in, so the two APIs cannot pass by

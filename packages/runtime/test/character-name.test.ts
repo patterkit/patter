@@ -7,7 +7,7 @@
 
 import { describe, it, expect } from "vitest";
 import { Engine } from "@patterkit/runtime";
-import { exportBundle } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
 import { castStringKey } from "@patterkit/model";
 import type { ProjectFile, Scene, LocaleFile } from "@patterkit/model";
 

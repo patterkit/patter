@@ -13,11 +13,12 @@ const res = await esbuild.build({
   platform: "node",
   write: false,
   alias: {
+    "@patterkit/runtime/helpers": here("../../packages/runtime/src/helpers/index.ts"),
     "@patterkit/runtime": here("../../packages/runtime/src/index.ts"),
-    "@patterkit/play-helpers": here("../../packages/play-helpers/src/index.ts"),
-    "@patterkit/dialect": here("../../packages/dialect/src/index.ts"),
     "@patterkit/model": here("../../packages/model/src/index.ts"),
     "@wildwinter/expr": here("../../../expr/packages/expr/src/index.ts"),
+    // The subpath first: the bare-package alias below would otherwise swallow it.
+    "@wildwinter/scoperegistry/scopes": here("../../../expr/packages/scoperegistry/src/scopes.ts"),
     "@wildwinter/scoperegistry": here("../../../expr/packages/scoperegistry/src/index.ts"),
   },
 });

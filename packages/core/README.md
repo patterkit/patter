@@ -1,7 +1,8 @@
 # @patterkit/core
 
-The low-level building blocks shared by Patter's editor, command line tool, and CI: ids, readable handles,
-reading and writing the source files, and the structural validator.
+Everything Patter's editor, command line tool, and CI do to a project in memory: ids, readable handles,
+reading and writing the source files, the structural validator, and the compiler. It has no Node-only code, so it
+runs in a browser too.
 
 Most people won't need to install this directly. To play Patter dialogue in a game or web page, use
 [`@patterkit/runtime`](https://www.npmjs.com/package/@patterkit/runtime); to work with Patter projects from
@@ -15,6 +16,9 @@ a terminal or a build script, use [`@patterkit/cli`](https://www.npmjs.com/packa
   files in one canonical form so version control shows only real changes.
 - **The structural validator**: `validateProject` checks a project and its scenes hang together (ids,
   references, and structure) and returns a list of issues.
+- **The compiler**: `exportBundle` turns a project's source into the compiled bundle (`.patterc`) every runtime
+  plays; `validateConditions` and `validateInterpolation` check its conditions, effects, and placeholders on the
+  way. Until 1.3.0 this was the separate `@patterkit/compiler`.
 - **Scene scaffolding**: `planProject` and `planScene` plan a stub project or scene that another tool can
   hand to a writer.
 

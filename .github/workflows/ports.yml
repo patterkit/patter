@@ -205,7 +205,7 @@ jobs:
           fi
           echo "vendored registry corpus is current"
       # The family's shared vocabulary (other engines' scope tokens the compiler accepts), written
-      # into packages/dialect/src/engine-scopes.ts from expr/family/engine-scopes.json. This also
+      # into packages/model/src/engine-scopes.ts from expr/family/engine-scopes.json. This also
       # re-checks both corpora above.
       - name: The vendored family vocabulary matches the authored one
         working-directory: expr

@@ -1,6 +1,6 @@
 # Web tour demo
 
-Plays **the interactive tour** (`examples/projects/tour.patter`) in a browser: the same demo every engine port ships (Unity's `Samples~/TourDemo`, Godot's `addons/patterplay/demo`, Unreal's `PatterplayDemo` sample project). Step the story, take the choices, and (when an audio folder is served) each line fires its **winning take** through the `patteraudio.json` resolver (`createAudioResolver` from `@patterkit/play-helpers`). The manifest picks the highest rung per beat, so the demo plays whatever the tour's audio export currently holds; no rung is hard-coded here.
+Plays **the interactive tour** (`examples/projects/tour.patter`) in a browser: the same demo every engine port ships (Unity's `Samples~/TourDemo`, Godot's `addons/patterplay/demo`, Unreal's `PatterplayDemo` sample project). Step the story, take the choices, and (when an audio folder is served) each line fires its **winning take** through the `patteraudio.json` resolver (`createAudioResolver` from `@patterkit/runtime/helpers`). The manifest picks the highest rung per beat, so the demo plays whatever the tour's audio export currently holds; no rung is hard-coded here.
 
 ## From the release zip
 

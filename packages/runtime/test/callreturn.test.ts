@@ -8,7 +8,7 @@
 import { describe, it, expect } from "vitest";
 import { Engine } from "@patterkit/runtime";
 import type { StepResult } from "@patterkit/runtime";
-import { exportBundle } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
 import type { ProjectFile, Scene, LocaleFile, Beat, Jump } from "@patterkit/model";
 
 const project: ProjectFile = {

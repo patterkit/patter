@@ -24,8 +24,16 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./helpers": {
+      "types": "./dist/helpers.d.ts",
+      "import": "./dist/helpers.js",
+      "require": "./dist/helpers.cjs"
+    },
+    "./patterplay.min.js": "./dist/patterplay.min.js"
   },
+  "unpkg": "./dist/patterplay.min.js",
+  "jsdelivr": "./dist/patterplay.min.js",
   "files": [
     "dist",
     "README.md",
@@ -37,7 +45,6 @@
   },
   "dependencies": {
     "@patterkit/model": ">=1.3.0 <2.0.0",
-    "@patterkit/dialect": ">=1.0.5 <2.0.0",
     "@wildwinter/expr": "^1.0.1",
     "@wildwinter/expr-specificity": "^1.0.0"
   },
@@ -45,6 +52,7 @@
     "@wildwinter/scoperegistry": ">=1.0.0 <2.0.0"
   },
   "devDependencies": {
+    "@wildwinter/app-shell": ">=1.0.0 <3.0.0",
     "@wildwinter/scoperegistry": ">=1.0.0 <2.0.0"
   }
 }

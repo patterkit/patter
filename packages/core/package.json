@@ -1,7 +1,7 @@
 {
   "name": "@patterkit/core",
   "version": "1.2.1",
-  "description": "Patter core: stable id generation, readable-handle computation, canonical (de)serialisation, and the structural validator.",
+  "description": "Patter core: stable ids, readable handles, canonical (de)serialisation, the structural validator, and the compiler that exports a project to a runtime bundle.",
   "keywords": [
     "patter",
     "patterkit",
@@ -49,5 +49,11 @@
     "@patterkit/model": "1.3.0",
     "@wildwinter/expr": "^1.0.1",
     "@wildwinter/toolkit": "^1.3.0"
+  },
+  "peerDependencies": {
+    "@wildwinter/scoperegistry": ">=1.0.0 <2.0.0"
+  },
+  "devDependencies": {
+    "@wildwinter/scoperegistry": ">=1.0.0 <2.0.0"
   }
 }

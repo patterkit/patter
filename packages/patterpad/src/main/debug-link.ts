@@ -7,7 +7,7 @@
 // after a save, or when a game says hello on an older build, and it asks the game to start a block
 // (`play`, Play in game).
 //
-// Wire protocol `patterplay/debug@1` (mirrors @patterkit/play-helpers' createDebugLink):
+// Wire protocol `patterplay/debug@1` (mirrors @patterkit/runtime/helpers' createDebugLink):
 //   hello : { t:"hello", v, build, project?, flows? }   - verified, seeds the flow list
 //   frame : { t:"frame", flow, sceneId, beatId, type, choiceId? } - a choice frame sent again with
 //           `choiceId` set names the option taken, which the editor marks

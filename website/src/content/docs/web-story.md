@@ -72,7 +72,7 @@ the JavaScript runtime's zip), and save it into `my-story`.
 If the page will always be online, you can skip the download and load the drop-in from a CDN instead:
 
 ```html
-<script src="https://unpkg.com/@patterkit/play-helpers/dist/patterplay.min.js"></script>
+<script src="https://unpkg.com/@patterkit/runtime/dist/patterplay.min.js"></script>
 ```
 
 A copy in the folder works offline as well, so this page uses one.

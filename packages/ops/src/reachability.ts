@@ -29,7 +29,7 @@
 // ---------------------------------------------------------------------------
 
 import type { Bundle, CompiledGroup, CompiledSnippet, Expression, PropertyDecl, ScalarValue } from "@patterkit/model";
-import type { ConditionIssue } from "@patterkit/compiler";
+import type { ConditionIssue } from "@patterkit/core";
 import { compileLoaded } from "./compile.js";
 import { disjuncts, latchOf, scopedRef, terms } from "@wildwinter/expr";
 import type { Term } from "@wildwinter/expr";

@@ -5,7 +5,7 @@
 // next real entry seeded the defaults, and the next save dropped them (2026-10 review, all four runtimes).
 import { describe, it, expect } from "vitest";
 import { Engine } from "@patterkit/runtime";
-import { exportBundle } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
 import type { ProjectFile, Scene, LocaleFile } from "@patterkit/model";
 
 const project: ProjectFile = {

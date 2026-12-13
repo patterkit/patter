@@ -10,7 +10,6 @@ export default defineConfig({
     alias: {
       "@patterkit/model": fileURLToPath(new URL("../model/src/index.ts", import.meta.url)),
       "@patterkit/core": fileURLToPath(new URL("../core/src/index.ts", import.meta.url)),
-      "@patterkit/dialect": fileURLToPath(new URL("../dialect/src/index.ts", import.meta.url)),
       "@wildwinter/expr": fileURLToPath(new URL("../../../expr/packages/expr/src/index.ts", import.meta.url)),
       "@wildwinter/scoperegistry": fileURLToPath(new URL("../../../expr/packages/scoperegistry/src/index.ts", import.meta.url)),
     },

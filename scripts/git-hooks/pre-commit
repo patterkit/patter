@@ -24,7 +24,7 @@ set -e
 # nothing, and a list of exactly the inlined three would drift. It costs one small node run on a lockfile
 # commit and nothing on any other.
 bundled_source_changed() {
-  git diff --cached --name-only --diff-filter=ACMR | grep -qE '^packages/(runtime|model|dialect)/src/'
+  git diff --cached --name-only --diff-filter=ACMR | grep -qE '^packages/(runtime|model)/src/'
 }
 bundled_dependency_moved() {
   git diff --cached --name-only | grep -qx 'package-lock.json' || return 1

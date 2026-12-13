@@ -209,7 +209,7 @@ export type ScriptOp =
   // content: stack frames re-find their next child by id, drifted choice options drop, a vanished
   // active snippet is skipped. Every port must resolve the drift identically.
   | { op: "hotSwap"; expectRefused?: boolean }
-  // The game-side apply step for a pushed bundle (play-helpers' applyLiveBundle, each port's own spelling): the
+  // The game-side apply step for a pushed bundle (the JS helpers' applyLiveBundle, each port's own spelling): the
   // case's `bundleB` applied to the engine, compared with the bundle that engine plays. `expectKind` pins the tier
   // the runtime picks: "text" for the same structureHash (the strings swapped in place), "structure" for any other
   // (a hot swap). Afterwards the engine plays `bundleB`, so a second apply compares with it.
@@ -359,7 +359,7 @@ export interface SaveCase {
   /** Engine construction options, for the engine that loads the envelope (the reference wrote it under the
    *  same) and every engine the script's `saveLoad` makes. */
   engineOptions?: CaseEngineOptions;
-  /** `{ schema: "patter/save@0", save }` exactly as `@patterkit/play-helpers` serializeState writes it (or as an
+  /** `{ schema: "patter/save@0", save }` exactly as `@patterkit/runtime/helpers` serializeState writes it (or as an
    *  older runtime wrote it: a version 3 save among them). */
   envelope: SaveEnvelope;
   /** Every key path in the envelope a runtime writes back having loaded `envelope`, sorted

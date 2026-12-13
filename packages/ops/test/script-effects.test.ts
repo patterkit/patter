@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import JSZip from "jszip";
-import { patterDialect } from "@patterkit/dialect";
+import { patterDialect } from "@patterkit/model";
 import { loadProject, runScriptDoc, scriptToDocx, scriptToPdf, effectDescriber } from "../src/index.js";
 import type { ScriptElement } from "../src/index.js";
 

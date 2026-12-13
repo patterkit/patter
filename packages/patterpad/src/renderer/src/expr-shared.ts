@@ -8,7 +8,7 @@ import {
   type FunctionTemplateSpec, type CatalogueEntry,
 } from "@wildwinter/expr-editor";
 import type { Dialect, ExpressionSchema, PropertyMeta } from "@wildwinter/expr";
-import { dialectWithForeignScopes, EXTERNAL_SCOPES } from "@patterkit/dialect";
+import { dialectWithForeignScopes, EXTERNAL_SCOPES } from "@patterkit/model";
 import type { ConditionProperty } from "../../shared/api.js";
 
 /** The right-click menu a property pill offers (from-storylets/property-visibility): "where is this

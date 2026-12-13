@@ -15,8 +15,6 @@ const expr = resolve(root, "../expr");                          // sibling expr 
 const alias: Record<string, string> = {
   "@patterkit/model": resolve(root, "packages/model/src/index.ts"),
   "@patterkit/core": resolve(root, "packages/core/src/index.ts"),
-  "@patterkit/dialect": resolve(root, "packages/dialect/src/index.ts"),
-  "@patterkit/compiler": resolve(root, "packages/compiler/src/index.ts"),
   "@patterkit/runtime": resolve(root, "packages/runtime/src/index.ts"),
   "@patterkit/ops": resolve(root, "packages/ops/src/index.ts"),
   "@wildwinter/expr": resolve(expr, "packages/expr/src/index.ts"),

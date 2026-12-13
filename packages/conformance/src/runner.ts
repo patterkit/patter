@@ -16,11 +16,11 @@
 import { evaluate, deserialiseAst, makePrng } from "@wildwinter/expr";
 import type { EvalContext, ScalarValue } from "@wildwinter/expr";
 import { matchedSpecificity } from "@wildwinter/expr-specificity";
-import { patterDialect } from "@patterkit/dialect";
+import { patterDialect } from "@patterkit/model";
 import { Engine, effectiveGameData, estimateLineDuration, extensionDecls, extensionsOf, gameDataFields, versionInRange } from "@patterkit/runtime";
 import type { Checkpoint, EngineOptions, HostScope, LoadMisfit, PlayError, StepResult, Steerer } from "@patterkit/runtime";
 import { SAVE_SCHEMA, DEFAULT_PAD_AFTER } from "@patterkit/model";
-import { applyLiveBundle, createAudioResolver } from "@patterkit/play-helpers";
+import { applyLiveBundle, createAudioResolver } from "@patterkit/runtime/helpers";
 import type { Bundle, FlowState, GameData, SaveEnvelope } from "@patterkit/model";
 import type {
   AudioCase, DurationCase, VersionCase, TranscriptSpoken, LogCase, SteerCase, SteerPointRecord,

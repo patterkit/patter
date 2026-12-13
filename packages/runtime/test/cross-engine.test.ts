@@ -10,7 +10,7 @@
 
 import { describe, it, expect } from "vitest";
 import { Engine } from "@patterkit/runtime";
-import { exportBundle, validateConditions } from "@patterkit/compiler";
+import { exportBundle, validateConditions } from "@patterkit/core";
 import { readScopeRegistrySpec } from "@wildwinter/scoperegistry";
 import type { ScopeResolver } from "@wildwinter/scoperegistry";
 import type { ScalarValue } from "@wildwinter/expr";

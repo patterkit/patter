@@ -36,7 +36,7 @@ import { matchedSpecificity as scoreSpecificity, type EvalTruthy } from "@wildwi
 import { ScopeRegistry } from "@wildwinter/scoperegistry";
 import { defaultFor, PropertyBag } from "@wildwinter/scoperegistry";
 import type { LoadMisfit, LogMount, PropertyRow, ScopeDeclaration, ScopeResolver } from "@wildwinter/scoperegistry";
-import { patterDialect, interpolate, splitRef, stripCaptions } from "@patterkit/dialect";
+import { patterDialect, interpolate, splitRef, stripCaptions } from "@patterkit/model";
 import { walkNodes, beatsOf, effectiveGameId, resolveSceneRef, castStringKey, qualifierStringKey, speakerLabelKey, formatSpeakerLabel, SPEAKER_PATTERN_KEY, DEFAULT_SPEAKER_PATTERN, DEFAULT_PAD_AFTER, DEFAULT_ESTIMATE_SPEED, DEFAULT_CAPTION_DELIMITERS, DEFAULT_CAPTION_CHARACTER, walkBeats } from "@patterkit/model";
 import { buildTagIndex } from "./tags.js";
 import { buildPadIndex, type BeatPad } from "./pads.js";

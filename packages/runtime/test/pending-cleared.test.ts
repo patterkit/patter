@@ -4,7 +4,7 @@
 // goto and close already cleared both; all now share one clearPending, as on the other three runtimes.
 import { describe, it, expect } from "vitest";
 import { Engine } from "@patterkit/runtime";
-import { exportBundle } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
 import type { ProjectFile, Scene, LocaleFile } from "@patterkit/model";
 
 const project: ProjectFile = { schema: "patter/project@0", project: { id: "p", name: "P" }, locales: { default: "en", all: ["en"] } };

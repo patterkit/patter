@@ -1938,3 +1938,6 @@ export interface ExtensionFieldDecl {
 
 /** A node's extension values in a bundle: extension id -> field -> value, raw. */
 export type NodeExtensions = Record<string, Record<string, unknown>>;
+
+// The Patter dialect of @wildwinter/expr: scopes, built-in functions, and the {@name} placeholder helpers.
+export * from "./dialect.js";

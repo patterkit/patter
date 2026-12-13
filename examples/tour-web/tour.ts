@@ -6,7 +6,7 @@
 // of the repo by serve.mjs - nothing is copied.
 
 import { Engine, type Flow, type StepResult } from "@patterkit/runtime";
-import { createAudioResolver, type AudioResolver } from "@patterkit/play-helpers";
+import { createAudioResolver, type AudioResolver } from "@patterkit/runtime/helpers";
 
 const transcriptEl = document.getElementById("transcript")!;
 const controlsEl = document.getElementById("controls")!;

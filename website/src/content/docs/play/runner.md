@@ -46,11 +46,11 @@ with the resolver or with your own pipeline; the runner never plays anything its
 
 ## JavaScript
 
-`Runner` is in `@patterkit/play-helpers` (and on the `Patterplay` global in the browser drop-in).
+`Runner` is in `@patterkit/runtime/helpers` (and on the `Patterplay` global in the browser drop-in).
 
 ```js
 import { Engine } from "@patterkit/runtime";
-import { Runner } from "@patterkit/play-helpers";
+import { Runner } from "@patterkit/runtime/helpers";
 
 const engine = new Engine(bundle);
 const runner = new Runner(engine);            // plays the flow "main"; pass another id as the second argument

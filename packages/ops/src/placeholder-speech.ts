@@ -18,7 +18,7 @@ import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { DEFAULT_CAPTION_CHARACTER, DEFAULT_CAPTION_DELIMITERS, DEFAULT_RECORDING_STATUSES, deriveRecordingFolders } from "@patterkit/model";
 import type { CastMember, ProjectFile } from "@patterkit/model";
-import { stripCaptions } from "@patterkit/dialect";
+import { stripCaptions } from "@patterkit/model";
 import { textHash, withStamps, readInfoChunks, accentForLanguage, defaultPlaceholderVoice, placeholderVoiceTier, TEXT_STAMP, GENERATED_STAMP } from "@patterkit/core";
 import type { PlaceholderTier } from "@patterkit/core";
 import { runVoiceScript } from "./voice-script.js";

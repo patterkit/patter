@@ -6,8 +6,8 @@
 // ---------------------------------------------------------------------------
 
 import { basename, extname, isAbsolute, resolve } from "node:path";
-import { exportBundle } from "@patterkit/compiler";
-import type { ExportInput } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
+import type { ExportInput } from "@patterkit/core";
 import { isContentlessBeat } from "@patterkit/model";
 import type { Bundle, Scene, Block, Group, Snippet } from "@patterkit/model";
 import type { LoadedProject } from "./load.js";

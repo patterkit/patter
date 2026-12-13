@@ -39,15 +39,12 @@ An npm-workspaces monorepo under `packages/`, layered bottom-up:
 
 | Package | Role |
 |---------|------|
-| **`model`** | The data-model types (scene / block / group / snippet / beat / jump, project, locale, authoring). The shape source-of-truth. |
-| **`core`** | Stable id generation, readable-handle computation, canonical (de)serialisation, the structural validator. |
-| **`dialect`** | The Patter dialect for the expression engine (scopes, built-in functions), an expression-schema builder, and the inline `{@ref}` interpolation helpers. |
-| **`compiler`** | Compile + validate condition/effect expressions and export source to the runtime bundle. |
-| **`runtime`** | The JS Patterplay runtime: load a bundle and play dialogue - flows, selectors, choices, jumps, effects, properties, saves. |
+| **`model`** | The shared contract: the data-model types (scene / block / group / snippet / beat / jump, project, locale, authoring), and the Patter dialect for the expression engine (scopes, built-in functions, an expression-schema builder, and the inline `{@ref}` interpolation helpers). |
+| **`core`** | Everything done to a project in memory: stable id generation, readable-handle computation, canonical (de)serialisation, the structural validator, and the compiler (compile and validate condition/effect expressions, export source to the runtime bundle). |
+| **`runtime`** | The JS Patterplay runtime: load a bundle and play dialogue - flows, selectors, choices, jumps, effects, properties, saves. Its optional helpers (save slots, audio resolution, the Live Link client) are at `@patterkit/runtime/helpers`. |
 | **`ops`** | The shared operations layer - every project operation (load, validate, export, format, play, report, pack, ...) as a pure function. The CLI and Patterpad are thin front-ends over this. |
 | **`cli`** | The `patter` command. See [packages/cli/README.md](packages/cli/README.md). |
 | **`patterpad`** | The Patterpad desktop editor (Electron), with `patterpad-surface` as its editing surface. |
-| **`play-helpers`** | Small browser-side helpers for the JS runtime (save slots, audio resolution). |
 | **`conformance`** | A language-agnostic JSON corpus (expression + playthrough cases) that all four runtimes must pass - the cross-language parity contract. |
 
 The expression engine and version-control awareness live in sibling repos and

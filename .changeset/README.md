@@ -1,8 +1,7 @@
 # Changesets
 
 This folder is managed by [Changesets](https://github.com/changesets/changesets) -
-it versions and publishes the `@patterkit/*` **npm** packages (runtime, play-helpers,
-cli, model, core, dialect, compiler, ops).
+it versions and publishes the `@patterkit/*` **npm** packages (runtime, cli, model, core, ops).
 
 With every change that touches a published package, add a changeset:
 

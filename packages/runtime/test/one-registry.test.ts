@@ -12,7 +12,7 @@
 import { describe, it, expect } from "vitest";
 import { Engine } from "@patterkit/runtime";
 import type { StepResult } from "@patterkit/runtime";
-import { compileExpression, exportBundle, validateConditions, validateInterpolation } from "@patterkit/compiler";
+import { compileExpression, exportBundle, validateConditions, validateInterpolation } from "@patterkit/core";
 import { ScopeRegistry } from "@wildwinter/scoperegistry";
 import type { ProjectFile, Scene, LocaleFile, HostScopeRegistry } from "@patterkit/model";
 

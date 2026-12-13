@@ -22,7 +22,7 @@
 import { describe, it, expect } from "vitest";
 import { Engine } from "@patterkit/runtime";
 import type { SaveGame } from "@patterkit/runtime";
-import { exportBundle } from "@patterkit/compiler";
+import { exportBundle } from "@patterkit/core";
 import { ScopeRegistry, readScopeRegistrySpec } from "@wildwinter/scoperegistry";
 import type { Bundle, ProjectFile, Scene, LocaleFile } from "@patterkit/model";
 

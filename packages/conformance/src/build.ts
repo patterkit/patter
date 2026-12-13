@@ -8,11 +8,11 @@
 // corpus-generation time only - never on the runtime/port path.
 // ---------------------------------------------------------------------------
 
-import { compileExpression, exportBundle } from "@patterkit/compiler";
+import { compileExpression, exportBundle } from "@patterkit/core";
 import { Engine, describeBundle } from "@patterkit/runtime";
 import { EXTENSION_SHARD, EXTENSIONS_DIR, MANIFEST_EXTENSION, PROJECT_EXTENSION_STEM, PROJECT_LOCALE_SCENE, SAVE_SCHEMA } from "@patterkit/model";
 import type { Bundle, ExtensionShard, SaveEnvelope } from "@patterkit/model";
-import type { ExportInput } from "@patterkit/compiler";
+import type { ExportInput } from "@patterkit/core";
 import { envelopeKeyPaths, runScript } from "./runner.js";
 import type { Corpus, DescribeCase, OutlineCase, ExpressionCase, Fixtures, GameDataCase, LogCase, RuntimeCase, SaveCase, ScriptedCase, SpecificityCase, SteerCase } from "./types.js";
 
@@ -155,7 +155,7 @@ export function buildCorpus(fixtures: Fixtures): Corpus {
   }));
 
   // A save written by the REFERENCE at build time: play the setup, then serialise exactly as
-  // play-helpers' serializeState does. The envelope lands in the corpus verbatim, so every port reads a
+  // the JS helpers' serializeState does. The envelope lands in the corpus verbatim, so every port reads a
   // document another runtime wrote - the one thing a self round-trip can never check.
   const saves: SaveCase[] = fixtures.saves.map((f) => {
     const bundle = exportBundle({ project: f.project, scenes: f.scenes, locales: f.locales });

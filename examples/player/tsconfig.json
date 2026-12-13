@@ -14,8 +14,6 @@
     "baseUrl": ".",
     "paths": {
       "@patterkit/runtime": ["../../packages/runtime/src/index.ts"],
-      "@patterkit/compiler": ["../../packages/compiler/src/index.ts"],
-      "@patterkit/dialect": ["../../packages/dialect/src/index.ts"],
       "@patterkit/model": ["../../packages/model/src/index.ts"],
       "@patterkit/core": ["../../packages/core/src/index.ts"],
       "@wildwinter/expr": ["../../../expr/packages/expr/src/index.ts"],

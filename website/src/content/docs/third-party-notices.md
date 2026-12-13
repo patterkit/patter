@@ -10,7 +10,7 @@ Patter is under the [MIT licence](https://github.com/patterkit/patter/blob/main/
 What includes what:
 
 - **Patterplay's engine runtimes** (the Unity package, the Unreal plugin, and the Godot addon) include only Patter's own code. The Unity package needs Unity's Json.NET package (`com.unity.nuget.newtonsoft-json`, MIT, © James Newton-King), which Unity's Package Manager fetches; it isn't in the download.
-- **The npm packages** (`@patterkit/runtime`, `@patterkit/play-helpers`, the CLI, and the rest) include only Patter's own code. npm installs their dependencies, each with its own licence file.
+- **The npm packages** (`@patterkit/runtime`, the CLI, and the rest) include only Patter's own code. npm installs their dependencies, each with its own licence file.
 - **Patterpad** includes Electron and Chromium, the libraries, the fonts, and the spell-check dictionaries below.
 - **The standalone `patter` binaries** include the libraries compiled into them and the PDF export's fonts.
 
