@@ -17,7 +17,7 @@
 #
 # NO LICENCE SECRET IS INVOLVED. An installed Unreal compiles from the command
 # line, which is what this does. A GitHub-hosted runner has no Unreal on it at
-# all, which is why CI cannot run this; a self-hosted
+# all, which is why .github/workflows/ports.yml cannot run this; a self-hosted
 # runner on a machine with Unreal runs this script as it stands.
 #
 # Usage:  ./scripts/check-unreal-plugin.sh
