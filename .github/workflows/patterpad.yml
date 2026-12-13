@@ -33,7 +33,7 @@ jobs:
   # By id, not by tag: electron-builder finds a draft by listing the releases, and on 0.39.0
   # (2026-10-22) that list didn't show the notes draft. Each OS build made a draft of its own,
   # the files split across four, and publish made the notes draft live with only the Windows
-  # files. Storyletter hit the same on 0.26.0 and fixed it this way (storylets 4f3c909). So
+  # files. Storyletter hit the same on 0.26.0 and fixed it this way (storylets d65b88e). So
   # electron-builder only builds (--publish never) and the upload step below puts the files on
   # the draft this job made.
   #
