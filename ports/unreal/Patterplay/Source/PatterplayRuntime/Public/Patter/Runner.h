@@ -2,7 +2,7 @@
 // and the runner hands each beat to the game as an event; the game shows it however it likes and calls
 // next() when it's ready. A choice waits for choose(id). Nothing else: no timing, no auto-advance, no UI,
 // no audio. A line carries its beat id, so a game plays its recording with the audio resolver, or its own.
-// The same runner in every Patterplay runtime: a port of the JS reference's Runner (packages/play-helpers,
+// The same runner in every Patterplay runtime: a port of the JS reference's Runner (packages/runtime/src/helpers,
 // runner.ts), idiom only. UPatterRunnerComponent is the Blueprint face of the same rules.
 //
 //   patter::Runner runner(*engine);

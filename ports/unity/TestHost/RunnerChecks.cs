@@ -1,7 +1,7 @@
 // The thin runner (PatterRunner): the flow API turned from pull to push. Each delivered beat waits for Next(),
 // a choice for Choose(), and the end raises Ended with its reason (RanDry when a choice ran dry); handlers that call Next() themselves don't deepen the stack;
 // Stop() drops what was asked for and leaves the flow where it is; a later Begin(scene) moves the same flow,
-// keeping the playthrough; Rebind() plays on after a hot swap. Mirrors the JS play-helpers' runner.test.ts,
+// keeping the playthrough; Rebind() plays on after a hot swap. Mirrors the JS runtime helpers' runner.test.ts,
 // on the same fixture (its bundle, exported by the JS compiler).
 
 using System;

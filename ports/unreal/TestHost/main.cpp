@@ -2922,7 +2922,7 @@ static void runFlowStateCases()
 // ----- runner -----------------------------------------------------------------------------------------
 //
 // The thin runner (Patter/Runner.h): the flow API turned from pull to push. Ports of the JS reference's
-// runner.test.ts (packages/play-helpers/test), over its bundle as the JS compiler exports it: each
+// runner.test.ts (packages/runtime/test/helpers), over its bundle as the JS compiler exports it: each
 // delivered beat waits for next(), a choice for choose(), and the end raises ended; handlers that call
 // next() themselves don't deepen the stack; stop() drops what was asked for and leaves the flow where it
 // is; a later begin(scene) moves the same flow, keeping the playthrough; rebind() plays on after a hot swap.

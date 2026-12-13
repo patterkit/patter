@@ -1,6 +1,6 @@
 // Blueprint/C++ save helper: the whole game as a tagged patter/save@0 JSON string, and back.
 // A thin veneer over the std core's Patter/Save.h so Blueprint-only games can save and load
-// without touching C++ - the parity of Unity's PatterSave and play-helpers' save.ts.
+// without touching C++ - the parity of Unity's PatterSave and the runtime helpers' save.ts.
 //
 // The save is version 4: cursors, visits, and selectors, plus every property value when the engine
 // made its own registry (UPatterEngine::Create). An engine built on the game's registry

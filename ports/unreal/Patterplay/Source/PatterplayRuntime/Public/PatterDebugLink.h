@@ -1,7 +1,7 @@
 // FPatterDebugLink - the game-side client for Patterpad's live debug link. Streams a running game's
 // story position to the editor over a loopback WebSocket, so Patterpad follows the live cursor like a
 // debugger. OBSERVE-ONLY: the game stays in control; the editor is a passive mirror. The Unreal
-// parity of the JS @patterkit/play-helpers createDebugLink, same `patterplay/debug@1` wire protocol.
+// parity of the JS @patterkit/runtime/helpers createDebugLink, same `patterplay/debug@1` wire protocol.
 //
 // It is a debug tool: in a Shipping build every method is a no-op and the WebSockets dependency is
 // compiled out entirely (see PatterplayRuntime.Build.cs), so it is safe to leave wired in. Hold the

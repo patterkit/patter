@@ -1,4 +1,4 @@
-// Live bundle refresh: the game-side apply step. A port of @patterkit/play-helpers' applyLiveBundle (Unity's
+// Live bundle refresh: the game-side apply step. A port of @patterkit/runtime/helpers' applyLiveBundle (Unity's
 // PatterLiveBundle.ApplyLiveBundle, Godot's Engine.apply_live_bundle), and the ONE rule for C++: UPatterEngine's
 // ApplyLiveBundle calls it, and so can a host that plays the core directly.
 //

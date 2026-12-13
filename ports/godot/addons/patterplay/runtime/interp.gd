@@ -1,4 +1,4 @@
-# Inline {@ref} interpolation (spec §16) - port of @patterkit/dialect's tokenise + interpolate.
+# Inline {@ref} interpolation (spec §16) - port of @patterkit/model's tokenise + interpolate.
 # A `{ ... }` whose trimmed body starts with `@` is a slot; `{{` / `}}` unescape to literal braces;
 # a malformed slot is kept verbatim. `resolve` is a Callable(ref: String) -> value-or-null.
 class_name PatterInterp
@@ -47,7 +47,7 @@ static func expand(text: String, resolve: Callable) -> String:
 	return out
 
 
-# Closed-caption stripping (#214): mirror of @patterkit/dialect's stripCaptions. With captions off,
+# Closed-caption stripping (#214): mirror of @patterkit/model's stripCaptions. With captions off,
 # remove every open..close cue span (delimiters included) and collapse the surrounding whitespace; a
 # string with NO cue is returned unchanged. open/close may be the same token; an unclosed open keeps the
 # remainder verbatim. Byte-identical to every other runtime.

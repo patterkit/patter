@@ -1,4 +1,4 @@
-// Live bundle refresh - the game-side applier (the C# parity of @patterkit/play-helpers'
+// Live bundle refresh - the game-side applier (the C# parity of @patterkit/runtime/helpers'
 // applyLiveBundle). The editor pushes {t:"bundle", build, data} over the debug link; the game
 // drains it on ITS OWN thread (PatterDebugLink.TryReceive, e.g. from Update()) and applies:
 //   - same StructureHash  -> tier 1: engine.ReplaceStrings() - nothing restarts.

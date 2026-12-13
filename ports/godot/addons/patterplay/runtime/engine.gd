@@ -1013,7 +1013,7 @@ func hot_swap(bundle: Dictionary) -> PatterEngine:
 
 
 # Live bundle refresh - the applier for a bundle the editor pushed over the debug link (the
-# GDScript parity of @patterkit/play-helpers' applyLiveBundle). Picks the tier itself by comparing
+# GDScript parity of @patterkit/runtime/helpers' applyLiveBundle). Picks the tier itself by comparing
 # content.structureHash: same structure -> replace_strings (tier 1, THIS engine, nothing restarts);
 # changed structure -> hot_swap (tier 2, a REPLACEMENT engine - re-bind flow handles via
 # get_flow). Returns { "engine": PatterEngine, "bundle": the bundle now playing, "kind":

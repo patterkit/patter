@@ -1,6 +1,6 @@
 // The audio resolver (#206): map a beat id to the path of its winning audio take, from the
 // `patteraudio.json` manifest Patterpad (or the CLI) emits next to the Audio Folders. It RESOLVES ONLY;
-// playback stays the game's. Port of the JS reference's createAudioResolver (packages/play-helpers,
+// playback stays the game's. Port of the JS reference's createAudioResolver (packages/runtime/src/helpers,
 // audio.ts), pinned by the corpus's `audio` section.
 //
 // The join and the lookup live here, in the std core, so the corpus TestHost checks the resolver games

@@ -1,4 +1,4 @@
-# The Patter expression dialect - port of @patterkit/dialect. Split out of
+# The Patter expression dialect - port of @patterkit/model's dialect. Split out of
 # expression.gd on 2026-09-01: until then Patterplay fused its dialect into its
 # evaluator in all three ports, and had no Dialect.* file anywhere, which is the
 # one thing that stopped the evaluator ever being shared with the Storylet

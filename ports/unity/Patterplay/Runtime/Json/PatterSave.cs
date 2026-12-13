@@ -1,5 +1,5 @@
 // Save / load the whole game as a JSON string (Newtonsoft): the editor "Save State…" button and any
-// host that wants to persist a run. Mirrors @patterkit/play-helpers' serializeState/deserializeState:
+// host that wants to persist a run. Mirrors @patterkit/runtime/helpers' serializeState/deserializeState:
 // a tagged `patter/save@0` envelope around Engine.SaveGame().
 //
 // THE SHAPE IS THE FAMILY'S, NOT THIS PORT'S. `patter/save@0` is what the JS reference writes

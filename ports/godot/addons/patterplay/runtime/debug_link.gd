@@ -1,7 +1,7 @@
 # PatterDebugLink - the game-side client for Patterpad's live debug link. Streams a running game's
 # story position to the editor over a loopback WebSocket, so Patterpad can follow the live cursor
 # like a debugger. OBSERVE-ONLY: the game stays in control; the editor is a passive mirror. The
-# GDScript parity of the JS @patterkit/play-helpers createDebugLink, same `patterplay/debug@1` wire
+# GDScript parity of the JS @patterkit/runtime/helpers createDebugLink, same `patterplay/debug@1` wire
 # protocol.
 #
 # It is a debug tool: it only opens the link in a debug build (OS.is_debug_build()); in a release

@@ -1,4 +1,4 @@
-// Inline {@ref} interpolation (spec §16) - port of @patterkit/dialect's tokenise +
+// Inline {@ref} interpolation (spec §16) - port of @patterkit/model's tokenise +
 // interpolate + renderSlotValue. `{ ... }` whose trimmed body starts with `@` is a slot;
 // `{{` / `}}` unescape to literal braces; a malformed slot is kept verbatim.
 #pragma once
@@ -29,7 +29,7 @@ namespace patter
         return s.substr(a, b - a + 1);
     }
 
-    // Closed-caption stripping (#214): mirror of @patterkit/dialect's stripCaptions. With captions off,
+    // Closed-caption stripping (#214): mirror of @patterkit/model's stripCaptions. With captions off,
     // remove every open..close cue span (delimiters included) and collapse the surrounding whitespace; a
     // string with NO cue is returned unchanged. open/close may be the same token; an unclosed open keeps
     // the remainder verbatim. Byte-identical to every other runtime.

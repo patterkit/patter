@@ -1,4 +1,4 @@
-# Play in game, headless: the debug link reads the editor's play request as play-helpers' createDebugLink
+# Play in game, headless: the debug link reads the editor's play request as the runtime helpers' createDebugLink
 # does (a well-formed message only; takeOver false and build "" when missing), and reply_play sends the
 # answer in the wire's shape.
 #

@@ -1,4 +1,4 @@
-// Play in game: PatterPlayInGame.TryParsePlay reads the editor's request as play-helpers' createDebugLink does (a
+// Play in game: PatterPlayInGame.TryParsePlay reads the editor's request as the runtime helpers' createDebugLink does (a
 // well-formed play message only; takeOver false and build null when missing).
 
 using System;

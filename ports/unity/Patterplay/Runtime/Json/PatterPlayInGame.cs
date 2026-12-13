@@ -1,4 +1,4 @@
-// Play in game - reading the editor's request (the C# parity of @patterkit/play-helpers' onPlay).
+// Play in game - reading the editor's request (the C# parity of @patterkit/runtime/helpers' onPlay).
 // Patterpad's Play in game asks the running game to start a block now: {t:"play", v:1, id, sceneId,
 // blockId, takeOver, build?}. The game drains it on ITS OWN thread (PatterDebugLink.TryReceive, e.g.
 // from Update()), starts the block however it plays conversations, and answers with ReplyPlay:

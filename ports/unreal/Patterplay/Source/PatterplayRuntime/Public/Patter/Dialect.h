@@ -1,4 +1,4 @@
-// The Patter expression dialect - port of @patterkit/dialect.
+// The Patter expression dialect - port of @patterkit/model's dialect.
 //
 // Split out of Expression.h on 2026-09-01: until then Patterplay fused its
 // dialect into its evaluator in all three ports and had no Dialect.* file

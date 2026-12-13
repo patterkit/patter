@@ -1,7 +1,7 @@
 // PatterDebugLink - the game-side client for Patterpad's live debug link. Streams a running game's
 // story position to the editor over a loopback WebSocket, so Patterpad follows the live cursor like a
 // debugger. OBSERVE-ONLY: the game stays in control; the editor is a passive mirror. The C# parity of
-// the JS @patterkit/play-helpers createDebugLink, same `patterplay/debug@1` wire protocol.
+// the JS @patterkit/runtime/helpers createDebugLink, same `patterplay/debug@1` wire protocol.
 //
 // It never throws into your game loop, and if the editor isn't listening every call is a silent no-op
 // (a shipped game on a player's machine has nothing on 127.0.0.1:4471, so it stays inert). Even so it
