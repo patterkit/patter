@@ -4,6 +4,8 @@ From 1.4.0 the Patter tools (`model`, `core`, `ops`, and `cli`) share one versio
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-13
+
 ### Changed
 
 - **The compiler is now part of this package.** Everything `@patterkit/compiler` exported (`exportBundle`,

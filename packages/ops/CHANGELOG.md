@@ -4,6 +4,8 @@ From 1.4.0 the Patter tools (`model`, `core`, `ops`, and `cli`) share one versio
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-13
+
 ### Changed
 
 - **Three fewer packages to install.** The dialect is now part of `@patterkit/model`, the compiler part of
