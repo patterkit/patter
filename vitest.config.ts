@@ -22,9 +22,11 @@ export default defineConfig({
       "@patterkit/runtime": fileURLToPath(new URL("./packages/runtime/src/index.ts", import.meta.url)),
       "@patterkit/ops": fileURLToPath(new URL("./packages/ops/src/index.ts", import.meta.url)),
       // @wildwinter/simple-vc-lib resolves from the npm registry via node_modules - no alias.
+      // A subpath first: a string alias matches its key as a PREFIX too, so the bare package's entry
+      // would otherwise swallow `@wildwinter/expr/specificity` (or `scoperegistry/scopes`) and resolve it
+      // inside index.ts.
+      ...(expr("expr", "specificity") ? { "@wildwinter/expr/specificity": expr("expr", "specificity")! } : {}),
       ...(expr("expr") ? { "@wildwinter/expr": expr("expr")! } : {}),
-      // The subpath first: a string alias matches its key as a PREFIX too, so the bare package's entry
-      // would otherwise swallow `@wildwinter/scoperegistry/scopes` and resolve it inside index.ts.
       ...(expr("scoperegistry", "scopes") ? { "@wildwinter/scoperegistry/scopes": expr("scoperegistry", "scopes")! } : {}),
       ...(expr("scoperegistry") ? { "@wildwinter/scoperegistry": expr("scoperegistry")! } : {}),
     },

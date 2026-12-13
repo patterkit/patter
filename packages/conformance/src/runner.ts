@@ -15,7 +15,7 @@
 
 import { evaluate, deserialiseAst, makePrng } from "@wildwinter/expr";
 import type { EvalContext, ScalarValue } from "@wildwinter/expr";
-import { matchedSpecificity } from "@wildwinter/expr-specificity";
+import { matchedSpecificity } from "@wildwinter/expr/specificity";
 import { patterDialect } from "@patterkit/model";
 import { Engine, effectiveGameData, estimateLineDuration, extensionDecls, extensionsOf, gameDataFields, versionInRange } from "@patterkit/runtime";
 import type { Checkpoint, EngineOptions, HostScope, LoadMisfit, PlayError, StepResult, Steerer } from "@patterkit/runtime";

@@ -11,6 +11,7 @@ const expr = resolve(root, "../expr");                         // sibling expr r
 const alias: Record<string, string> = {
   "@patterkit/model": resolve(root, "packages/model/src/index.ts"),
   "@patterkit/core": resolve(root, "packages/core/src/index.ts"),
+  "@wildwinter/expr/specificity": resolve(expr, "packages/expr/src/specificity.ts"),
   "@wildwinter/expr": resolve(expr, "packages/expr/src/index.ts"),
   "@wildwinter/scoperegistry": resolve(expr, "packages/scoperegistry/src/index.ts"),
   "@wildwinter/expr-editor/styles.css": resolve(expr, "packages/expr-editor/src/styles.css"),

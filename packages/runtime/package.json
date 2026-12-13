@@ -45,8 +45,7 @@
   },
   "dependencies": {
     "@patterkit/model": ">=1.4.0 <2.0.0",
-    "@wildwinter/expr": "^1.0.1",
-    "@wildwinter/expr-specificity": "^1.0.0"
+    "@wildwinter/expr": "^1.1.0"
   },
   "peerDependencies": {
     "@wildwinter/scoperegistry": ">=1.0.0 <2.0.0"

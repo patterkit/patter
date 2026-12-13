@@ -20,6 +20,7 @@
       "@patterkit/runtime/helpers": ["packages/runtime/src/helpers/index.ts"],
       "@patterkit/runtime": ["packages/runtime/src/index.ts"],
       "@patterkit/ops": ["packages/ops/src/index.ts"],
+      "@wildwinter/expr/specificity": ["../expr/packages/expr/src/specificity.ts"],
       "@wildwinter/expr": ["../expr/packages/expr/src/index.ts"],
       "@wildwinter/scoperegistry": ["../expr/packages/scoperegistry/src/index.ts"],
       "@wildwinter/scoperegistry/scopes": ["../expr/packages/scoperegistry/src/scopes.ts"],

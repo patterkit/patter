@@ -32,7 +32,7 @@
 
 import { evaluate, deserialiseAst, makePrng, toUint32, stageIndex, compareStages, nextStage, valueFits } from "@wildwinter/expr";
 import type { ScalarValue, EvalContext, ExprNode } from "@wildwinter/expr";
-import { matchedSpecificity as scoreSpecificity, type EvalTruthy } from "@wildwinter/expr-specificity";
+import { matchedSpecificity as scoreSpecificity, type EvalTruthy } from "@wildwinter/expr/specificity";
 import { ScopeRegistry } from "@wildwinter/scoperegistry";
 import { defaultFor, PropertyBag } from "@wildwinter/scoperegistry";
 import type { LoadMisfit, LogMount, PropertyRow, ScopeDeclaration, ScopeResolver } from "@wildwinter/scoperegistry";
@@ -2835,7 +2835,7 @@ export class Flow {
    * node (comparisons, scoped vars, literals, other calls) is an atom, evaluated whole.
    */
   private matchedSpec(node: ExprNode, want: boolean, owner: SelectableNode): number {
-    // Delegates to the shared @wildwinter/expr-specificity scorer (same walk,
+    // Delegates to the shared @wildwinter/expr/specificity scorer (same walk,
     // shared with Storylet Studio). We supply Patter's truthiness rule and keep
     // check_flags counting via the package's default counting call. The scorer walks every part,
     // including an `or` branch eligibility never evaluated, so a part can fail here that did not fail

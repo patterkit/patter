@@ -16,6 +16,7 @@
       "@patterkit/runtime": ["../../packages/runtime/src/index.ts"],
       "@patterkit/model": ["../../packages/model/src/index.ts"],
       "@patterkit/core": ["../../packages/core/src/index.ts"],
+      "@wildwinter/expr/specificity": ["../../../expr/packages/expr/src/specificity.ts"],
       "@wildwinter/expr": ["../../../expr/packages/expr/src/index.ts"],
       "@wildwinter/scoperegistry": ["../../../expr/packages/scoperegistry/src/index.ts"]
     }
