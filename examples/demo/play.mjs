@@ -16,6 +16,8 @@ const res = await esbuild.build({
     "@patterkit/runtime/helpers": here("../../packages/runtime/src/helpers/index.ts"),
     "@patterkit/runtime": here("../../packages/runtime/src/index.ts"),
     "@patterkit/model": here("../../packages/model/src/index.ts"),
+    // The subpath before the package: an alias matches as a prefix.
+    "@wildwinter/expr/specificity": here("../../../expr/packages/expr/src/specificity.ts"),
     "@wildwinter/expr": here("../../../expr/packages/expr/src/index.ts"),
     // The subpath first: the bare-package alias below would otherwise swallow it.
     "@wildwinter/scoperegistry/scopes": here("../../../expr/packages/scoperegistry/src/scopes.ts"),

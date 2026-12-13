@@ -23,6 +23,8 @@ await esbuild.build({
     "@patterkit/core": here("../../packages/core/src/index.ts"),
     // Match tsconfig: bundle the SAME sibling-source expr the typecheck sees,
     // so an unpublished dialect change cannot pass the suite yet break the player.
+    // The subpath before the package: an alias matches as a prefix.
+    "@wildwinter/expr/specificity": here("../../../expr/packages/expr/src/specificity.ts"),
     "@wildwinter/expr": here("../../../expr/packages/expr/src/index.ts"),
     // The subpath first: the bare-package alias below would otherwise swallow it.
     "@wildwinter/scoperegistry/scopes": here("../../../expr/packages/scoperegistry/src/scopes.ts"),
