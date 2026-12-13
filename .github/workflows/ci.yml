@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# No game engine runs here, and neither do the Patterplay ports' cores: all three ports
+# are tested locally before a push, each by the same checks, and each engine's release
+# workflow gates its own release. CI checks what it can check whole: the JS packages,
+# and that the vendored corpora and shared sources match where they're authored.
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -64,3 +68,58 @@ jobs:
       - name: Changed tools source has release notes waiting (main - enforced)
         if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
         run: node scripts/release-guard.mjs "${{ github.event.before }}" "${{ github.sha }}"
+
+  # The @wildwinter/expr parity corpus is authored in ../expr and VENDORED here as
+  # packages/conformance/expr-corpus.json, so the port test hosts run with no
+  # assumption that expr is checked out beside this repo. That copy can go stale, and
+  # a stale copy is worse than none: every port would pass a contract that no longer
+  # matches the one the Storylet Engine is held to, which is the exact drift this
+  # whole exercise exists to stop.
+  expr-corpus-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: patter
+      - name: Checkout @wildwinter/expr (the corpus is authored there)
+        uses: actions/checkout@v5
+        with:
+          repository: wildwinter/expr
+          path: expr
+      - name: The vendored expr corpus matches the authored one
+        run: |
+          if ! diff -q expr/packages/conformance/corpus.json \
+                       patter/packages/conformance/expr-corpus.json; then
+            echo "::error::The vendored expr corpus is out of date."
+            echo "Run 'node scripts/sync-conformance.mjs' in ../expr and commit the result here."
+            diff -u expr/packages/conformance/corpus.json \
+                    patter/packages/conformance/expr-corpus.json | head -40
+            exit 1
+          fi
+          echo "vendored expr corpus is current"
+      # The registry corpus is the contract every native copy of the ScopeRegistry runs,
+      # authored beside the TypeScript package in ../expr and vendored here the same way.
+      - name: The vendored registry corpus matches the authored one
+        run: |
+          if ! diff -q expr/packages/scoperegistry/corpus.json \
+                       patter/packages/conformance/registry-corpus.json; then
+            echo "::error::The vendored registry corpus is out of date."
+            echo "Run 'node scripts/sync-conformance.mjs' in ../expr and commit the result here."
+            diff -u expr/packages/scoperegistry/corpus.json \
+                    patter/packages/conformance/registry-corpus.json | head -40
+            exit 1
+          fi
+          echo "vendored registry corpus is current"
+      # The family's shared vocabulary (other engines' scope tokens the compiler accepts), written
+      # into packages/model/src/engine-scopes.ts from expr/family/engine-scopes.json. This also
+      # re-checks both corpora above.
+      - name: The vendored family vocabulary matches the authored one
+        working-directory: expr
+        run: node scripts/sync-conformance.mjs --check
+      # The evaluator itself is now ONE implementation, authored in expr/ports and
+      # vendored into this addon. A hand edit to the vendored copy is how six
+      # transliterations of the same 200 lines started; this is what stops a
+      # seventh. The script exits 1 on any difference, in either direction.
+      - name: The vendored shared port sources match the authored ones
+        working-directory: expr
+        run: node scripts/vendor-ports.mjs --check
