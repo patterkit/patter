@@ -4,6 +4,8 @@ All notable changes to `@patterkit/runtime` (Patterplay JS) are documented here.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-13
+
 ### Changed
 
 - **The helpers now come with the runtime.** Import them from `@patterkit/runtime/helpers` and remove `@patterkit/play-helpers`, which isn't published any more. The helpers themselves haven't changed: `Runner`, save and load, the property setters, the state logger, the Live Link client, the inspectors, and audio resolution all work as before. The Unity, Unreal, and Godot runtimes already carried theirs inside the plugin.
