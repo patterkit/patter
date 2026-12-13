@@ -57,6 +57,22 @@ if (todo.length === 0) {
 
 for (const p of todo) {
   console.log(`\npublish-npm: ${dryRun ? "[dry-run] " : ""}${p.name}@${p.version}`);
-  execSync(`npm publish --access public${dryRun ? " --dry-run" : " --provenance"}`, { cwd: resolve(root, p.dir), stdio: "inherit" });
+  try {
+    const out = execSync(`npm publish --access public${dryRun ? " --dry-run" : " --provenance"} 2>&1`, { cwd: resolve(root, p.dir), encoding: "utf8" });
+    process.stdout.write(out);
+  } catch (err) {
+    const out = String(err.stdout ?? "") + String(err.stderr ?? "");
+    process.stdout.write(out);
+    // npm takes a minute or two to show a version it has accepted. A second release tag pushed inside that gap
+    // (tools-v* straight after play-js-v*) finds the version "not on npm", tries again, and is refused with a 409:
+    // the earlier run already published it. That is not a failure.
+    if (/previously (staged|published) version|cannot publish over/i.test(out)) {
+      console.log(`publish-npm: ${p.name}@${p.version} was already published by an earlier run; npm hasn't shown it yet.`);
+      p.already = true;
+      continue;
+    }
+    die(`npm publish failed for ${p.name}@${p.version}`);
+  }
 }
-console.log(`\npublish-npm: ${dryRun ? "would publish" : "published"} ${todo.map((p) => `${p.name}@${p.version}`).join(", ")}.`);
+const sent = todo.filter((p) => !p.already);
+console.log(`\npublish-npm: ${dryRun ? "would publish" : "published"} ${sent.map((p) => `${p.name}@${p.version}`).join(", ") || "nothing new"}.`);
