@@ -14,13 +14,13 @@
 // registry, and a game's ScopeRegistry stopped being the type the runtime used. The repo looked
 // fixed the whole time: it said ^0.8.0 under 0.14.0, and nothing compares the repo with npm.
 //
-// This does. It runs inside `npm run release`, just before `changeset publish`, so a library publish
-// cannot go out while another public package in the family is stale on npm. It compares the fields
+// This does (`npm run check:published`). It's a report to read before a release, not a gate: a release
+// always publishes a new version, and between releases a difference is normal. It compares the fields
 // that decide an install (dependencies, peerDependencies, optionalDependencies) for every public
 // package whose version is already on npm. A version not yet on npm is about to publish, and is fine.
 //
-// The fix it asks for is always a new version: a changeset for an ordinary package, the runtime set's
-// own release for the member(s) named below.
+// The fix it asks for is always a new version: `npm run bump:tools` for one of the tools, the runtime
+// set's own release for the member(s) named below.
 
 import { execSync } from "node:child_process";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -30,22 +30,18 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const warnOnly = process.argv.includes("--warn");
 
-/** The runtime set's member(s) on npm, versioned by the runtime set's release rather than by a changeset. */
+/** The runtime set's member(s) on npm, versioned by the runtime set's release rather than with the tools. */
 const LOCKSTEP = new Set("@patterkit/runtime".split(",").map((s) => s.trim()).filter(Boolean));
 
 const FIELDS = ["dependencies", "peerDependencies", "optionalDependencies"];
 
-// --- which packages publish (the same rule as release-guard) -----------------
-// A family on Changesets may `ignore` a package there; one that versions by its own scripts has no such file, and
-// what keeps a package off npm is `private` alone.
-const cfgPath = join(root, ".changeset/config.json");
-const ignored = new Set(existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")).ignore ?? [] : []);
+// --- which packages publish: every one that isn't `private` -------------------
 const packages = [];
 for (const dir of readdirSync(join(root, "packages")).sort()) {
   const manifest = join(root, "packages", dir, "package.json");
   if (!existsSync(manifest)) continue;
   const pkg = JSON.parse(readFileSync(manifest, "utf8"));
-  if (pkg.private || ignored.has(pkg.name)) continue;
+  if (pkg.private) continue;
   packages.push(pkg);
 }
 
@@ -100,7 +96,7 @@ for (const { pkg, diffs } of stale) {
   for (const d of diffs) console.error(`    ${d}`);
   console.error(LOCKSTEP.has(pkg.name)
     ? "    Fix: release the runtime set (the family's release:play / bump:play route), so npm gets a new version."
-    : "    Fix: release a new version of it (a changeset, or the family's own bump script), so npm gets one.");
+    : "    Fix: release a new version of it (npm run bump:tools), so npm gets one.");
   console.error("");
 }
 console.error("  Publishing now would ship the other packages beside these stale ones, which is how an install");

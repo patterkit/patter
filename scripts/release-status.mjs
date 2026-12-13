@@ -23,7 +23,7 @@ import { TOOLS, TOOLS_LABEL, TOOLS_LIST, PUBLISHED, SCOPE, APP, CLI, PLAY_LABEL,
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = (cmd) => execSync(cmd, { cwd: root, encoding: "utf8" }).trim();
 /** Run something whose failure is not our problem (no gh, no network, not logged in). */
-const soft = (cmd) => { try { return out(cmd); } catch { return null; } };
+const soft = (cmd) => { try { return execSync(cmd, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { return null; } };
 
 const GREEN = "\x1b[32m", YELLOW = "\x1b[33m", DIM = "\x1b[2m", RESET = "\x1b[0m";
 const paint = (s, c) => (process.stdout.isTTY ? `${c}${s}${RESET}` : s);
@@ -34,13 +34,14 @@ const pkgs = PUBLISHED.map((p) => ({ name: p.name, version: manifestOf(p.dir).ve
 console.log("\npublished packages");
 let drift = 0;
 for (const p of pkgs.sort((a, b) => a.name.localeCompare(b.name))) {
-  const npmVer = soft(`npm view ${p.name} version --prefer-online`) ?? "?";
+  // A package npm has never had (a new name) answers E404: that's "not published", not "unreachable".
+  const npmVer = soft(`npm view ${p.name} version --prefer-online`) ?? (soft("npm ping") === null ? "?" : "none");
   const same = npmVer === p.version;
   if (!same) drift++;
   const state = npmVer === "?" ? paint("unreachable", DIM)
     : same ? paint("ok", GREEN)
     : paint("UNPUBLISHED", YELLOW);
-  console.log(`  ${p.name.padEnd(26)} repo ${p.version.padEnd(9)} npm ${npmVer.padEnd(9)} ${state}`);
+  console.log(`  ${p.name.padEnd(30)} repo ${p.version.padEnd(9)} npm ${npmVer.padEnd(9)} ${state}`);
 }
 
 // --- the app, which is not on npm at all ------------------------------------
@@ -51,8 +52,8 @@ const tagged = (dir, tag) => {
 };
 const app = tagged(APP.dir, (v) => `v${v}`);
 const cli = tagged(CLI.dir, (v) => `cli-v${v}`);
-console.log(`\n${APP.label.toLowerCase().padEnd(28)} ${app.v.padEnd(9)} ${app.state} ${paint("(GitHub Releases, never npm)", DIM)}`);
-console.log(`${"cli binaries".padEnd(28)} ${cli.v.padEnd(9)} ${cli.state} ${paint("(cli-v tag: npm run release:cli)", DIM)}`);
+console.log(`\n${APP.label.toLowerCase().padEnd(32)} ${app.v.padEnd(9)} ${app.state} ${paint("(GitHub Releases, never npm)", DIM)}`);
+console.log(`${"cli binaries".padEnd(32)} ${cli.v.padEnd(9)} ${cli.state} ${paint("(cli-v tag: npm run release:cli)", DIM)}`);
 
 // --- the runtimes: shared minor, own patches ---------------------------------
 console.log(`\n${PLAY_LABEL} runtimes`);
@@ -61,7 +62,7 @@ for (const r of RUNTIMES) {
   const tag = lastTag(r.key);
   const tagged = tag === tagOf(r.key, version) ? "tagged" : paint(`UNTAGGED (last ${tag ?? "none"})`, YELLOW);
   const moved = changedSince(tag, r.source) ? paint("  changes since its tag", YELLOW) : "";
-  console.log(`  ${r.name.padEnd(26)} ${version.padEnd(9)} ${tagged}${moved}`);
+  console.log(`  ${r.name.padEnd(30)} ${version.padEnd(9)} ${tagged}${moved}`);
 }
 
 // --- local state ------------------------------------------------------------
@@ -87,7 +88,7 @@ if (!tools.shared) {
 }
 for (const t of TOOLS) {
   const entries = unreleasedOf(readFileSync(join(root, t.dir, "CHANGELOG.md"), "utf8")).split("\n").filter((l) => /^- /.test(l)).length;
-  console.log(`  ${t.name.padEnd(26)} ${entries ? `${entries} ${entries === 1 ? "entry" : "entries"} waiting under Unreleased` : paint("nothing under Unreleased", DIM)}`);
+  console.log(`  ${t.name.padEnd(30)} ${entries ? `${entries} ${entries === 1 ? "entry" : "entries"} waiting under Unreleased` : paint("nothing under Unreleased", DIM)}`);
 }
 
 // --- anything in flight -----------------------------------------------------
