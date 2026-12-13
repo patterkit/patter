@@ -4,6 +4,8 @@ All notable changes to `@patterkit/runtime` (Patterplay JS) are documented here.
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-13
+
 ### Changed
 
 - **One package fewer to install.** The specificity scorer the runtime uses now comes from `@wildwinter/expr` itself (its `specificity` entry, from expr 1.1.0), so `@wildwinter/expr-specificity` is no longer a dependency. Nothing in how lines and options are chosen has changed.
