@@ -114,6 +114,8 @@ npm run release:guard         # check origin/main..HEAD by hand
 - A change that ships nothing a user would notice (a comment, a refactor) says so in a commit message, on a line
   of its own: `No release notes: <why>`.
 - The release commit itself passes: the version moved.
+- So does anything pushed between `bump:tools` and the `tools-v` tag: a release is under way, the entries are
+  dated, and the JS runtime's release lands there when the two go out together.
 - `@patterkit/runtime` isn't one of the tools. A change to it gets a note from the guard, not a refusal, and
   releases with the runtime set.
 

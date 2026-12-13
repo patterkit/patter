@@ -19,7 +19,10 @@
 //     count; a manifest whose DEPENDENCIES change under an unchanged version does, since that changes what
 //     installs under a version npm already has), and
 //   - after it, none of the tools' CHANGELOGs has anything under "## [Unreleased]", and
-//   - it isn't itself the release (the tools' version didn't move in it).
+//   - it isn't itself the release (the tools' version didn't move in it), and
+//   - no tools release is under way (the version at the tip already has its `tools-v` tag). Between `bump:tools`
+//     and the tag the entries are dated and Unreleased is empty, and `release:play` for the JS runtime lands
+//     there on purpose, moving the floor of the tools' range on the runtime.
 //
 // A change that ships nothing a user would notice (a comment, a refactor) says so in a commit message, on a line
 // of its own:   No release notes: <why>
@@ -28,7 +31,7 @@
 // and a change to it gets a note here, not a refusal.
 
 import { execSync } from "node:child_process";
-import { root, TOOLS, TOOLS_COUNT, RUNTIME } from "./lib/release-config.mjs";
+import { root, TOOLS, TOOLS_COUNT, RUNTIME, tagOfTools } from "./lib/release-config.mjs";
 
 const out = (cmd) => execSync(cmd, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 const args = process.argv.slice(2);
@@ -88,6 +91,14 @@ const released = TOOLS.some((t) => {
   return before && after && before.version !== after.version;
 });
 if (released) process.exit(0);
+
+// A release under way: the tools agree on a version at the tip and it has no tag yet, so `bump:tools` has dated
+// the entries and the tag is still to come. Only when the clone has tools tags at all: one fetched without tags
+// can't tell a release under way from one long finished, and gets no pass from this.
+const tipVersions = [...new Set(TOOLS.map((t) => manifestAt(head, t.dir)?.version))];
+const hasTag = (tag) => { try { out(`git rev-parse --verify --quiet "refs/tags/${tag}"`); return true; } catch { return false; } };
+const anyToolsTag = out(`git tag --list "${tagOfTools("*")}"`) !== "";
+if (tipVersions.length === 1 && tipVersions[0] && anyToolsTag && !hasTag(tagOfTools(tipVersions[0]))) process.exit(0);
 
 /** What a CHANGELOG has under "## [Unreleased]", trimmed. */
 const unreleasedOf = (text) => /^## \[Unreleased\][ \t]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(text ?? "")?.[1].trim() ?? "";
