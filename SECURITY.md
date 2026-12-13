@@ -1,4 +1,4 @@
-# Security
+# Security policy
 
 If you find a security problem in Patter, Patterplay, the CLI, or Patterpad, please email
 [ian@storytools.se](mailto:ian@storytools.se) rather than opening a public issue, so a fix can ship before

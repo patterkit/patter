@@ -21,7 +21,7 @@ ship in the packaged app's `node_modules`). All are under the SIL Open Font Lice
   `@fontsource/noto-emoji`): the PDF export's fallbacks for scripts, symbols, and emoji. © The Noto
   Project Authors / Google LLC.
 
-A PDF the export writes embeds only the characters it uses; the OFL does not cover documents made with
+A PDF the export writes embeds only the characters it uses; the OFL doesn't cover documents made with
 a font.
 
 ## Notices inside the built apps and binaries
