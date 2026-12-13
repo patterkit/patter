@@ -50,9 +50,9 @@ cd website && npm install && npm run dev
 - **Match the local style.** Look at the file you're editing; keep its idiom, naming, and
   comment density.
 - **Small PRs travel faster.** One change per PR, with a note on why.
-- Changes to published `@patterkit/*` packages need a changeset (`npm run changeset`) -
-  except `@patterkit/runtime` and Patterpad, which are versioned by `npm run bump:play` /
-  `npm run bump:pad` (maintainers run these at release time).
+- A change to a published `@patterkit/*` package needs a line in that package's `CHANGELOG.md`, under
+  `## [Unreleased]`, saying what changed for the person using it. Maintainers set the versions at release time
+  (`npm run bump:tools`, `bump:play`, `bump:app`).
 
 ## Releases (maintainers)
 

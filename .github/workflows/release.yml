@@ -1,22 +1,35 @@
 name: Release
 
-# Changesets drives the npm side: on every push to main it either opens/updates a
-# "Version Packages" PR (consuming the accumulated changesets) or, once that PR is
-# merged, builds + publishes the bumped @patterkit/* packages to npm.
+# Publishes the @patterkit/* packages to npm. A tag starts it:
+#
+#   tools-vX.Y.Z      the Patter tools (model, core, ops, cli), which share one version
+#                     (`npm run release:tools`)
+#   play-js-vX.Y.Z    the JS runtime, the JS member of the Patterplay runtime set
+#                     (`npm run release:play`; play-js.yml builds its zip from the same tag)
+#
+# Either tag runs the same job: typecheck, build, test, then scripts/publish-npm.mjs, which publishes every
+# package whose version npm doesn't have yet, in dependency order. The tools and the runtime depend on each other
+# across the two tags, so "everything npm lacks" is what keeps one from going out against a version of the other
+# that isn't there. A run with nothing new to publish passes and says so. The script refuses a tag that doesn't
+# match the manifests.
 #
 # Publishing authenticates via npm TRUSTED PUBLISHING (OIDC): each @patterkit package
 # trusts this repo + this workflow file on npmjs.com, so no npm token is stored
 # anywhere. Provenance attestations are generated automatically. Requirements:
-# `id-token: write` below, and an OIDC-aware npm CLI (>= 11.5.1) on the runner.
+# `id-token: write` below, and an OIDC-aware npm CLI (>= 11.5.1) on the runner. The file name is part of
+# that trust: don't rename this workflow.
+#
+# workflow_dispatch re-runs the publish for a tag whose run failed part-way (pick the tag as the ref): the
+# script skips what npm already has.
 on:
   push:
-    branches: [main]
+    tags: ["tools-v*", "play-js-v*"]
+  workflow_dispatch:
 
-concurrency: release-${{ github.ref }}
+concurrency: release-npm
 
 permissions:
-  contents: write        # push the Version PR branch + git tags
-  pull-requests: write   # open/update the Version Packages PR
+  contents: read
   id-token: write        # npm trusted publishing (OIDC) + provenance
 
 jobs:
@@ -27,7 +40,6 @@ jobs:
         uses: actions/checkout@v5
         with:
           path: patter
-          fetch-depth: 0
       - name: Checkout @wildwinter/expr (sibling source, aliased by tsconfig)
         uses: actions/checkout@v5
         with:
@@ -43,37 +55,13 @@ jobs:
       # which aborted every publish once `@latest` rolled over to it - npm/cli#9722.
       - name: OIDC-aware npm (>= 11.5.1; pin off the broken npm 12.x)
         run: npm install -g npm@11
-      # Pre-seed ~/.npmrc so the changesets action doesn't write its own token line
-      # (there is no token); npm's OIDC detection handles auth by itself.
       - run: echo "# auth via npm trusted publishing (OIDC) - no token" > ~/.npmrc
       - run: npm ci
         working-directory: patter
-      - name: Create Version PR or publish to npm
-        uses: changesets/action@v1
-        with:
-          cwd: patter
-          # version-packages is `changeset version` and then `npm install --package-lock-only`:
-          # changeset version bumps each package.json but leaves the lockfile's workspace entries
-          # behind, so every release left main's lockfile stale until an app release swept it up
-          # by hand (found 2026-09-26, from the Storylets side). The action commits whatever the
-          # command changed, so the lockfile now rides in the version PR.
-          version: npm run version-packages
-          # `npm run release` is typecheck + build + test + `changeset publish`, in that order. The gate
-          # lives in the script rather than in a `needs:` on CI, because CI on main runs in PARALLEL with
-          # this workflow and nothing made the publish wait for it: a bad merge would reach npm before the
-          # suite finished, and npm versions cannot meaningfully be unpublished. The build comes before
-          # the tests deliberately (see ci.yml): the CLI bundle-smoke test runs dist/cli.js and SKIPS when
-          # no dist exists, so tests-first would quietly hollow that gate out.
-          #
-          # The PR-side gate does not exist despite appearances. Every `changeset-release/main` CI run has
-          # been `action_required` or a zero-job `failure`, because a run on the bot's PR waits for a
-          # maintainer to approve it and the PR is merged before anyone does.
-          publish: npm run release
-          # Publish to npm + push git tags, but do NOT create GitHub Release objects for the @patterkit/*
-          # packages. Those empty releases (npm is the real artifact) kept stealing GitHub's "Latest"
-          # badge, which is what electron-updater reads - breaking Patterpad's Check for Updates (a
-          # non-Patterpad "Latest" has no latest.yml -> 404). Only patterpad.yml's vX.Y.Z release should
-          # ever be "Latest".
-          createGithubReleases: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # typecheck + build + test, then the publish: nothing reaches npm that didn't pass here, at this commit.
+      # The build comes before the tests deliberately (see ci.yml): the CLI bundle-smoke test runs dist/cli.js
+      # and SKIPS when no dist exists, so tests-first would quietly hollow that gate out. No GitHub Release is
+      # made for these tags: an empty one would take GitHub's "Latest" badge, which Patterpad's updater reads.
+      - name: Typecheck, build, test, publish to npm
+        working-directory: patter
+        run: npm run publish:npm

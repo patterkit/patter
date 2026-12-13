@@ -1,13 +1,14 @@
 #!/bin/sh
-# Refuse a push that moves a published package's source with no changeset covering it.
+# Refuse a push that moves a tools package's source with nothing written for its next release.
 #
-# The gap this closes: CI's `changeset-check` is `if: github.event_name == 'pull_request'`, and this
-# repo works directly on main. On 2026-08-18 @patterkit/ops and @patterkit/cli both gained a feature,
-# went straight to main, and the Release workflow ran green having published nothing - leaving the
-# registry serving one build under a version number the repo had given to another.
+# The gap this closes: this repo works directly on main, so nothing reviews a change on its way in. On
+# 2026-08-18 @patterkit/ops and @patterkit/cli both gained a feature, went straight to main, and were never
+# released, leaving the registry serving one build under a version number the repo had given to another.
+# scripts/release-guard.mjs has the rule: source in model, core, ops, or cli needs an entry waiting under
+# "## [Unreleased]" in one of their CHANGELOGs, or a "No release notes: <why>" line in a commit message.
 #
-# Pre-push rather than pre-commit on purpose: a changeset describes a RELEASE, and mid-work commits
-# have no business being asked for one. The push is the moment the work becomes everyone's.
+# Pre-push rather than pre-commit on purpose: mid-work commits have no business being asked for release
+# notes. The push is the moment the work becomes everyone's.
 #
 # Reads git's own stdin (`<local ref> <local sha> <remote ref> <remote sha>`) so the comparison is
 # against what the REMOTE actually has, not against a possibly stale local origin/main.
@@ -15,13 +16,9 @@
 # Wired via `core.hooksPath = scripts/git-hooks` (set by the root `prepare` script on install).
 # `git push --no-verify` skips it; CI is the backstop.
 #
-# LOCAL ONLY. `npm ci` runs `prepare`, so CI wires these hooks too, and this one then fired on the
-# Changesets bot's own push and failed the Release workflow: the "Version Packages" commit CONSUMES
-# the changesets (deletes the files) while the source changes they covered are still in the range, so
-# the guard saw a moved package with nothing justifying it and refused the push. The bot was doing
-# exactly the right thing. A developer-convenience hook has no business gating an automated release,
-# and nothing is lost by stepping aside: ci.yml runs the same guard explicitly on pushes to main,
-# with the range GitHub reports, which is the check that actually protects the branch.
+# LOCAL ONLY. `npm ci` runs `prepare`, so CI wires these hooks too. A developer-convenience hook has no
+# business gating an automated run, and nothing is lost by stepping aside: ci.yml runs the same guard
+# explicitly on pushes to main, with the range GitHub reports.
 set -e
 
 if [ -n "$CI" ]; then
@@ -32,8 +29,8 @@ z40=0000000000000000000000000000000000000000
 
 while read -r _local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$z40" ] && continue                   # a branch deletion pushes nothing
-  # A TAG pushes no package source anywhere: Changesets publishes npm from main, and the tag
-  # pipelines build what the tag points at, gated in CI. A new tag passed here by accident (its
+  # A TAG pushes no package source anywhere: the tag pipelines build and publish what the tag
+  # points at, gated in CI. A new tag passed here by accident (its
   # merge-base with main is itself, so the range is empty), but MOVING one - which is how the
   # conformance corpus asset is refreshed - hands the guard the whole history since the old tag
   # and it refuses a push that releases nothing.
@@ -45,7 +42,7 @@ while read -r _local_ref local_sha remote_ref remote_sha; do
     base="$remote_sha"
   fi
   node scripts/release-guard.mjs "$base" "$local_sha" || {
-    echo "pre-push: aborted. Add a changeset, or push with --no-verify if you are certain." >&2
+    echo "pre-push: aborted. Write the CHANGELOG entry, or push with --no-verify if you are certain." >&2
     exit 1
   }
 done

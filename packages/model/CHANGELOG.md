@@ -1,5 +1,18 @@
 # @patterkit/model
 
+From 1.4.0 the Patter tools (`model`, `core`, `ops`, and `cli`) share one version and release together.
+
+## [Unreleased]
+
+### Changed
+
+- **The Patter dialect is now part of this package.** Everything `@patterkit/dialect` exported (the dialect itself,
+  `buildSchema`, `interpolate`, `stripCaptions`, `splitRef`, and the rest) comes from `@patterkit/model` under the
+  same names, so change the import and remove `@patterkit/dialect`, which isn't published any more. Nothing about the
+  dialect has changed.
+- **The Patter tools now share one version.** `model`, `core`, `ops`, and `cli` have always released together; from
+  this release they carry the same number, so one version tells you the whole set.
+
 ## 1.3.0
 
 ### Minor Changes

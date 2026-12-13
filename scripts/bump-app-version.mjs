@@ -1,10 +1,10 @@
 // Bump the Patterpad desktop app to a new version.
 //
-//   npm run bump:pad -- 0.2.0
+//   npm run bump:app -- 0.2.0
 //
 // Patterpad has its own tag-driven release pipeline (bare v* tags -> .github/workflows/patterpad.yml;
 // bare v* is Patterpad's alone - electron-builder/updater can only target plain semver tags),
-// separate from Changesets and from the runtimes' lockstep `bump:play`. This script:
+// separate from the tools' `bump:tools` and from the runtimes' lockstep `bump:play`. This script:
 //   1. writes the version into packages/patterpad/package.json and package-lock.json (electron-builder takes the
 //      installer file names, the app's About version, and the updater feed version from it)
 //   2. stamps today's date into packages/patterpad/CHANGELOG.md: an existing
@@ -14,8 +14,8 @@
 //   3. prints the tag command that triggers the release pipeline
 //
 // The release workflow refuses a tag whose version does not match the manifest + changelog, so
-// this script is the one route to a release. (Patterpad is a private workspace - never published
-// to npm - so there is no Changesets interaction to guard against.)
+// this script is the one route to a release. (Patterpad is a private workspace, never published
+// to npm.)
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
@@ -25,7 +25,7 @@ import { changelogProblems } from "@wildwinter/app-shell/changelog";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const version = process.argv[2];
 if (!version || !/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) {
-  console.error("usage: npm run bump:pad -- <semver>   e.g. npm run bump:pad -- 0.2.0");
+  console.error("usage: npm run bump:app -- <semver>   e.g. npm run bump:app -- 0.2.0");
   process.exit(1);
 }
 const today = new Date().toISOString().slice(0, 10);

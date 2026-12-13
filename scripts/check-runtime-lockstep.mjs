@@ -2,11 +2,8 @@
 //
 // The four share MAJOR.MINOR and each has its own PATCH (patterkit design/proposals/per-runtime-patch-versions.md,
 // Ian 2026-11-29): Unity 1.1.3 beside Godot 1.1.0 is right, Unity 1.2.0 beside Godot 1.1.0 is not. A minor moves all
-// four together through `bump:play`, so a split minor means something moved one runtime by hand, or a Changesets
-// cascade bumped @patterkit/runtime on its own: it's in the Changesets graph, and when @patterkit/model takes a minor
-// that crosses the runtime's range, Changesets will bump and publish the JS runtime alone. (It can't simply be
-// `ignore`d: that would stop Changesets publishing it at all.) Run in CI's build job, and by `npm test`
-// (scripts/runtime-lockstep.test.ts).
+// four together through `bump:play`, so a split minor means something moved one runtime by hand. Run in CI's build
+// job, and by `npm test` (scripts/runtime-lockstep.test.ts).
 //
 // It also holds each runtime's version constant (PATTERPLAY_VERSION and its ports' spellings) to that runtime's
 // manifest: an extension reads the constant to check the Patterplay it's running on, so it must never say another
@@ -34,7 +31,7 @@ if (problems.length) {
   console.error("");
   for (const p of problems) console.error(`  - ${p}`);
   console.error("\nThe four share MAJOR.MINOR, and each runtime's manifest and constant carry its one version. Realign them with");
-  console.error("`npm run bump:play` (a Changesets cascade may have bumped @patterkit/runtime on its own).");
+  console.error("`npm run bump:play`.");
   process.exit(1);
 }
 console.log(`Patterplay runtimes in lockstep on ${[...minors][0]}: ${RUNTIMES.map((r) => `${r.name} ${versionsOf(r.key).manifest}`).join(", ")}`);

@@ -36,8 +36,10 @@ const LOCKSTEP = new Set("@patterkit/runtime".split(",").map((s) => s.trim()).fi
 const FIELDS = ["dependencies", "peerDependencies", "optionalDependencies"];
 
 // --- which packages publish (the same rule as release-guard) -----------------
-const cfg = JSON.parse(readFileSync(join(root, ".changeset/config.json"), "utf8"));
-const ignored = new Set(cfg.ignore ?? []);
+// A family on Changesets may `ignore` a package there; one that versions by its own scripts has no such file, and
+// what keeps a package off npm is `private` alone.
+const cfgPath = join(root, ".changeset/config.json");
+const ignored = new Set(existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")).ignore ?? [] : []);
 const packages = [];
 for (const dir of readdirSync(join(root, "packages")).sort()) {
   const manifest = join(root, "packages", dir, "package.json");
@@ -98,7 +100,7 @@ for (const { pkg, diffs } of stale) {
   for (const d of diffs) console.error(`    ${d}`);
   console.error(LOCKSTEP.has(pkg.name)
     ? "    Fix: release the runtime set (the family's release:play / bump:play route), so npm gets a new version."
-    : "    Fix: add a changeset naming it (npm run changeset), so npm gets a new version.");
+    : "    Fix: release a new version of it (a changeset, or the family's own bump script), so npm gets one.");
   console.error("");
 }
 console.error("  Publishing now would ship the other packages beside these stale ones, which is how an install");

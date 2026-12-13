@@ -35,6 +35,9 @@ export default defineConfig({
     exclude: [...configDefaults.exclude, ".claude/**"],
     // No test reaches a real Perforce server (test-support/no-p4.ts says why).
     setupFiles: ["./test-support/no-p4.ts"],
+    // ops inlines a generated copy of the runtime for the single-file HTML export. It isn't committed, so
+    // write it (from source, in a few milliseconds) before any test imports it.
+    globalSetup: ["./test-support/gen-runtime-blob.ts"],
     server: {
       deps: {
         // The updater lives in @wildwinter/app-shell now, and its watchdog test

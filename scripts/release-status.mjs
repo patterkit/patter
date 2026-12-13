@@ -3,7 +3,7 @@
 //   npm run release:status
 //
 // Replaces the handful of things you otherwise type one at a time while shepherding a release:
-// `npm view` per package, `git log @{u}..`, `npx changeset status`, `gh pr list`, `gh run list`.
+// `npm view` per package, `git log @{u}..`, each CHANGELOG's Unreleased section, `gh pr list`, `gh run list`.
 // Nothing here changes anything; it is safe to run at any moment.
 //
 // Registry reads use `--prefer-online`. npm caches package metadata, and within a few minutes of a
@@ -12,10 +12,11 @@
 // sibling repo). A status tool that can tell you the opposite of the truth is worse than no tool.
 
 import { execSync } from "node:child_process";
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { RUNTIMES, lastTag, tagOf, changedSince } from "./lib/patterplay-runtimes.mjs";
+import { TOOLS, PUBLISHED, manifestOf, toolsVersions, tagOfTools } from "./lib/patter-tools.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = (cmd) => execSync(cmd, { cwd: root, encoding: "utf8" }).trim();
@@ -26,16 +27,7 @@ const GREEN = "\x1b[32m", YELLOW = "\x1b[33m", DIM = "\x1b[2m", RESET = "\x1b[0m
 const paint = (s, c) => (process.stdout.isTTY ? `${c}${s}${RESET}` : s);
 
 // --- published packages: repo vs registry -----------------------------------
-const cfg = JSON.parse(readFileSync(join(root, ".changeset/config.json"), "utf8"));
-const ignored = new Set(cfg.ignore ?? []);
-const pkgs = [];
-for (const dir of readdirSync(join(root, "packages"))) {
-  const manifest = join(root, "packages", dir, "package.json");
-  if (!existsSync(manifest)) continue;
-  const pkg = JSON.parse(readFileSync(manifest, "utf8"));
-  if (pkg.private || ignored.has(pkg.name)) continue;
-  pkgs.push({ name: pkg.name, version: pkg.version });
-}
+const pkgs = PUBLISHED.map((p) => ({ name: p.name, version: manifestOf(p.dir).version }));
 
 console.log("\npublished packages");
 let drift = 0;
@@ -75,17 +67,19 @@ console.log(`  branch     ${branch}${branch === "main" ? "" : paint("  (release 
 console.log(`  tree       ${dirty ? paint(`${dirty.split("\n").length} file(s) uncommitted`, YELLOW) : "clean"}`);
 console.log(`  vs origin  ${ahead} ahead, ${behind} behind${ahead !== "0" ? paint("  (unpushed)", YELLOW) : ""}`);
 
-// --- pending changesets -----------------------------------------------------
-const pending = readdirSync(join(root, ".changeset")).filter((f) => f.endsWith(".md") && f !== "README.md");
-console.log("\nchangesets");
-if (pending.length === 0) {
-  console.log(`  none pending${drift ? paint("  - but a package above is unpublished, so a Version Packages PR may be open", YELLOW) : ""}`);
+// --- the tools: one version, and what's written for the next release ---------------
+const tools = toolsVersions();
+const unreleasedOf = (text) => /^## \[Unreleased\][ \t]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(text)?.[1].trim() ?? "";
+console.log("\nPatter tools (model, core, ops, cli)");
+if (!tools.shared) {
+  console.log(`  ${paint("not on one version yet", YELLOW)}: ${tools.each.map((t) => `${t.name.replace("@patterkit/", "")} ${t.version}`).join(", ")}  (npm run bump:tools -- <version>)`);
 } else {
-  for (const f of pending) {
-    const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(join(root, ".changeset", f), "utf8"));
-    const named = (fm?.[1] ?? "").split("\n").map((l) => l.trim()).filter(Boolean).join(", ");
-    console.log(`  ${f}  ${paint(named, DIM)}`);
-  }
+  const tag = tagOfTools(tools.shared);
+  console.log(`  version    ${tools.shared}  ${soft(`git tag -l "${tag}"`) ? "tagged" : paint(`UNTAGGED (${tag})`, YELLOW)}`);
+}
+for (const t of TOOLS) {
+  const entries = unreleasedOf(readFileSync(join(root, t.dir, "CHANGELOG.md"), "utf8")).split("\n").filter((l) => /^- /.test(l)).length;
+  console.log(`  ${t.name.padEnd(26)} ${entries ? `${entries} ${entries === 1 ? "entry" : "entries"} waiting under Unreleased` : paint("nothing under Unreleased", DIM)}`);
 }
 
 // --- anything in flight -----------------------------------------------------

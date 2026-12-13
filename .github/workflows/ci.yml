@@ -36,34 +36,19 @@ jobs:
         working-directory: patter
       - run: npm test
         working-directory: patter
-      # `npm run build` regenerates the inlined runtime blob (ops prebuild). If the committed
-      # copy drifted from the current runtime, playable-HTML exports would ship a stale engine
-      # (this is how Best match silently missed the blob once). Fail loudly instead.
-      - name: Generated runtime blob is up to date
-        working-directory: patter
-        run: |
-          if ! git diff --quiet -- packages/ops/src/playable-runtime.ts; then
-            echo "::error::packages/ops/src/playable-runtime.ts is stale - run 'npm run gen-runtime-blob -w @patterkit/ops' and commit the result."
-            git diff -- packages/ops/src/playable-runtime.ts | head -20
-            exit 1
-          fi
       # The conformance corpus pins BEHAVIOUR, but only of the calls a case actually makes - an API that
       # no case exercises can live on ONE runtime alone (advanceToStop did exactly that). This proves all
       # four surfaces HAVE the same members; the corpus proves they agree on what they do.
       - name: Patterplay runtimes expose the same API
         working-directory: patter
         run: node scripts/check-runtime-api-parity.mjs
-      # The four Patterplay runtimes (JS + Unity/Unreal/Godot) must share one version. A Changesets
-      # cascade can bump @patterkit/runtime alone and break lockstep with the ports - catch that here.
+      # The four Patterplay runtimes (JS + Unity/Unreal/Godot) share MAJOR.MINOR, and each one's version
+      # constant matches its manifest. A runtime moved by hand breaks that - catch it here.
       - name: Patterplay runtimes are in lockstep
         working-directory: patter
         run: node scripts/check-runtime-lockstep.mjs
 
-  changeset-check:
-    # A published package's source must not move without a changeset, or the registry keeps serving one
-    # build under a version number the repo has given to another. This ran on PRs ONLY until 2026-08-18,
-    # and this repo works directly on main - so on the day it was needed it could not fire. It now covers
-    # both paths: advisory on PRs (where a changeset can still be added before merge), enforced on main.
+  release-notes-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -72,11 +57,10 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: A changed published package has a changeset (PR - advisory)
+      # No install: the guard reads git and the manifests, nothing from node_modules.
+      - name: Changed tools source has release notes waiting (PR - advisory)
         if: github.event_name == 'pull_request'
         run: node scripts/release-guard.mjs --warn "origin/${{ github.base_ref }}" || true
-      - name: A changed published package has a changeset (main - enforced)
+      - name: Changed tools source has release notes waiting (main - enforced)
         if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
         run: node scripts/release-guard.mjs "${{ github.event.before }}" "${{ github.sha }}"

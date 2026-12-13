@@ -1,6 +1,6 @@
 name: Patterpad release
 
-# The desktop app has its own tag-driven pipeline (not Changesets): tagging
+# The desktop app has its own tag-driven pipeline: tagging
 # `vX.Y.Z` builds + signs Patterpad on each OS and publishes the installers
 # + the electron-updater feeds (latest-mac.yml / latest.yml / latest-linux.yml)
 # to the matching GitHub Release.
@@ -97,7 +97,7 @@ jobs:
           cache-dependency-path: patter/package-lock.json
       - run: npm ci
         working-directory: patter
-      - name: Check the tag matches the app version (bump via `npm run bump:pad`)
+      - name: Check the tag matches the app version (bump via `npm run bump:app`)
         working-directory: patter
         shell: bash
         run: |

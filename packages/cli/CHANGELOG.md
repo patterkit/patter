@@ -1,5 +1,16 @@
 # @patterkit/cli
 
+From 1.4.0 the Patter tools (`model`, `core`, `ops`, and `cli`) share one version and release together.
+
+## [Unreleased]
+
+### Changed
+
+- **Three fewer packages to install.** The dialect is now part of `@patterkit/model`, the compiler part of
+  `@patterkit/core`, and the JavaScript helpers part of `@patterkit/runtime`. No command changes in what it does.
+- **The Patter tools now share one version.** `model`, `core`, `ops`, and `cli` have always released together; from
+  this release they carry the same number, so one version tells you the whole set.
+
 ## 1.2.7
 
 ### Patch Changes

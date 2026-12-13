@@ -1,6 +1,7 @@
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -10,6 +11,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 // main + renderer bundle `@patterkit/*` (and the sibling `@wildwinter/*` expr libs) straight from
 // TypeScript source. The surface is pulled in via its own subpath exports.
 const root = fileURLToPath(new URL("../..", import.meta.url)); // repo root
+
+// ops inlines a generated copy of the runtime for the single-file HTML export (Publish a playable page). It isn't
+// committed, so write it from the current source before anything here bundles ops: a dev session or a packaged
+// build then always carries the runtime of the code it was built from.
+execFileSync(process.execPath, [resolve(root, "packages/ops/scripts/gen-runtime-blob.mjs"), "--quiet"], { stdio: "inherit" });
 const expr = resolve(root, "../expr");                          // sibling expr repo (per root tsconfig paths)
 
 const alias: Record<string, string> = {

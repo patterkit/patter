@@ -1,7 +1,18 @@
 # Releasing
 
-One repo, several deliverables, each on its own cadence. The **npm packages** are
-driven by Changesets; everything else is tag-triggered.
+One repo, several deliverables, each on its own cadence. Every one is released the same way: a `bump:` script
+writes the version and dates the CHANGELOG, and a tag starts the pipeline that builds and publishes. The
+`release:` scripts do both in one command.
+
+| What | Version | Look first | Release |
+| --- | --- | --- | --- |
+| Patterpad, the app | its own | `npm run bump:app -- 1.6.0` | `npm run release:app -- 1.6.0` |
+| The Patterplay runtimes (JS, Unity, Unreal, Godot) | one shared MAJOR.MINOR, a PATCH each | `npm run bump:play -- patch unity` | `npm run release:play -- patch unity` |
+| The Patter tools on npm (`model`, `core`, `ops`, `cli`) | one, shared by the four | `npm run bump:tools -- patch` | `npm run release:tools -- patch` |
+| The standalone `patter` CLI | the tools' | | `npm run release:cli`, or `release:tools -- patch --cli` |
+
+Until December 2026 the npm packages were versioned one by one with Changesets. They aren't any more: there are
+no changesets, no Version Packages pull request, and no `ship:npm`.
 
 ## Before you start: `npm run release:status`
 
@@ -10,129 +21,108 @@ npm run release:status
 ```
 
 One read-only summary of every train: each published package's repo version against the registry,
-Patterpad's version and whether it is tagged, unpushed commits, pending changesets, an open
-"Version Packages" PR, and the last few pipeline runs. Run it before and after anything below.
+Patterpad's version and whether it is tagged, each runtime's, the tools' version and what's written for
+their next release, unpushed commits, and the last few pipeline runs. Run it before and after anything below.
 
 It queries npm with `--prefer-online` deliberately. **npm caches package metadata, so for a few
 minutes after a publish a plain `npm view` reports the version you just replaced.** That has twice
 made a successful publish look like a failed one. If you check by hand, use `--prefer-online`.
 
-## The usual one: `npm run ship:npm`
+**A green run is not proof that anything was published.** After any release that should reach npm, run
+`release:status` and see the versions there.
 
-**Committed some library work? This is the command.** From a clean tree it pushes,
-waits for the bot to open the Version Packages PR, shows exactly what it would
-publish, asks once, merges, and waits until the registry actually serves the new
-versions.
+## The Patter tools: `npm run release:tools`
 
-```sh
-npm run ship:npm               # push -> wait -> show -> ask -> merge -> verify
-# Cut any runtime release (release:play) BEFORE this: every push to main makes the bot
-# re-version the PR, and ship:npm follows the moving head rather than merging past it.
-npm run ship:npm -- --dry-run  # plan only: pushes nothing, merges nothing
-npm run ship:npm -- --yes      # no prompt
-```
+`@patterkit/model`, `@patterkit/core`, `@patterkit/ops`, and `@patterkit/cli` share **one version** and
+release together. They pin each other exactly, so a change to one has always meant a new version of the rest;
+sharing the number says so.
 
-It does NOT commit, and refuses a dirty tree while listing what is still loose: a
-script that stages files and invents a message is deciding what your change was.
-So the whole cadence for ordinary work is two steps, one of them yours:
+**As you work:** write what changed under `## [Unreleased]` in the CHANGELOG of the package it changes, in the
+family's changelog style (a short bold lede in the reader's words, then what it means).
+
+**To release:**
 
 ```sh
-git commit ...                 # your work, your words, explicit paths
-npm run ship:npm               # everything after that
+npm run release:tools -- patch            # or minor, major, or an explicit 1.5.0
+npm run release:tools -- patch --dry-run  # the bump, shown and then put back; nothing kept or pushed
+npm run release:tools -- patch --cli      # and the standalone CLI executables, from the same commit
 ```
 
-If it says no changeset is pending, stop and read that sentence: a change to a
-published package that ships without one publishes nothing at all.
+It refuses unless you're on `main` with a clean tree, level with origin. Then it runs `bump:tools`, commits
+"Patter tools X.Y.Z", tags `tools-vX.Y.Z`, and pushes. The tag starts the **Release** workflow, which
+typechecks, builds, tests, and publishes.
 
-## Publishing a PR that is already open: `npm run release:npm`
+`bump:tools` by itself (`npm run bump:tools -- patch`) writes the same changes and stops, for a look first:
 
-The back half on its own, for when the push already happened and a "Version
-Packages" PR is sitting open:
+- the version in the four manifests, and every exact pin on a tools package (theirs on each other, and
+  Patterpad's and its surface's)
+- the floor of ops's range on `@patterkit/runtime`, moved up to the runtime in the workspace
+- the same in `package-lock.json`
+- each CHANGELOG: `## [Unreleased]` becomes `## [X.Y.Z] - <date>`. A package with nothing of its own gets a line
+  saying it has no changes. If none of the four has an entry, the bump is refused.
+
+### What the Release workflow publishes
+
+`.github/workflows/release.yml` runs on a `tools-v*` or a `play-js-v*` tag, and publishes **every package
+whose version npm doesn't have yet**, in dependency order: model, core, runtime, ops, cli
+(`scripts/publish-npm.mjs`). Not "what the tag names", on purpose: the tools and the JS runtime depend on each
+other across the two tags, and this way neither can go out against a version of the other that isn't there.
+A run with nothing new says so and passes. A tag that doesn't match the manifests is refused before anything
+publishes.
+
+If a run fails part-way, fix the cause and run the workflow again by hand (Actions, Release, Run workflow, with
+the tag as the ref). It skips what npm already has.
+
+**No npm secret is needed.** Publishing authenticates with npm **trusted publishing
+(OIDC)**: each `@patterkit` package trusts this repo + `.github/workflows/release.yml` on
+npmjs.com, so no token is stored anywhere and provenance is attested automatically. The
+job needs `id-token: write` and an OIDC-aware npm (>= 11.5.1 - it is pinned to the 11.x
+line because npm 12.0.0 ships a broken provenance path, npm/cli#9722). The workflow's file name is part of
+that trust, so don't rename it. Adding a package to the scope means registering it as a trusted
+publisher on npmjs.com first, or its publish step will fail to authenticate.
+
+`npm run publish:npm -- --dry-run` runs the same steps locally and publishes nothing.
+
+### A tools release beside a JS runtime release
+
+When both are going out, the runtime needs the new `model` as its floor and ops needs the new runtime as its
+floor, so bump the tools first and let the runtime's release carry both to npm:
 
 ```sh
-npm run release:npm             # shows the bumps, asks, merges, waits, verifies
-npm run release:npm -- --dry-run
-npm run release:npm -- --yes
+npm run bump:tools -- minor          # writes the tools' version; commit it ("Patter tools X.Y.Z")
+npm run release:play -- patch js     # bumps the runtime against that model, moves ops's floor to it, tags, pushes
+npm run release:tools                # no version: tags the tools version already committed
 ```
 
-It reads the bumps off the PR diff, asks once (npm versions cannot be
-unpublished), merges, then polls the registry with `--prefer-online` until the new
-versions are actually served. With no PR open it says so and exits 0.
+The `play-js-v*` tag publishes all five packages in order. The `tools-v*` tag that follows finds nothing left to
+publish, and is there so the tools' release has its tag.
 
-**Merging with YOUR credentials is load-bearing, which is why this is a local
-script and not a workflow step.** A push made with `GITHUB_TOKEN` does not trigger
-further workflow runs, so a pipeline that merged its own Version Packages PR would
-land the bumped manifests on main and never publish them.
+## The release-notes guard
 
-With no PR open it says which of the three states you are in, because "nothing to
-publish" reads like "you are done" and usually means "wait": unpushed commits, or
-changesets on main with the workflow still running, or genuinely nothing pending.
-
-`ship:npm` and `ship:cli` are the whole-chain versions of the same pipe: `ship:npm`
-for ordinary library work that brings its own changeset, `ship:cli` when there is no
-changeset yet and the standalone binaries need tagging afterwards. All three share
-`scripts/lib/version-pr.mjs`.
-
-## When the Release run fails right after a workflow edit
-
-The Changesets bot pushes `changeset-release/main` with the workflow token, and GitHub refuses any
-push from that token that creates or changes a file under `.github/workflows/`. That is fine while
-the branch exists (the bot's push only adds its version commit), but the branch is deleted every time
-a Version Packages PR merges. So: edit a workflow on main while no Version Packages PR is open, and
-the next Release run fails at "Create Version PR or publish to npm" with
-`refusing to allow a GitHub App to create or update workflow ... without workflows permission`
-(2026-09-04, play-js.yml). Recovery is one push from a person, then a re-run:
+A push that changes the source of a tools package is refused when none of the four CHANGELOGs has anything under
+`## [Unreleased]`, by a pre-push hook (`scripts/git-hooks/pre-push`) and again by CI on `main`
+(`scripts/release-guard.mjs`). Without it, source can sit on `main` for weeks with nothing saying it will ever be
+released, while npm serves an older build under the version number the repo shows. On 2026-08-18 two packages
+went out that way.
 
 ```sh
-git push origin main:refs/heads/changeset-release/main   # the branch now exists at main's tip
+npm run release:guard         # check origin/main..HEAD by hand
 ```
 
-The bot's next push moves that ref by its own commit alone, which the token may do.
+- Tests, a README, and the CHANGELOG itself don't count as source. A manifest whose **dependencies** change under an
+  unchanged version does: it changes what installs under a version npm already has.
+- A change that ships nothing a user would notice (a comment, a refactor) says so in a commit message, on a line
+  of its own: `No release notes: <why>`.
+- The release commit itself passes: the version moved.
+- `@patterkit/runtime` isn't one of the tools. A change to it gets a note from the guard, not a refusal, and
+  releases with the runtime set.
 
-## The changeset guard
-
-A push that moves a published package's source with no changeset covering it is refused, by a
-pre-push hook (`scripts/git-hooks/pre-push`) and again by CI on `main`.
-
-Without one, `changeset publish` has nothing to do: the workflow goes green in under a minute having
-published nothing, and the registry keeps serving one build under a version number the repo has
-since given to another. Nothing goes red, because doing nothing is a legitimate outcome.
-
-```sh
-npm run changeset             # the fix, nearly always
-npm run changeset -- --empty  # a comment or a pure refactor that genuinely ships nothing
-npm run release:guard         # run the check by hand
-git push --no-verify          # bypass, if you are certain
-```
-
-The guard judges a commit by the files it touches, not by its versions: a release commit made by hand (`npm run
-version-packages` run locally, so the versions move in the same commit as a source change, such as the
-playable-runtime blob the pre-commit hook regenerates) trips it for that package even though the change ships
-under a version npm has never had. That is what Patter 1.0.0 did (2026-11-08). When `npm run check:published`
-and the suite pass, `git push --no-verify` is the route; an empty changeset is not, since it stops the Release
-run publishing.
-
-`@patterkit/runtime` is the exception in both directions: it is versioned by `npm run bump:play`, so
-changing it needs no changeset, and a changeset that NAMES it is an error the guard reports.
-
-A manifest counts as a change when its **dependencies** move while its version does not: that edits
-what installs under a version npm already has. The guard asks for a changeset for an ordinary
-package, and for the runtime it notes that the runtime set needs releasing before the next library
-publish.
-
-## The publish check
-
-`npm run release`, which the Release workflow runs to publish, checks npm before `changeset
-publish` (`scripts/check-published-manifests.mjs`, shared with Storylets from `expr/tooling`). For
-every public package whose version is already on npm, it compares the dependency fields with the
-repo's, and refuses to publish anything while one differs: the fix is always a new version for that
-package. It exists because of 2026-09-27, when the runtime's range on `@wildwinter/scoperegistry`
-moved under 0.14.0, the dialect's moved and published, and npm served the two ranges side by side,
-so every install got two copies of the registry.
-
-```sh
-npm run check:published   # run it by hand
-```
+`npm run check:published` compares, for every public package whose version is already on npm, the dependency
+fields npm has with the repo's (`scripts/check-published-manifests.mjs`, shared with Storylets from
+`expr/tooling`). A difference means a dependency changed with no release since. It exists because of
+2026-09-27, when one package's range on `@wildwinter/scoperegistry` moved and published and another's didn't,
+and every install got two copies of the registry. It's a report now, not a gate: a tag-driven release always
+publishes a new version, and between releases a difference is normal.
 
 ## Tag scheme
 
@@ -140,25 +130,22 @@ CI keys each pipeline off a tag prefix:
 
 | Prefix | Deliverable | Pipeline | Driven by |
 | --- | --- | --- | --- |
-| `@patterkit/<pkg>@<ver>` | the npm packages | `.github/workflows/release.yml` | **Changesets** (auto-tagged on publish) |
+| `tools-v*` | the Patter tools on npm (`model`, `core`, `ops`, `cli`) | `.github/workflows/release.yml` | `npm run release:tools` |
 | `bundle-schema-v*` | the conformance corpus (`corpus.json`) | `.github/workflows/corpus.yml` | manual tag per SCHEMA version; the asset is refreshed by re-running the workflow |
-| `v*` (bare; Patterpad's alone) | the Patterpad desktop app | `.github/workflows/patterpad.yml` | manual tag |
-| `cli-v*` | standalone `patter` CLI binaries | `.github/workflows/cli.yml` | manual tag |
-| `play-js-v*` / `play-unity-v*` / `play-unreal-v*` / `play-godot-v*` | the Patterplay **runtime set** (JS drop-in + web demo / the three engine plugins): one shared MAJOR.MINOR, a PATCH each | `.github/workflows/play-js.yml` / `play-unity.yml` / `play-unreal.yml` / `play-godot.yml` | `npm run release:play` (or `bump:play`, then manual tags) |
+| `v*` (bare; Patterpad's alone) | the Patterpad desktop app | `.github/workflows/patterpad.yml` | `npm run release:app` |
+| `cli-v*` | standalone `patter` CLI binaries | `.github/workflows/cli.yml` | `npm run release:cli`, or `release:tools -- <bump> --cli` |
+| `play-js-v*` / `play-unity-v*` / `play-unreal-v*` / `play-godot-v*` | the Patterplay **runtime set** (JS drop-in + web demo / the three engine plugins): one shared MAJOR.MINOR, a PATCH each. `play-js-v*` also publishes `@patterkit/runtime` to npm | `.github/workflows/play-js.yml` (and `release.yml`) / `play-unity.yml` / `play-unreal.yml` / `play-godot.yml` | `npm run release:play` (or `bump:play`, then manual tags) |
 | `tour-v*` | the Interactive Tour as `tour.patterpack`, for the download page | `.github/workflows/example-tour.yml` | manual tag |
 | `night-ferry-v*` | The Night Ferry as `night-ferry.patterpack`, for the download page | `.github/workflows/example-night-ferry.yml` | manual tag |
 
-Changesets gives the **npm packages** their own per-package tags (including
-`@patterkit/cli`) - with one exception: **`@patterkit/runtime` is versioned by
-`bump:play`**, as the JS member of the runtime set (see below). The `cli-v*` tag is a
-*separate* deliverable: the **non-npm** standalone CLI executables, for users who don't
-want Node.
+Older tags of the form `@patterkit/<pkg>@<ver>` are from the Changesets days, up to December 2026.
 
-## npm packages (Changesets)
+## The npm packages
 
-Published: `@patterkit/runtime`, `@patterkit/cli`, `@patterkit/model`, `@patterkit/core`,
-`@patterkit/ops`. (Until December 2026 there were three more: `dialect` is now part of `model`, `compiler` part of
-`core`, and `play-helpers` part of `runtime`, at `@patterkit/runtime/helpers`.) (`conformance`, `patterpad`, `patterpad-surface` are `private` and never published.)
+Published: `@patterkit/model`, `@patterkit/core`, `@patterkit/ops`, `@patterkit/cli` (the tools), and
+`@patterkit/runtime` (the JS runtime). Until December 2026 there were three more: `dialect` is now part of
+`model`, `compiler` part of `core`, and `play-helpers` part of `runtime`, at `@patterkit/runtime/helpers`.
+`conformance`, `patterpad`, and `patterpad-surface` are `private` and never published.
 
 No Patter package carries a font. ops depends on the upstream font packages (Fontsource, and IBM's own
 Plex pinned at exactly 1.0.0, the last release without install-time telemetry), and the npm
@@ -168,55 +155,31 @@ Plex pinned at exactly 1.0.0, the last release without install-time telemetry), 
 Every public package keeps a copy of the root `LICENSE` in its own folder, because npm only packs a
 package's own LICENSE and the MIT licence asks for its text to travel with each copy.
 `scripts/package-licences.test.ts` keeps the copies identical to the root's; a new public package needs
-one. The runtime's copy reaches npm with its next Patterplay release, since its version comes from
-`bump:play`.
+one.
 
-> **Exception: `@patterkit/runtime` is versioned by `npm run bump:play`, never by a
-> changeset.** It is the JS member of the Patterplay runtime set (see *Patterplay runtimes*
-> below). `changeset publish` still publishes it (it publishes any public package whose
-> local version is ahead of the registry), but its version comes from `bump:play` - so do
-> not add a changeset that names it, and if a "Version Packages" PR touches
-> `packages/runtime`, something went wrong. Its dependency on `@patterkit/model`
-> is a wide range (`>=0.27.0 <1.0.0` on a 0.x model; `>=1.0.0 <2.0.0` once it's
-> 1.x) rather than a caret, so a model MINOR does not cascade-bump it on its own (a caret on model
-> let that happen twice, on the Version Packages PRs 42 and 50, unseen because bot-PR CI never ran; the
-> caret on dialect did it again on PR 76, for dialect 0.2.0). Any internal dependency the runtime gains
-> takes a wide range for the same reason: on a 0.x caret, every minor is out of range.
-> `bump:play` writes both ends: the floor is the model version in the workspace, and the top is
-> the floor's next major. The floor moves on every release because npm keeps any older copy a consumer's
-> lockfile holds while it satisfies the range: runtime 0.26.0 still said `>=0.4.0`, and a lockfile
-> holding model 0.6.0 broke it on imports that arrived in model 0.14.0.
-> `@wildwinter/scoperegistry` is different again: a game shares ONE registry between engines, so an
-> install must hold exactly one copy. Every public package that uses it takes it as a **peer
-> dependency** with a wide range (`>=0.9.0 <1.0.0` today; `>=1.0.0 <2.0.0` once scoperegistry is 1.x, moved
-> by hand in every package in one train), and as a dev dependency with the same range for building here. A peer is installed once for everything that
-> names it, and a conflict stops the install instead of quietly adding a second copy. Runtime 0.14.0
-> shipped it as a caret dependency (`^0.7.0`) beside a dialect on `^0.8.0`, and every install got
-> two copies, so a game's `ScopeRegistry` was not the type the runtime used. Never move it back to
-> `dependencies`, and never give it a caret. The runtime also builds a second
-> library, `dist-zip/`, with every dependency inlined, and the patterplay-js zip carries that, since
-> nothing in the zip has npm behind it (the Storylet Engine's zip is built the same way).
+**How the packages depend on each other:**
 
-1. With each change touching a published package, add a changeset:
-   ```sh
-   npm run changeset
-   ```
-2. On merge to `main`, the **Release** workflow opens a "Version Packages" PR that
-   bumps the affected packages, fixes their internal dependency ranges, and writes
-   CHANGELOGs.
-3. Merging that PR publishes the bumped packages to npm (with provenance) and tags
-   them. `@patterkit/runtime` builds and carries the `patterplay.min.js` drop-in (the engine and its
-   helpers under one global) for unpkg/jsDelivr and the play-js release.
-
-**No npm secret is needed.** Publishing authenticates with npm **trusted publishing
-(OIDC)**: each `@patterkit` package trusts this repo + `.github/workflows/release.yml` on
-npmjs.com, so no token is stored anywhere and provenance is attested automatically. The
-job needs `id-token: write` and an OIDC-aware npm (>= 11.5.1 - it is pinned to the 11.x
-line because npm 12.0.0 ships a broken provenance path, npm/cli#9722). `GITHUB_TOKEN` is
-provided automatically. Adding a package to the scope means registering it as a trusted
-publisher on npmjs.com first, or its publish step will fail to authenticate.
-
-Publish locally (fallback) with `npm run release` after the version PR is merged.
+- **The tools pin each other exactly**, and `bump:tools` moves the pins with the version.
+- **The runtime takes `@patterkit/model` by a wide range** (`>=1.4.0 <2.0.0`), so a tools release doesn't
+  force a runtime one. `bump:play` writes both ends: the floor is the model version in the workspace, and the top
+  is the floor's next major. The floor moves on every runtime release because npm keeps any older copy a
+  consumer's lockfile holds while it satisfies the range: runtime 0.26.0 still said `>=0.4.0`, and a lockfile
+  holding model 0.6.0 broke it on imports that arrived in model 0.14.0.
+- **ops takes `@patterkit/runtime` by a wide range** too, so a runtime patch doesn't force a tools release.
+  `bump:tools` writes its floor. The single-file HTML export carries the runtime ops was built with
+  (`packages/ops/src/playable-runtime.ts`, generated and not committed: it's written on install, before a
+  build, and before the tests), so the export picks up a runtime fix at the next tools release.
+- **`@wildwinter/scoperegistry` is a peer dependency everywhere.** A game shares ONE registry between engines,
+  so an install must hold exactly one copy. Every public package that uses it takes it as a peer with a wide
+  range (`>=1.0.0 <2.0.0`, moved by hand in every package in one train), and as a dev dependency with the same
+  range for building here. A peer is installed once for everything that names it, and a conflict stops the
+  install instead of quietly adding a second copy. Runtime 0.14.0 shipped it as a caret dependency beside
+  another package on a newer caret, and every install got two copies, so a game's `ScopeRegistry` was not the
+  type the runtime used. Never move it back to `dependencies`, and never give it a caret.
+- The runtime also builds a second library, `dist-zip/`, with every dependency inlined, and the patterplay-js
+  zip carries that, since nothing in the zip has npm behind it (the Storylet Engine's zip is built the same way).
+  `@patterkit/runtime` builds and carries the `patterplay.min.js` drop-in (the engine and its helpers under one
+  global) for unpkg/jsDelivr and the play-js release.
 
 ## Conformance corpus
 
@@ -253,17 +216,17 @@ an outside runtime pulls never changes.
 ```sh
 # 1. write the changelog: fill packages/patterpad/CHANGELOG.md's "## [Unreleased]" section
 # 2. one command does the rest (bump + commit + tag v1.0.0 + push):
-npm run release:pad -- 1.0.0
+npm run release:app -- 1.0.0
 ```
 
-(`npm run bump:pad -- 1.0.0` remains for a look-before-you-leap bump, followed by the
+(`npm run bump:app -- 1.0.0` remains for a look-before-you-leap bump, followed by the
 manual commit/tag/push. `scripts/release.mjs` guards: on main, clean tree, up to date,
 tag free; it pushes tags one per push - GitHub drops all push events when more than
 three tags arrive at once.)
 
 The workflow refuses a tag whose version does not match `packages/patterpad/package.json`
-and a dated CHANGELOG section, so `bump:pad` is the one route to a release (the same
-contract as `bump:play` for the runtimes). Like every other deliverable it publishes
+and a dated CHANGELOG section, so `bump:app` is the one route to a release (the same
+contract as `bump:play` for the runtimes and `bump:tools` for the npm tools). Like every other deliverable it publishes
 straight from CI: the release is staged as a draft while the OS matrix uploads, and a
 final job flips it live once all three builds succeeded (a half-built release is never
 visible).
@@ -299,22 +262,14 @@ unsigned; Linux/Windows builds need no signing secrets.
 
 ## Standalone CLI + JS drop-in
 
-A CLI release is really two releases: the npm package (Changesets) and the standalone executables
-(a `cli-v*` tag). The binaries take their version from the manifest the npm side bumps, **so the npm
-half must land first** - tag early and you ship binaries labelled with one version and built from
-another.
+The standalone executables are built from the `cli` package, so their version is the tools' version, and
+they release from the commit that version was released at. Usually that's one command, with the tools:
 
 ```sh
-npm run ship:cli -- patch      # the whole chain, with one confirmation before it publishes
-npm run ship:cli -- minor --yes
-npm run ship:cli -- patch --dry-run
+npm run release:tools -- patch --cli   # the npm tools and the executables: tags tools-v<ver> and cli-v<ver>
 ```
 
-`ship:cli` writes the changeset, commits, pushes, waits for the "Version Packages" PR, **stops and
-asks** (merging publishes to npm, and npm versions cannot be unpublished), merges, waits for the
-registry to actually serve the new version, pulls, then tags `cli-v<ver>`. `--yes` skips the prompt.
-
-The two halves by hand, if you would rather:
+Or by themselves, when the tools are already released and only the executables are wanted:
 
 ```sh
 npm run release:cli            # tags cli-v<ver> from @patterkit/cli's package.json
@@ -393,12 +348,11 @@ date, all-or-nothing. Each pipeline **refuses a tag whose version does not match
 manifest / changelog**, so a release cannot ship out of sync. `npm run release:status` shows each runtime's
 version, whether it's tagged, and whether its source has moved since.
 
-**npm only moves when the JS runtime does.** A JS release also writes **a changeset for
-`@patterkit/ops`**, whose exact pin on the runtime it moves. Without one, npm goes on serving its old version
-pinned to the old runtime (2026-09-27: the then-separate helpers 0.7.1 and ops 0.10.1 kept runtime 0.14.0, and a second registry
-copy with it, after 0.14.1 shipped). Because that changeset is pending, the Release run on the bump opens a Version
-Packages PR instead of publishing, and the runtime reaches npm with it when `npm run ship:npm` merges it.
-`release:play` stages the changeset and says so. A Unity, Unreal, or Godot release touches npm not at all.
+**npm only moves when the JS runtime does.** A `play-js-v*` tag also starts the Release workflow, which publishes
+`@patterkit/runtime` to npm. No other package needs a new version for it: ops takes the runtime by a range, and
+Patterpad, which pins it exactly, is private (`bump:play` moves its pin). A Unity, Unreal, or Godot release touches
+npm not at all. When the tools are going out at the same time, see *A tools release beside a JS runtime release*
+above.
 
 Two CI checks hold the set together on every PR, long before a tag exists:
 `scripts/check-runtime-lockstep.mjs` (the four share one MAJOR.MINOR, and each runtime's manifest and constant agree) and
@@ -414,8 +368,7 @@ conformance corpus through the reference runtime), then attaches
 symmetric with the three plugin zips (`patterplay.min.js` + the module builds + README +
 CHANGELOG + two bundled demos; no npm needed) - plus a loose `patterplay.min.js` for a
 one-file grab. npm is a parallel channel, not the primary one: `@patterkit/runtime`
-carries the same version and the next Changesets release run on `main` publishes it (no
-extra step - it publishes any public package whose version is ahead of the registry).
+carries the same version, and the Release workflow publishes it from the same tag.
 
 Each engine-plugin pipeline also **gates on the conformance corpus before packaging**: it
 runs that port's TestHost (Unity = the dotnet console replaying `Runtime/*.cs`; Unreal = the clang

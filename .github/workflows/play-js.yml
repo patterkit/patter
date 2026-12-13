@@ -10,9 +10,8 @@ name: Patterplay JS release
 #                                (dist/) + README + CHANGELOG + demos/ (the zero-build drop-in
 #                                page and the interactive tour, audio-less). No npm needed.
 #   - patterplay.min.js          the <script> drop-in, loose, for a one-file grab
-# npm remains a parallel channel: @patterkit/runtime carries the same version (bump:play
-# writes it) and the Changesets release run on main publishes it, since it publishes any
-# public package whose local version is ahead of the registry.
+# npm is a parallel channel: @patterkit/runtime carries the same version (bump:play writes it),
+# and release.yml publishes it from this same tag.
 on:
   push:
     tags: ["play-js-v*"]

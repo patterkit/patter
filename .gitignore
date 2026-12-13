@@ -45,3 +45,7 @@ ports/unreal/**/CMakeLists.txt
 
 # The zip-only library builds (packages/*/tsup.config.ts): dependencies inlined for the patterplay-js zip.
 dist-zip/
+
+# ops's generated copy of the runtime, for the single-file HTML export: written on install, before a build,
+# and before the tests (packages/ops/scripts/gen-runtime-blob.mjs).
+packages/ops/src/playable-runtime.ts

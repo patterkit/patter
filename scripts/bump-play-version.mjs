@@ -23,9 +23,10 @@
 //        "## [<version>] - Unreleased" heading is dated in place; otherwise the
 //        "## [Unreleased]" section (which must have content) becomes "## [<version>] - <date>"
 //        and a fresh empty "## [Unreleased]" is inserted above it
-//   3. for JS only, writes a changeset for the published packages whose runtime pin it moved (ops), so
-//      they get a new version too. A Unity, Unreal, or Godot patch touches npm not at all
-//   4. prints the tag commands that trigger the release pipelines
+//   3. prints the tag commands that trigger the release pipelines. A JS release's tag also publishes
+//      @patterkit/runtime to npm (.github/workflows/release.yml); a Unity, Unreal, or Godot patch touches npm
+//      not at all. No other package needs a new version for it: ops takes the runtime by a range, and Patterpad,
+//      which pins it exactly, is private
 //
 // The corpus guard: a patch refuses to leave out a runtime whose own source AND the conformance corpus have both
 // changed since its last tag, since that runtime probably carries the other half of a shared fix. `--hold <runtime>`
@@ -34,13 +35,12 @@
 // The release workflows refuse a tag whose version does not match the manifests, so this
 // script is the one route to a release.
 //
-// The JS runtime note: @patterkit/runtime is deliberately NOT versioned by Changesets - this
-// script is its version authority (its internal deps are wide ranges so dependency bumps
-// don't cascade into it). `changeset publish` still publishes it to npm, because it publishes
-// any public package whose local version is ahead of the registry. Never add a changeset that
-// names @patterkit/runtime (this script warns if one exists). See RELEASING.md.
+// The JS runtime note: @patterkit/runtime is not one of the Patter tools (model, core, ops, cli), which share a
+// version of their own through `bump:tools`. This script is its version authority, and its dependency on model
+// is a wide range so a tools release doesn't move it. See RELEASING.md.
 
-import { readFileSync, writeFileSync, readdirSync } from "node:fs";
+import { execSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { VERSION_CONSTANTS, writeVersionConstant } from "./lib/patterplay-version-constants.mjs";
@@ -87,19 +87,6 @@ function edit(rel, fn) {
   if (after !== before) pending.push({ path, rel, after });
 }
 
-// --- 0. guard: the JS runtime must not also be driven by a changeset --------
-
-for (const f of readdirSync(resolve(root, ".changeset"))) {
-  if (!f.endsWith(".md") || f === "README.md") continue;
-  const body = readFileSync(resolve(root, ".changeset", f), "utf8");
-  if (body.includes("@patterkit/runtime")) {
-    console.warn(
-      `WARNING: .changeset/${f} names @patterkit/runtime - the runtime is versioned by THIS\n` +
-      `script, not Changesets. Remove it from that changeset or lockstep will break.\n`,
-    );
-  }
-}
-
 // --- 1. manifests ------------------------------------------------------------
 
 const jsVersion = plan.js;
@@ -133,33 +120,23 @@ if (has("js")) {
     return s;
   });
 
-  // In-repo dependents pin @patterkit/runtime exactly; keep the pins on the JS runtime's version.
-  for (const rel of [
-    "packages/ops/package.json",
-    "packages/patterpad/package.json",
-  ]) {
-    edit(rel, (s) => s.replace(/"@patterkit\/runtime": "[^"]+"/, `"@patterkit/runtime": "${jsVersion}"`));
-  }
+  // Patterpad pins @patterkit/runtime exactly; keep its pin on the JS runtime's version. (ops takes the runtime
+  // by a range, whose floor `bump:tools` moves, so a runtime release leaves ops alone.)
+  edit("packages/patterpad/package.json", (s) => s.replace(/"@patterkit\/runtime": "[^"]+"/, `"@patterkit/runtime": "${jsVersion}"`));
 
-  // Moving a published package's pin changes what installs under a version npm already has, so each
-  // one needs a new version of its own: without it, npm goes on serving the old pin beside the new
-  // runtime (2026-09-27: the then-separate helpers 0.7.1 and ops 0.10.1 kept runtime 0.14.0, and with it a second
-  // copy of the registry, after 0.14.1 shipped). The changeset gives them one; `npm run ship:npm`
-  // then publishes them with the runtime. Patterpad is private and versioned by its own route.
-  const repinned = [];
-  for (const [rel, name] of [
-    ["packages/ops/package.json", "@patterkit/ops"],
-  ]) {
-    if (pending.some((p) => p.rel === rel)) repinned.push(name);
-  }
-  if (repinned.length) {
-    const rel = `.changeset/patterplay-js-${jsVersion.replace(/\./g, "-")}.md`;
-    pending.push({
-      path: resolve(root, rel),
-      rel,
-      after: `---\n${repinned.map((n) => `"${n}": patch`).join("\n")}\n---\n\n` +
-        `Uses \`@patterkit/runtime\` ${jsVersion}, the Patterplay JS ${jsVersion} release.\n`,
-    });
+  // ops takes the runtime by a range whose floor `bump:tools` sets, so a runtime release leaves a RELEASED ops
+  // alone: its manifest is on npm and can't change under that version. But when the tools have been bumped and
+  // not yet released (no `tools-v<version>` tag), ops hasn't gone out, and it's about to go out beside this
+  // runtime: it takes this runtime as its floor, the one it's being built and tested against.
+  const opsVersion = JSON.parse(readFileSync(resolve(root, "packages/ops/package.json"), "utf8")).version;
+  const toolsReleased = execSync(`git tag -l "tools-v${opsVersion}"`, { cwd: root, encoding: "utf8" }).trim() !== "";
+  const opsOnNpm = (() => {
+    try { return execSync(`npm view "@patterkit/ops@${opsVersion}" version --prefer-online`, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() === opsVersion; } catch { return false; }
+  })();
+  const refloorOps = !toolsReleased && !opsOnNpm;
+  const opsRange = `>=${jsVersion} ${top(jsVersion)}`;
+  if (refloorOps) {
+    edit("packages/ops/package.json", (s) => s.replace(/"@patterkit\/runtime": "[^"]+"/, `"@patterkit/runtime": "${opsRange}"`));
   }
 
   // package-lock.json carries its own copy of the runtime's version and of the exact pins
@@ -176,10 +153,12 @@ if (has("js")) {
     for (const [dep, floor] of Object.entries(floors)) {
       if (runtime.dependencies?.[dep]) runtime.dependencies[dep] = `>=${floor} ${top(floor)}`;
     }
-    for (const dir of ["packages/ops", "packages/patterpad"]) {
+    for (const dir of ["packages/patterpad"]) {
       const deps = lock.packages?.[dir]?.dependencies;
       if (deps && "@patterkit/runtime" in deps) deps["@patterkit/runtime"] = jsVersion;
     }
+    const opsDeps = lock.packages?.["packages/ops"]?.dependencies;
+    if (refloorOps && opsDeps && "@patterkit/runtime" in opsDeps) opsDeps["@patterkit/runtime"] = opsRange;
     return JSON.stringify(lock, null, 2) + "\n";
   });
 }
@@ -263,7 +242,7 @@ if (elsewhere.length) {
 const tags = released.map((r) => tagOf(r.key, plan[r.key]));
 console.log(`
 Next steps (review the diffs first; \`npm run release:play\` does all of this):
-  git add <the files above>            # commit the bump${has("js") ? ", the changeset included" : ""}
+  git add <the files above>            # commit the bump
   git commit -m "${describePlan(plan)}"
   git push
 
@@ -274,7 +253,6 @@ ${tags.map((t) => `  git tag ${t} && git push origin refs/tags/${t}`).join("\n")
   # up in one push, fired nothing, and the tag ruleset then forbade the delete that
   # would have let them be pushed again. Four correct tags, no release, and the
   # recovery needed a workflow_dispatch added to every pipeline.${has("js") ? `
-  # npm publishes @patterkit/runtime, with the packages whose pin moved, when
-  # \`npm run ship:npm\` merges the Version Packages PR this changeset opens.` : `
+  # The play-js tag also publishes @patterkit/runtime to npm (release.yml).` : `
   # No JS runtime in this release, so nothing goes to npm.`}
 `);

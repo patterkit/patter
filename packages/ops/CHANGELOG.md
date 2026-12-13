@@ -1,5 +1,20 @@
 # @patterkit/ops
 
+From 1.4.0 the Patter tools (`model`, `core`, `ops`, and `cli`) share one version and release together.
+
+## [Unreleased]
+
+### Changed
+
+- **Three fewer packages to install.** The dialect is now part of `@patterkit/model`, the compiler part of
+  `@patterkit/core`, and the JavaScript helpers part of `@patterkit/runtime`. Nothing changes in what any operation
+  does.
+- **A runtime fix no longer needs a new version of this package.** It takes any Patterplay JS runtime from the one
+  it was built with up to the next major, where it used to name one exact version. The single-file HTML export
+  carries the runtime this package was built with.
+- **The Patter tools now share one version.** `model`, `core`, `ops`, and `cli` have always released together; from
+  this release they carry the same number, so one version tells you the whole set.
+
 ## 1.2.7
 
 ### Patch Changes

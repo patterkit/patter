@@ -29,7 +29,7 @@
     "access": "public"
   },
   "bin": {
-    "patter": "./dist/cli.js"
+    "patter": "dist/cli.js"
   },
   "files": [
     "dist",

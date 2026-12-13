@@ -59,7 +59,7 @@ Patterpad is versioned by the bump script (the same contract as the runtimes' `b
 ```sh
 # 1. write the changelog: fill CHANGELOG.md's "## [Unreleased]" section
 # 2. bump - writes package.json's version, dates the changelog, prints the tag command:
-npm run bump:pad -- 1.0.0        # from the repo root
+npm run bump:app -- 1.0.0        # from the repo root
 # 3. commit, then tag v1.0.0 and push
 ```
 

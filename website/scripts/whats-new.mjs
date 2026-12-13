@@ -25,7 +25,7 @@
 //   - **Audio folders now take Ogg Vorbis recordings**, so a line's take can be ...
 //     - a nested point, left to the full notes
 //
-// Only versioned, dated sections count; the runtime file's older Changesets entries below are skipped.
+// Only versioned, dated sections count; the runtime file's older entries below, in another format, are skipped.
 // ---------------------------------------------------------------------------
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";

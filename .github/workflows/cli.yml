@@ -1,7 +1,7 @@
 name: CLI release
 
 # Standalone `patter` CLI executables (one per platform, no Node), attached to a GitHub
-# Release. Its own tag flow (not Changesets, which handles the npm packages): tagging
+# Release. Its own tag (the npm packages publish on `tools-v*`, see release.yml): tagging
 # `cli-vX.Y.Z` builds the binaries via Bun --compile and uploads them as release assets -
 # which the website's Download page then lists live. The macOS binaries are Developer-ID
 # signed on the macOS runner; Linux + Windows cross-compile on Linux (Windows ships

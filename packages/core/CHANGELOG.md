@@ -1,5 +1,18 @@
 # @patterkit/core
 
+From 1.4.0 the Patter tools (`model`, `core`, `ops`, and `cli`) share one version and release together.
+
+## [Unreleased]
+
+### Changed
+
+- **The compiler is now part of this package.** Everything `@patterkit/compiler` exported (`exportBundle`,
+  `compileExpression`, `validateConditions`, the extension pass, and the rest) comes from `@patterkit/core` under the
+  same names, so change the import and remove `@patterkit/compiler`, which isn't published any more. Nothing about
+  the compiler has changed, and a project compiles to the same bundle as before.
+- **The Patter tools now share one version.** `model`, `core`, `ops`, and `cli` have always released together; from
+  this release they carry the same number, so one version tells you the whole set.
+
 ## 1.2.1
 
 ### Patch Changes

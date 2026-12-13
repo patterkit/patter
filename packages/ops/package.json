@@ -35,7 +35,7 @@
   ],
   "scripts": {
     "gen-runtime-blob": "node scripts/gen-runtime-blob.mjs",
-    "prebuild": "node scripts/gen-runtime-blob.mjs",
+    "prebuild": "node scripts/gen-runtime-blob.mjs --quiet",
     "build": "tsup src/index.ts --format esm --dts --clean"
   },
   "dependencies": {
@@ -47,7 +47,7 @@
     "@ibm/plex-mono": "1.0.0",
     "@patterkit/core": "1.2.1",
     "@patterkit/model": "1.3.0",
-    "@patterkit/runtime": "1.1.1",
+    "@patterkit/runtime": ">=1.1.1 <2.0.0",
     "@wildwinter/expr": "^1.0.1",
     "@wildwinter/toolkit": "^1.3.0",
     "@xmldom/xmldom": "^0.8.15",
