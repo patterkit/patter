@@ -1,5 +1,5 @@
 // Compile the shared demo story to a `demo.patterc` bundle, and copy it where the
-// per-runtime demos need it (the Unity sample). The same .patterc Patterpad's Build
+// per-runtime demos need it (the Unity, Unreal, and Godot demos). The same .patterc Patterpad's Build
 // Bundle would emit. Workspace packages resolve to their TS source via aliases.
 
 import * as esbuild from "esbuild";
@@ -38,8 +38,8 @@ writeFileSync(here("./demo.patterc"), json);
 // 2. Each runtime's demo copy (kept in lockstep - same flow across runtimes).
 for (const dest of [
   "../../ports/unity/Patterplay/Samples~/PlayThrough/demo.patterc",
-  "../../ports/unreal/Patterplay/Demos/demo.patterc",
-  "../../ports/godot/demo/demo.patterc",
+  "../../ports/unreal/PatterplayDemo/Demos/demo.patterc",
+  "../../ports/godot/addons/patterplay/demo/demo.patterc",
 ])
 {
   const path = here(dest);

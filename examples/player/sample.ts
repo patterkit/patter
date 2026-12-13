@@ -22,6 +22,9 @@ const project: ProjectFile = {
   project: { id: "demo", name: "The Curfew Bell" },
   locales: { default: "en", all: ["en"] },
   voiced: false,
+  // The narration is for the player to read. Without this a dialogue scene's text is action: a direction
+  // for whoever stages the scene, compiled with `action: true` and not shown.
+  localiseDialogueText: true,
   properties: [
     { name: "name", type: "string", shared: true, default: "Mara" },
     { name: "bell_tolls", type: "number", shared: true, default: 0 },

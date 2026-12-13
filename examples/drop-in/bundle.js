@@ -3,7 +3,8 @@ window.PATTER_BUNDLE = {
   "schema": "patter/bundle@0",
   "content": {
     "project": "demo",
-    "hash": "00bhgrh"
+    "hash": "00bhgrh",
+    "structureHash": "0x6ft9y"
   },
   "voiced": false,
   "locales": {

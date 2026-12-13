@@ -14,7 +14,7 @@ property, and `{@ref}` interpolation reading it back.
 ## Run the JS demo
 
 ```sh
-node examples/demo/gen.mjs     # regenerate demo.patterc (+ the Unity sample copy)
+node examples/demo/gen.mjs     # regenerate demo.patterc (+ the Unity, Unreal, and Godot copies)
 node examples/demo/play.mjs    # play it
 # or, from this folder: npm run demo
 ```

@@ -2,7 +2,8 @@
   "schema": "patter/bundle@0",
   "content": {
     "project": "demo",
-    "hash": "00p7ewq"
+    "hash": "00p7ewq",
+    "structureHash": "1tghrsu"
   },
   "voiced": false,
   "locales": {

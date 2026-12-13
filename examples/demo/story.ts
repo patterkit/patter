@@ -10,6 +10,9 @@ const project: ProjectFile = {
   schema: "patter/project@0",
   project: { id: "demo", name: "Patter API Demo" },
   locales: { default: "en", all: ["en"] },
+  // The narration is for the player to read. Without this a dialogue scene's text is action: a direction
+  // for whoever stages the scene, compiled with `action: true` and not shown.
+  localiseDialogueText: true,
   properties: [{ name: "gold", type: "number", shared: true, default: 0 }],
   cast: [{ name: "GUIDE", displayName: "Guide" }],
 };
