@@ -1,4 +1,6 @@
-// Bump some or all of the Patterplay runtimes (JS / Unity / Unreal / Godot).
+// GENERATED - vendored from expr/tooling/release/bump-play-version.mjs by scripts/vendor-ports.mjs.
+// Do not edit here; edit the shared source and re-run the script.
+// Bump some or all of the family's runtimes (JS / Unity / Unreal / Godot).
 //
 //   npm run bump:play -- minor                 all four to X.(Y+1).0
 //   npm run bump:play -- major                 all four to (X+1).0.0
@@ -8,45 +10,40 @@
 //   ... --hold <runtime>                       leave a runtime out that the corpus guard would refuse to (below)
 //
 // The four share MAJOR.MINOR and each has its own PATCH (patterkit design/proposals/per-runtime-patch-versions.md,
-// Ian 2026-11-29; the plan is worked out in scripts/lib/patterplay-runtimes.mjs). For each runtime released this
-// script:
-//   1. writes the version into its manifest
-//        packages/runtime/package.json                  "version" (the JS runtime; also
-//                                                        refreshes in-repo pins on it)
-//        ports/unity/Patterplay/package.json            "version"
-//        ports/unreal/Patterplay/Patterplay.uplugin     "VersionName" (+ bumps "Version")
-//        ports/godot/addons/patterplay/plugin.cfg       version=
-//      and into its version constant, the one game code reads (scripts/lib/patterplay-version-constants.mjs)
-//      (ports/unreal/PatterplayDemo is a versionless sample .uproject riding the same zip)
-//      and, for JS, raises the floor of its range on @patterkit/model to the version in this workspace
+// Ian 2026-11-29; the plan is worked out in scripts/lib/runtimes.mjs, and the runtimes are listed in
+// release.config.json). For each runtime released this script:
+//   1. writes the version into its manifest (a package.json, a .uplugin's VersionName with its integer Version
+//      bumped, or a plugin.cfg) and into its version constant, the one game code reads.
+//      For the JS runtime it also: raises the floor of its wide range on each tools package it depends on
+//      (`play.js.floors`) to the version in this workspace; moves the exact pins private workspaces hold on it
+//      (`play.js.pinnedBy`); and updates package-lock.json
 //   2. stamps today's date into its CHANGELOG.md: an existing
 //        "## [<version>] - Unreleased" heading is dated in place; otherwise the
 //        "## [Unreleased]" section (which must have content) becomes "## [<version>] - <date>"
 //        and a fresh empty "## [Unreleased]" is inserted above it
-//   3. prints the tag commands that trigger the release pipelines. A JS release's tag also publishes
-//      @patterkit/runtime to npm (.github/workflows/release.yml); a Unity, Unreal, or Godot patch touches npm
-//      not at all. No other package needs a new version for it: ops takes the runtime by a range, and Patterpad,
-//      which pins it exactly, is private
+//   3. prints the tag commands that trigger the release pipelines. A JS release's tag also publishes the JS
+//      runtime to npm (.github/workflows/release.yml); a Unity, Unreal, or Godot patch touches npm not at all.
+//      No tools package needs a new version for it: one that embeds the runtime takes it by a range
 //
-// The corpus guard: a patch refuses to leave out a runtime whose own source AND the conformance corpus have both
+// The corpus guard: a patch refuses to leave out a runtime whose own source AND a conformance corpus have both
 // changed since its last tag, since that runtime probably carries the other half of a shared fix. `--hold <runtime>`
 // leaves it out anyway, on purpose.
 //
 // The release workflows refuse a tag whose version does not match the manifests, so this
 // script is the one route to a release.
 //
-// The JS runtime note: @patterkit/runtime is not one of the Patter tools (model, core, ops, cli), which share a
-// version of their own through `bump:tools`. This script is its version authority, and its dependency on model
-// is a wide range so a tools release doesn't move it. See RELEASING.md.
+// The JS runtime note: it isn't one of the tools, which share a version of their own through `bump:tools`. This
+// script is its version authority, and its dependency on the tools is a wide range so a tools release doesn't
+// move it. See RELEASING.md.
 
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { VERSION_CONSTANTS, writeVersionConstant } from "./lib/patterplay-version-constants.mjs";
 import { changelogProblems } from "@wildwinter/app-shell/changelog";
 import { SHIPPED_MARKDOWN, unwrapMarkdown } from "./unwrap-markdown.mjs";
-import { RUNTIMES, KEYS, planRelease, describePlan, tagOf, leftBehind, unreleasedElsewhere } from "./lib/patterplay-runtimes.mjs";
+import { RUNTIMES, KEYS, planRelease, describePlan, tagOf, leftBehind, unreleasedElsewhere, writeVersionConstant } from "./lib/runtimes.mjs";
+import { RUNTIME, RUNTIME_FLOORS, RUNTIME_RANGED_BY, RUNTIME_PINNED_BY, manifestOf, tagOfTools } from "./lib/release-config.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -89,54 +86,54 @@ function edit(rel, fn) {
 
 // --- 1. manifests ------------------------------------------------------------
 
+const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 const jsVersion = plan.js;
+const js = RUNTIMES.find((r) => r.key === "js");
 if (has("js")) {
-  // The floor of the runtime's wide range on model moves up to the version in this
+  // The floor of the runtime's wide range on each tools package it depends on moves up to the version in this
   // workspace, the one it was built and tested against. The top is the floor's next major (`<1.0.0`
-  // on a 0.x floor, `<2.0.0` on a 1.x one): what keeps a model minor from cascade-bumping
+  // on a 0.x floor, `<2.0.0` on a 1.x one): what keeps a tools minor from cascade-bumping
   // the runtime (see RELEASING.md), and what lets a 1.0.0 floor install at all, since a fixed `<1.0.0`
   // top would have written a range that matches nothing (found in the 1.0 readiness survey). A stale
-  // floor fails nothing here; it breaks a consumer whose lockfile still holds an older model, which
-  // npm keeps because it satisfies the range (2026-10-17: Storylets kept model 0.6.0 under runtime
+  // floor fails nothing here; it breaks a consumer whose lockfile still holds an older package, which
+  // npm keeps because it satisfies the range (2026-10-17: Storylets kept Patter's model 0.6.0 under runtime
   // 0.26.0's `>=0.4.0`, and the runtime broke on imports that arrived in model 0.14.0).
-  const floors = {};
-  for (const name of ["model"]) {
-    floors[`@patterkit/${name}`] = JSON.parse(
-      readFileSync(resolve(root, `packages/${name}/package.json`), "utf8"),
-    ).version;
-  }
+  const floors = Object.fromEntries(RUNTIME_FLOORS.map((p) => [p.name, manifestOf(p.dir).version]));
   // The top of a wide range: the next major above the floor.
   const top = (floor) => `<${Number(floor.split(".")[0]) + 1}.0.0`;
 
-  // The JS runtime. Line-targeted replaces (not a JSON rewrite) to keep the file's formatting.
-  edit("packages/runtime/package.json", (s, rel) => {
-    if (!/^  "version": "[^"]+",$/m.test(s)) throw new Error(`${rel}: no version line found`);
-    s = s.replace(/^  "version": "[^"]+",$/m, `  "version": "${jsVersion}",`);
+  edit(js.manifest, (s, rel) => {
+    s = js.writeManifest(s, jsVersion);
     for (const [dep, floor] of Object.entries(floors)) {
-      const range = new RegExp(`"${dep}": ">=[^ "]+ <\\d+\\.0\\.0"`);
+      const range = new RegExp(`"${escaped(dep)}": ">=[^ "]+ <\\d+\\.0\\.0"`);
       if (!range.test(s)) throw new Error(`${rel}: no ">=x <N.0.0" range on ${dep}`);
       s = s.replace(range, `"${dep}": ">=${floor} ${top(floor)}"`);
     }
     return s;
   });
 
-  // Patterpad pins @patterkit/runtime exactly; keep its pin on the JS runtime's version. (ops takes the runtime
-  // by a range, whose floor `bump:tools` moves, so a runtime release leaves ops alone.)
-  edit("packages/patterpad/package.json", (s) => s.replace(/"@patterkit\/runtime": "[^"]+"/, `"@patterkit/runtime": "${jsVersion}"`));
+  // Private workspaces that pin the JS runtime exactly (the app): keep each pin on the runtime's version.
+  const pinOnRuntime = new RegExp(`"${escaped(RUNTIME.name)}": "[^"]+"`);
+  for (const dir of RUNTIME_PINNED_BY) {
+    edit(`${dir}/package.json`, (s) => s.replace(pinOnRuntime, `"${RUNTIME.name}": "${jsVersion}"`));
+  }
 
-  // ops takes the runtime by a range whose floor `bump:tools` sets, so a runtime release leaves a RELEASED ops
-  // alone: its manifest is on npm and can't change under that version. But when the tools have been bumped and
-  // not yet released (no `tools-v<version>` tag), ops hasn't gone out, and it's about to go out beside this
-  // runtime: it takes this runtime as its floor, the one it's being built and tested against.
-  const opsVersion = JSON.parse(readFileSync(resolve(root, "packages/ops/package.json"), "utf8")).version;
-  const toolsReleased = execSync(`git tag -l "tools-v${opsVersion}"`, { cwd: root, encoding: "utf8" }).trim() !== "";
-  const opsOnNpm = (() => {
-    try { return execSync(`npm view "@patterkit/ops@${opsVersion}" version --prefer-online`, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() === opsVersion; } catch { return false; }
-  })();
-  const refloorOps = !toolsReleased && !opsOnNpm;
-  const opsRange = `>=${jsVersion} ${top(jsVersion)}`;
-  if (refloorOps) {
-    edit("packages/ops/package.json", (s) => s.replace(/"@patterkit\/runtime": "[^"]+"/, `"@patterkit/runtime": "${opsRange}"`));
+  // A tools package that embeds the runtime takes it by a range whose floor `bump:tools` sets, so a runtime
+  // release leaves a RELEASED one alone: its manifest is on npm and can't change under that version. But when the
+  // tools have been bumped and not yet released (no `tools-v<version>` tag, and npm doesn't have it), that package
+  // hasn't gone out, and it's about to go out beside this runtime: it takes this runtime as its floor, the one
+  // it's being built and tested against.
+  const ranged = RUNTIME_RANGED_BY;
+  let refloor = false;
+  const rangedRange = `>=${jsVersion} ${top(jsVersion)}`;
+  if (ranged) {
+    const rangedVersion = manifestOf(ranged.dir).version;
+    const toolsReleased = execSync(`git tag -l "${tagOfTools(rangedVersion)}"`, { cwd: root, encoding: "utf8" }).trim() !== "";
+    const onNpm = (() => {
+      try { return execSync(`npm view "${ranged.name}@${rangedVersion}" version --prefer-online`, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() === rangedVersion; } catch { return false; }
+    })();
+    refloor = !toolsReleased && !onNpm;
+    if (refloor) edit(`${ranged.dir}/package.json`, (s) => s.replace(pinOnRuntime, `"${RUNTIME.name}": "${rangedRange}"`));
   }
 
   // package-lock.json carries its own copy of the runtime's version and of the exact pins
@@ -147,50 +144,31 @@ if (has("js")) {
   // nothing but the fields we set.
   edit("package-lock.json", (s, rel) => {
     const lock = JSON.parse(s);
-    const runtime = lock.packages?.["packages/runtime"];
-    if (!runtime) throw new Error(`${rel}: no workspace entry for packages/runtime`);
+    const runtime = lock.packages?.[RUNTIME.dir];
+    if (!runtime) throw new Error(`${rel}: no workspace entry for ${RUNTIME.dir}`);
     runtime.version = jsVersion;
     for (const [dep, floor] of Object.entries(floors)) {
       if (runtime.dependencies?.[dep]) runtime.dependencies[dep] = `>=${floor} ${top(floor)}`;
     }
-    for (const dir of ["packages/patterpad"]) {
+    for (const dir of RUNTIME_PINNED_BY) {
       const deps = lock.packages?.[dir]?.dependencies;
-      if (deps && "@patterkit/runtime" in deps) deps["@patterkit/runtime"] = jsVersion;
+      if (deps && RUNTIME.name in deps) deps[RUNTIME.name] = jsVersion;
     }
-    const opsDeps = lock.packages?.["packages/ops"]?.dependencies;
-    if (refloorOps && opsDeps && "@patterkit/runtime" in opsDeps) opsDeps["@patterkit/runtime"] = opsRange;
+    const rangedDeps = ranged && lock.packages?.[ranged.dir]?.dependencies;
+    if (refloor && rangedDeps && RUNTIME.name in rangedDeps) rangedDeps[RUNTIME.name] = rangedRange;
     return JSON.stringify(lock, null, 2) + "\n";
   });
 }
 
-if (has("unity")) {
-  edit("ports/unity/Patterplay/package.json", (s) => {
-    const pkg = JSON.parse(s);
-    pkg.version = plan.unity;
-    return JSON.stringify(pkg, null, 2) + "\n";
-  });
+// The engine runtimes: each manifest in its own format (scripts/lib/runtimes.mjs knows them).
+for (const r of released) {
+  if (r.key !== "js") edit(r.manifest, (s) => r.writeManifest(s, plan[r.key]));
 }
 
-if (has("unreal")) {
-  edit("ports/unreal/Patterplay/Patterplay.uplugin", (s) => {
-    const up = JSON.parse(s);
-    if (up.VersionName !== plan.unreal) up.Version = (up.Version ?? 0) + 1; // UE's int rev, once per release
-    up.VersionName = plan.unreal;
-    return JSON.stringify(up, null, "\t") + "\n";
-  });
-}
-
-if (has("godot")) {
-  edit("ports/godot/addons/patterplay/plugin.cfg", (s, rel) => {
-    if (!/^version="[^"]*"$/m.test(s)) throw new Error(`${rel}: no version= line found`);
-    return s.replace(/^version="[^"]*"$/m, `version="${plan.godot}"`);
-  });
-}
-
-// Each released runtime's version constant, the one game code reads (PATTERPLAY_VERSION, PatterplayVersion.Current,
-// patter::PatterplayVersion, PatterplayVersion.CURRENT). The lockstep check fails when one differs from its manifest.
-for (const c of VERSION_CONSTANTS) {
-  if (has(c.runtime)) edit(c.rel, (s) => writeVersionConstant(s, c, plan[c.runtime]));
+// Each released runtime's version constant, the one game code reads. The lockstep check fails when one differs
+// from its manifest.
+for (const r of released) {
+  if (r.constant) edit(r.constant.rel, (s) => writeVersionConstant(s, r.constant, plan[r.key]));
 }
 
 // --- 2. changelogs ------------------------------------------------------------
@@ -253,6 +231,6 @@ ${tags.map((t) => `  git tag ${t} && git push origin refs/tags/${t}`).join("\n")
   # up in one push, fired nothing, and the tag ruleset then forbade the delete that
   # would have let them be pushed again. Four correct tags, no release, and the
   # recovery needed a workflow_dispatch added to every pipeline.${has("js") ? `
-  # The play-js tag also publishes @patterkit/runtime to npm (release.yml).` : `
+  # The play-js tag also publishes ${RUNTIME.name} to npm (release.yml).` : `
   # No JS runtime in this release, so nothing goes to npm.`}
 `);

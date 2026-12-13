@@ -1,11 +1,14 @@
 #!/bin/sh
+# GENERATED - vendored from expr/tooling/release/git-hooks/pre-push by scripts/vendor-ports.mjs.
+# Do not edit here; edit the shared source and re-run the script.
 # Refuse a push that moves a tools package's source with nothing written for its next release.
 #
 # The gap this closes: this repo works directly on main, so nothing reviews a change on its way in. On
-# 2026-08-18 @patterkit/ops and @patterkit/cli both gained a feature, went straight to main, and were never
+# 2026-08-18 two published packages both gained a feature, went straight to main, and were never
 # released, leaving the registry serving one build under a version number the repo had given to another.
-# scripts/release-guard.mjs has the rule: source in model, core, ops, or cli needs an entry waiting under
-# "## [Unreleased]" in one of their CHANGELOGs, or a "No release notes: <why>" line in a commit message.
+# scripts/release-guard.mjs has the rule: source in a tools package (release.config.json lists them) needs an
+# entry waiting under "## [Unreleased]" in one of their CHANGELOGs, or a "No release notes: <why>" line in a
+# commit message.
 #
 # Pre-push rather than pre-commit on purpose: mid-work commits have no business being asked for release
 # notes. The push is the moment the work becomes everyone's.

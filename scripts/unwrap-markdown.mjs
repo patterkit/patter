@@ -1,4 +1,6 @@
-// Keep the Markdown that ships in the Patterplay zips at one line per paragraph.
+// GENERATED - vendored from expr/tooling/release/unwrap-markdown.mjs by scripts/vendor-ports.mjs.
+// Do not edit here; edit the shared source and re-run the script.
+// Keep the Markdown that ships in the release zips (and the app) at one line per paragraph.
 //
 //   node scripts/unwrap-markdown.mjs            # rewrite the shipped files in place
 //   node scripts/unwrap-markdown.mjs --check    # list hard-wrapped lines, exit 1 if any
@@ -18,22 +20,9 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Every .md file a Patterplay release zip carries (see the play-*.yml workflows). */
-export const SHIPPED_MARKDOWN = [
-  "packages/runtime/README.md",
-  "packages/runtime/CHANGELOG.md",
-  "examples/drop-in/README.md",
-  "examples/tour-web/README.md",
-  "ports/unity/Patterplay/README.md",
-  "ports/unity/Patterplay/CHANGELOG.md",
-  "ports/unity/Patterplay/Samples~/PlayThrough/README.md",
-  "ports/unity/Patterplay/Samples~/TourDemo/README.md",
-  "ports/unreal/Patterplay/README.md",
-  "ports/unreal/Patterplay/CHANGELOG.md",
-  "ports/unreal/PatterplayDemo/README.md",
-  "ports/godot/addons/patterplay/README.md",
-  "ports/godot/addons/patterplay/CHANGELOG.md",
-];
+/** Every .md file a release carries and people read as plain text: `shippedMarkdown` in release.config.json
+ *  (the engine zips' READMEs and CHANGELOGs, and whatever else the family's zips and app bundle). */
+export const SHIPPED_MARKDOWN = JSON.parse(readFileSync(resolve(root, "release.config.json"), "utf8")).shippedMarkdown;
 
 const FENCE = /^\s*(```|~~~)/;
 const LIST_ITEM = /^(\s*)([-*+]|\d+[.)])\s+/;

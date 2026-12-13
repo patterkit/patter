@@ -1,3 +1,5 @@
+// GENERATED - vendored from expr/tooling/release/release-status.mjs by scripts/vendor-ports.mjs.
+// Do not edit here; edit the shared source and re-run the script.
 // Where every release train stands, in one command.
 //
 //   npm run release:status
@@ -15,8 +17,8 @@ import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { RUNTIMES, lastTag, tagOf, changedSince } from "./lib/patterplay-runtimes.mjs";
-import { TOOLS, PUBLISHED, manifestOf, toolsVersions, tagOfTools } from "./lib/patter-tools.mjs";
+import { RUNTIMES, lastTag, tagOf, changedSince } from "./lib/runtimes.mjs";
+import { TOOLS, TOOLS_LABEL, TOOLS_LIST, PUBLISHED, SCOPE, APP, CLI, PLAY_LABEL, manifestOf, toolsVersions, tagOfTools } from "./lib/release-config.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = (cmd) => execSync(cmd, { cwd: root, encoding: "utf8" }).trim();
@@ -42,12 +44,18 @@ for (const p of pkgs.sort((a, b) => a.name.localeCompare(b.name))) {
 }
 
 // --- the app, which is not on npm at all ------------------------------------
-const pad = JSON.parse(readFileSync(join(root, "packages/patterpad/package.json"), "utf8"));
-const padTag = soft(`git tag -l "v${pad.version}"`) ? "tagged" : paint("UNTAGGED", YELLOW);
-console.log(`\npatterpad                    ${pad.version.padEnd(9)} ${padTag} ${paint("(GitHub Releases, never npm)", DIM)}`);
+// The CLI is on npm too, but its standalone binaries ride a `cli-v` tag of their own (`release:cli`).
+const tagged = (dir, tag) => {
+  const v = manifestOf(dir).version;
+  return { v, state: soft(`git tag -l "${tag(v)}"`) ? "tagged" : paint("UNTAGGED", YELLOW) };
+};
+const app = tagged(APP.dir, (v) => `v${v}`);
+const cli = tagged(CLI.dir, (v) => `cli-v${v}`);
+console.log(`\n${APP.label.toLowerCase().padEnd(28)} ${app.v.padEnd(9)} ${app.state} ${paint("(GitHub Releases, never npm)", DIM)}`);
+console.log(`${"cli binaries".padEnd(28)} ${cli.v.padEnd(9)} ${cli.state} ${paint("(cli-v tag: npm run release:cli)", DIM)}`);
 
-// --- the Patterplay runtimes: shared minor, own patches ----------------------
-console.log("\nPatterplay runtimes");
+// --- the runtimes: shared minor, own patches ---------------------------------
+console.log(`\n${PLAY_LABEL} runtimes`);
 for (const r of RUNTIMES) {
   const version = r.readManifest();
   const tag = lastTag(r.key);
@@ -70,9 +78,9 @@ console.log(`  vs origin  ${ahead} ahead, ${behind} behind${ahead !== "0" ? pain
 // --- the tools: one version, and what's written for the next release ---------------
 const tools = toolsVersions();
 const unreleasedOf = (text) => /^## \[Unreleased\][ \t]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(text)?.[1].trim() ?? "";
-console.log("\nPatter tools (model, core, ops, cli)");
+console.log(`\n${TOOLS_LABEL} (${TOOLS_LIST})`);
 if (!tools.shared) {
-  console.log(`  ${paint("not on one version yet", YELLOW)}: ${tools.each.map((t) => `${t.name.replace("@patterkit/", "")} ${t.version}`).join(", ")}  (npm run bump:tools -- <version>)`);
+  console.log(`  ${paint("not on one version yet", YELLOW)}: ${tools.each.map((t) => `${t.name.replace(`${SCOPE}/`, "")} ${t.version}`).join(", ")}  (npm run bump:tools -- <version>)`);
 } else {
   const tag = tagOfTools(tools.shared);
   console.log(`  version    ${tools.shared}  ${soft(`git tag -l "${tag}"`) ? "tagged" : paint(`UNTAGGED (${tag})`, YELLOW)}`);

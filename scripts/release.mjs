@@ -1,15 +1,17 @@
+// GENERATED - vendored from expr/tooling/release/release.mjs by scripts/vendor-ports.mjs.
+// Do not edit here; edit the shared source and re-run the script.
 // One-command releases: bump + commit + tag + push, for the tag-driven deliverables.
 //
-//   npm run release:app  -- 0.2.0    Patterpad        (bump:app, commit, tag v0.2.0)
+//   npm run release:app  -- 0.2.0           the desktop app  (bump:app, commit, tag v0.2.0)
 //   npm run release:tools -- patch          the npm tools    (bump:tools, commit, tag tools-v<ver>; the tag
-//                                                             publishes model, core, ops, and cli to npm)
+//                                                             publishes them to npm)
 //   npm run release:tools -- patch --cli    ...and the standalone CLI too (tag cli-v<ver> as well)
 //   npm run release:tools                   no bump: tag the version `bump:tools` already wrote and committed
 //                                           (for a tools release that goes out beside a JS runtime one)
-//   npm run release:play -- minor           all 4 runtimes   (bump:play, commit, a play-*-v tag each)
+//   npm run release:play -- minor           all the runtimes (bump:play, commit, a play-*-v tag each)
 //   npm run release:play -- patch unreal    those runtimes   (each to its own next patch; any bump:play form works)
-//   npm run release:cli  [-- 0.2.0]  standalone CLI   (no bump; tag cli-v<ver>, defaulting
-//                                                      to packages/cli/package.json)
+//   npm run release:cli  [-- 0.2.0]         standalone CLI   (no bump; tag cli-v<ver>, defaulting to the cli
+//                                                             package's version)
 //
 // Each pushed tag triggers its release pipeline (.github/workflows/*), which re-gates the
 // tag against the manifests + a dated changelog, runs the tests / conformance corpus, and
@@ -17,7 +19,7 @@
 // nothing ships that the pipelines would not have shipped.
 //
 // Guard rails:
-//   - must be on main, with a CLEAN tree (Patterpad's VC layer can leave files staged after
+//   - must be on main, with a CLEAN tree (the app's VC layer can leave files staged after
 //     a scratch-recording session - a dirty tree would silently ride along in the commit)
 //   - refuses a tag that already exists locally or on origin
 //   - pushes tags ONE PER PUSH: GitHub creates no push events at all when more than three
@@ -27,13 +29,13 @@
 //     every file back
 //
 // The plain `bump:app` / `bump:play` / `bump:tools` scripts remain for a look-before-you-leap bump.
+// Which packages, runtimes, and app these are comes from release.config.json (scripts/lib/release-config.mjs).
 
 import { execSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { planRelease, describePlan, tagOf } from "./lib/patterplay-runtimes.mjs";
-import { nextToolsVersion, toolsVersions, tagOfTools } from "./lib/patter-tools.mjs";
+import { planRelease, describePlan, tagOf } from "./lib/runtimes.mjs";
+import { nextToolsVersion, toolsVersions, tagOfTools, TOOLS_LABEL, CLI, APP, REPO, manifestOf } from "./lib/release-config.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const run = (cmd) => execSync(cmd, { cwd: root, stdio: "inherit" });
@@ -54,7 +56,7 @@ if (dryRun && target !== "tools") die("--dry-run is for release:tools; the other
 // ---- preflight -------------------------------------------------------------
 if (out("git rev-parse --abbrev-ref HEAD") !== "main") die("not on main");
 if (out("git status --porcelain")) {
-  die("working tree not clean - commit or stash first (check for files Patterpad's VC layer left staged)");
+  die("working tree not clean - commit or stash first (check for files the app's VC layer left staged)");
 }
 run("git fetch -q origin main");
 const behind = out("git rev-list --count HEAD..origin/main");
@@ -62,8 +64,8 @@ if (behind !== "0") die(`main is ${behind} commit(s) behind origin - pull first`
 
 const semver = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 if (target === "cli" && !version) {
-  version = JSON.parse(readFileSync(resolve(root, "packages/cli/package.json"), "utf8")).version;
-  console.log(`release.mjs: no version given - using @patterkit/cli's ${version}`);
+  version = manifestOf(CLI.dir).version;
+  console.log(`release.mjs: no version given - using ${CLI.name}'s ${version}`);
 }
 // play: the runtimes and versions, worked out before the bump moves the manifests it reads.
 let plan;
@@ -100,8 +102,8 @@ for (const t of tags) {
 // ---- bump + commit (app / play / tools) -------------------------------------
 if (target === "app") {
   run(`node scripts/bump-app-version.mjs ${version}`); // gates the changelog; exits non-zero on refusal
-  run("git add packages/patterpad/package.json packages/patterpad/CHANGELOG.md package-lock.json");
-  run(`git commit -m "Patterpad ${version}"`);
+  run(`git add ${APP.dir}/package.json ${APP.dir}/CHANGELOG.md package-lock.json`);
+  run(`git commit -m "${APP.label} ${version}"`);
 } else if (target === "play") {
   // Writes each released runtime's manifest, constant, and changelog, all-or-nothing; refuses as bump:play does.
   run(`node scripts/bump-play-version.mjs ${playArgs.join(" ")}`);
@@ -113,17 +115,17 @@ if (target === "app") {
     process.exit(0);
   }
 } else if (target === "tools") {
-  // Writes the four manifests, the pins on them, the lockfile, and the changelogs, all-or-nothing.
+  // Writes the tools' manifests, the pins on them, the lockfile, and the changelogs, all-or-nothing.
   run(`node scripts/bump-tools-version.mjs ${version}`);
   if (dryRun) {
     console.log("\nrelease.mjs: [dry-run] the bump changed:");
     run("git --no-pager diff --stat");
     run("git checkout -- ."); // the tree was clean, so this puts back exactly the bump
-    console.log(`\nrelease.mjs: [dry-run] would commit "Patter tools ${version}", push main, and push ${tags.join(", ")}. Nothing was kept.`);
+    console.log(`\nrelease.mjs: [dry-run] would commit "${TOOLS_LABEL} ${version}", push main, and push ${tags.join(", ")}. Nothing was kept.`);
     process.exit(0);
   }
   run("git add -u"); // tree was clean, so -u stages exactly the bump
-  run(`git commit -m "Patter tools ${version}"`);
+  run(`git commit -m "${TOOLS_LABEL} ${version}"`);
 }
 // cli: no bump - the standalone binaries are built from HEAD at the tag; the version rides the tag name.
 
@@ -138,4 +140,4 @@ if (target === "tools" || (target === "play" && "js" in plan)) {
   // not proof: confirm with `npm run release:status`, or `npm view <package> version`.
   console.log("npm: the Release workflow publishes from this tag. Check it landed: npm run release:status");
 }
-console.log("Watch the pipeline(s): https://github.com/patterkit/patter/actions");
+console.log(`Watch the pipeline(s): https://github.com/${REPO}/actions`);

@@ -1,3 +1,5 @@
+// GENERATED - vendored from expr/tooling/release/release-guard.mjs by scripts/vendor-ports.mjs.
+// Do not edit here; edit the shared source and re-run the script.
 // Refuse a push that moves a tools package's source with nothing written for its next release.
 //
 //   npm run release:guard                 # origin/main..HEAD
@@ -8,15 +10,15 @@
 // nothing was ever released for them. The registry kept serving one build while the repo at that version number
 // held different source, and nothing anywhere went red.
 //
-// The Patter tools (model, core, ops, cli) share one version, moved by `npm run bump:tools`, and each has a
-// CHANGELOG whose "## [Unreleased]" section holds what the next release will say. `bump:tools` refuses a release
-// with nothing there. This guard is the other half: source that moves with NO entry waiting, in any of the four,
-// is a change nobody has said will be released. So a push is refused when
+// The family's tools (`tools.packages` in release.config.json) share one version, moved by `npm run bump:tools`,
+// and each has a CHANGELOG whose "## [Unreleased]" section holds what the next release will say. `bump:tools`
+// refuses a release with nothing there. This guard is the other half: source that moves with NO entry waiting, in
+// any of them, is a change nobody has said will be released. So a push is refused when
 //
-//   - it changes a tools package's source (tests, the manifest's version, and the CHANGELOG don't count; a manifest
-//     whose DEPENDENCIES change under an unchanged version does, since that changes what installs under a version
-//     npm already has), and
-//   - after it, none of the four CHANGELOGs has anything under "## [Unreleased]", and
+//   - it changes a tools package's source (tests, the README, the manifest's version, and the CHANGELOG don't
+//     count; a manifest whose DEPENDENCIES change under an unchanged version does, since that changes what
+//     installs under a version npm already has), and
+//   - after it, none of the tools' CHANGELOGs has anything under "## [Unreleased]", and
 //   - it isn't itself the release (the tools' version didn't move in it).
 //
 // A change that ships nothing a user would notice (a comment, a refactor) says so in a commit message, on a line
@@ -26,7 +28,7 @@
 // and a change to it gets a note here, not a refusal.
 
 import { execSync } from "node:child_process";
-import { root, TOOLS, RUNTIME } from "./lib/patter-tools.mjs";
+import { root, TOOLS, TOOLS_COUNT, RUNTIME } from "./lib/release-config.mjs";
 
 const out = (cmd) => execSync(cmd, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 const args = process.argv.slice(2);
@@ -98,7 +100,7 @@ if (waived) process.exit(0);
 const label = warnOnly ? "warning" : "error";
 console.error(`\nrelease-guard (${label}), comparing ${range}:\n`);
 console.error(`  changed with nothing written for the next release: ${touchedTools.map((t) => t.name).join(", ")}`);
-console.error("  These publish to npm. None of the four tools' CHANGELOGs has an entry under \"## [Unreleased]\",");
+console.error(`  These publish to npm. None of the ${TOOLS_COUNT} tools' CHANGELOGs has an entry under "## [Unreleased]",`);
 console.error("  so nothing says this change will ever be released, and `npm run bump:tools` would refuse to.");
 console.error("  Fix:  write the entry in the CHANGELOG of the package it changes, under \"## [Unreleased]\".");
 console.error("  If it ships nothing a user would notice (a comment, a refactor), say so in a commit message,");

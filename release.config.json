@@ -1,0 +1,121 @@
+{
+  "$comment": "What the shared release scripts need to know about this repo. The scripts are vendored from expr/tooling/release; scripts/lib/release-config.mjs explains each field.",
+  "repo": "patterkit/patter",
+  "scope": "@patterkit",
+  "tools": {
+    "label": "Patter tools",
+    "packages": [
+      "model",
+      "core",
+      "ops",
+      "cli"
+    ],
+    "cli": "cli",
+    "pinFollowers": [
+      "packages/patterpad",
+      "packages/patterpad-surface"
+    ]
+  },
+  "publishOrder": [
+    "model",
+    "core",
+    "runtime",
+    "ops",
+    "cli"
+  ],
+  "app": {
+    "label": "Patterpad",
+    "dir": "packages/patterpad",
+    "workflow": "patterpad.yml"
+  },
+  "play": {
+    "label": "Patterplay",
+    "js": {
+      "package": "runtime",
+      "floors": [
+        "model"
+      ],
+      "rangedBy": "ops",
+      "pinnedBy": [
+        "packages/patterpad"
+      ]
+    },
+    "corpus": [
+      "packages/conformance/corpus.json"
+    ],
+    "runtimes": [
+      {
+        "key": "js",
+        "name": "JS",
+        "kind": "npm",
+        "manifest": "packages/runtime/package.json",
+        "changelog": "packages/runtime/CHANGELOG.md",
+        "source": [
+          "packages/runtime"
+        ],
+        "constant": {
+          "rel": "packages/runtime/src/version.ts",
+          "pattern": "^export const PATTERPLAY_VERSION = \"([^\"]*)\";$"
+        }
+      },
+      {
+        "key": "unity",
+        "name": "Unity",
+        "kind": "upm",
+        "manifest": "ports/unity/Patterplay/package.json",
+        "changelog": "ports/unity/Patterplay/CHANGELOG.md",
+        "source": [
+          "ports/unity/Patterplay"
+        ],
+        "constant": {
+          "rel": "ports/unity/Patterplay/Runtime/PatterplayVersion.cs",
+          "pattern": "^\\s*public const string Current = \"([^\"]*)\";$"
+        }
+      },
+      {
+        "key": "unreal",
+        "name": "Unreal",
+        "kind": "uplugin",
+        "manifest": "ports/unreal/Patterplay/Patterplay.uplugin",
+        "changelog": "ports/unreal/Patterplay/CHANGELOG.md",
+        "source": [
+          "ports/unreal/Patterplay",
+          "ports/unreal/PatterplayDemo"
+        ],
+        "constant": {
+          "rel": "ports/unreal/Patterplay/Source/PatterplayRuntime/Public/Patter/Version.h",
+          "pattern": "^\\s*inline constexpr const char\\* PatterplayVersion = \"([^\"]*)\";$"
+        }
+      },
+      {
+        "key": "godot",
+        "name": "Godot",
+        "kind": "godot",
+        "manifest": "ports/godot/addons/patterplay/plugin.cfg",
+        "changelog": "ports/godot/addons/patterplay/CHANGELOG.md",
+        "source": [
+          "ports/godot/addons/patterplay"
+        ],
+        "constant": {
+          "rel": "ports/godot/addons/patterplay/runtime/patterplay_version.gd",
+          "pattern": "^const CURRENT := \"([^\"]*)\"$"
+        }
+      }
+    ]
+  },
+  "shippedMarkdown": [
+    "packages/runtime/README.md",
+    "packages/runtime/CHANGELOG.md",
+    "examples/drop-in/README.md",
+    "examples/tour-web/README.md",
+    "ports/unity/Patterplay/README.md",
+    "ports/unity/Patterplay/CHANGELOG.md",
+    "ports/unity/Patterplay/Samples~/PlayThrough/README.md",
+    "ports/unity/Patterplay/Samples~/TourDemo/README.md",
+    "ports/unreal/Patterplay/README.md",
+    "ports/unreal/Patterplay/CHANGELOG.md",
+    "ports/unreal/PatterplayDemo/README.md",
+    "ports/godot/addons/patterplay/README.md",
+    "ports/godot/addons/patterplay/CHANGELOG.md"
+  ]
+}

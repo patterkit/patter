@@ -1,3 +1,5 @@
+// GENERATED - vendored from expr/tooling/release/publish-npm.mjs by scripts/vendor-ports.mjs.
+// Do not edit here; edit the shared source and re-run the script.
 // Publish to npm every package whose version npm doesn't have yet. Run by the Release workflow on a `tools-v*` or
 // `play-js-v*` tag (.github/workflows/release.yml), after the typecheck, the build, and the tests.
 //
@@ -5,18 +7,19 @@
 //   node scripts/publish-npm.mjs --dry-run    say what would publish, and `npm publish --dry-run` each
 //
 // "Everything npm lacks" rather than "what the tag names", on purpose. The tools and the JS runtime depend on each
-// other across the two release routes: the runtime takes a range on model, ops a range on the runtime. Whichever tag
-// arrives first, the packages go out in dependency order (lib/patter-tools.mjs), so nothing is ever published
-// against a version of its neighbour that isn't there. A run with nothing new to publish says so and passes.
+// other across the two release routes: the runtime takes a range on a tools package, and a tools package may take
+// a range on the runtime. Whichever tag arrives first, the packages go out in dependency order (`publishOrder` in
+// release.config.json), so nothing is ever published against a version of its neighbour that isn't there. A run
+// with nothing new to publish says so and passes.
 //
-// The tag has to match what it names: `tools-v1.4.0` with the four tools at 1.4.0, `play-js-v1.1.2` with the
-// runtime at 1.1.2. A tag pushed by hand against the wrong commit is refused before anything is published.
+// The tag has to match what it names: `tools-v1.4.0` with the tools at 1.4.0, `play-js-v1.1.2` with the runtime
+// at 1.1.2. A tag pushed by hand against the wrong commit is refused before anything is published.
 //
 // Auth is npm trusted publishing (OIDC), set up per package against this workflow's file name: no token.
 
 import { execSync } from "node:child_process";
 import { resolve } from "node:path";
-import { root, PUBLISHED, RUNTIME, manifestOf, toolsVersions, tagOfTools } from "./lib/patter-tools.mjs";
+import { root, PUBLISHED, RUNTIME, manifestOf, toolsVersions, tagOfTools } from "./lib/release-config.mjs";
 
 const dryRun = process.argv.includes("--dry-run");
 const die = (msg) => { console.error(`publish-npm: ${msg}`); process.exit(1); };

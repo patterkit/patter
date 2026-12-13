@@ -124,6 +124,18 @@ fields npm has with the repo's (`scripts/check-published-manifests.mjs`, shared 
 and every install got two copies of the registry. It's a report now, not a gate: a tag-driven release always
 publishes a new version, and between releases a difference is normal.
 
+## Where the release scripts live
+
+The scripts that bump, tag, publish, and guard a release are shared with Storylets. They have one home,
+`expr/tooling/release`, and are copied into `scripts/` here by expr's `scripts/vendor-ports.mjs`; each copy says so
+on its first line. To change one, edit it in expr, run `node scripts/vendor-ports.mjs` there, and commit both
+repos. The Ports workflow fails on a copy edited in place.
+
+What's particular to this repo is in `release.config.json` at the root: the npm scope, which packages are the
+tools, the order they publish in, the four runtimes and where each keeps its version, Patterpad's folder and
+workflow, and the Markdown files the release zips carry. A new tools package, or a file added to a zip, is an edit
+there, not to a script.
+
 ## Tag scheme
 
 CI keys each pipeline off a tag prefix:

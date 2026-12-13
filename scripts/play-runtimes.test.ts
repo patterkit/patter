@@ -1,7 +1,10 @@
-// How `bump:play` and `release:play` work out a release: the four Patterplay runtimes share MAJOR.MINOR, a minor or
+// GENERATED - vendored from expr/tooling/release/play-runtimes.test.ts by scripts/vendor-ports.mjs.
+// Do not edit here; edit the shared source and re-run the script.
+// How `bump:play` and `release:play` work out a release: the four runtimes share MAJOR.MINOR, a minor or
 // major moves all four, and a patch moves only the runtimes it names, each to its own next number.
 import { describe, expect, it } from "vitest";
-import { planRelease, describePlan } from "./lib/patterplay-runtimes.mjs";
+import { planRelease, describePlan } from "./lib/runtimes.mjs";
+import { PLAY_LABEL } from "./lib/release-config.mjs";
 
 const split = { js: "1.1.0", unity: "1.1.3", unreal: "1.1.1", godot: "1.1.0" };
 
@@ -24,7 +27,7 @@ describe("planRelease", () => {
   });
   it("refuses a patch that names no runtime, an unknown one, or one twice", () => {
     expect(() => planRelease(["patch"], split)).toThrow(/name the runtimes/);
-    expect(() => planRelease(["patch", "flash"], split)).toThrow(/not a Patterplay runtime/);
+    expect(() => planRelease(["patch", "flash"], split)).toThrow(/not a .+ runtime: flash/);
     expect(() => planRelease(["patch", "js", "js"], split)).toThrow(/twice/);
   });
   it("refuses to plan from runtimes that don't share a minor", () => {
@@ -34,7 +37,7 @@ describe("planRelease", () => {
 
 describe("describePlan", () => {
   it("names one version when all four move together, and each runtime otherwise", () => {
-    expect(describePlan({ js: "1.2.0", unity: "1.2.0", unreal: "1.2.0", godot: "1.2.0" })).toBe("Patterplay 1.2.0");
-    expect(describePlan({ unreal: "1.1.2", godot: "1.1.1" })).toBe("Patterplay Unreal 1.1.2, Godot 1.1.1");
+    expect(describePlan({ js: "1.2.0", unity: "1.2.0", unreal: "1.2.0", godot: "1.2.0" })).toBe(`${PLAY_LABEL} 1.2.0`);
+    expect(describePlan({ unreal: "1.1.2", godot: "1.1.1" })).toBe(`${PLAY_LABEL} Unreal 1.1.2, Godot 1.1.1`);
   });
 });
