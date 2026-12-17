@@ -8,7 +8,9 @@
 // state, each with its own per-flow half + cursor + PRNG.
 // ---------------------------------------------------------------------------
 
-export { Engine, Flow, Checkpoint } from "./engine.js";
+export { Engine } from "./engine.js";
+export { Flow } from "./flow.js";
+export { Checkpoint } from "./checkpoint.js";
 // What this runtime is, and the check an extension makes against it at start-up.
 export { PATTERPLAY_VERSION, versionInRange } from "./version.js";
 // A quality's ladder over a bare list of stages, as the Storylet Engine's runtime exports them: for a game
@@ -34,7 +36,7 @@ export type {
   EngineSave, SaveGame, SaveGameV3, FlowSnapshot, FlowState, FlowValues, FlowCursor, SelectorSnapshot, SavedChoice, SavedChoiceOption, SavedChoicePrompt, StackFrame, SaveEnvelope,
   BeatInfo, OutlineNode, OutlineBlock, OutlineScene, FlatBeat,
   TraceEvent, EngineTraceHandler, LogEntry, EngineLogEntry, PlayError, Steerer, GatePoint, PickPoint,
-} from "./engine.js";
+} from "./types.js";
 
 // The bundle inspector's runtime half: what a game may call, read off the asset with no Engine.
 export { describeBundle } from "./describe.js";

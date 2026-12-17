@@ -1,19 +1,11 @@
-// ---------------------------------------------------------------------------
-// The thin runner: the flow API turned from pull to push, for straightforward
-// games. Start a conversation, and the runner hands each beat to the game as an
-// event; the game shows it however it likes and calls next() when it's ready.
-// A choice waits for choose(id). Nothing else: no timing, no auto-advance, no
-// UI, no audio. A line carries its beat id, so a game plays its recording with
-// the audio resolver, or its own. The same runner in every Patterplay runtime.
+// The thin runner: the flow API turned from pull to push. The runner hands each beat to the game as an event,
+// and the game calls next() when it's ready; a choice waits for choose(id). No timing, UI, or audio.
 //
 //   const runner = new Runner(engine);
 //   runner.on("line", (step) => { show(step.speakerLabel, step.text); });
 //   runner.on("choice", (step) => offer(step.options));   // then runner.choose(id)
 //   runner.on("ended", (reason) => close());   // "ended", or "ran-dry": a choice had nothing left
 //   runner.begin();            // the project's start scene; next() on each click
-//
-// A fuller dialogue manager for more complex games, Patterstage, is coming.
-// ---------------------------------------------------------------------------
 
 import type { ChoiceOption, FlowEndReason, Engine, Flow, StepResult } from "@patterkit/runtime";
 

@@ -1,33 +1,6 @@
-// ---------------------------------------------------------------------------
-// describeBundle - the bundle inspector's runtime half.
-//
-// A BUNDLE-level function, deliberately NOT an Engine method. It answers the
-// integrator's question from the imported asset alone, with no engine, no state
-// and nothing running:
-//
-//     I dropped a .patterc into my project. What may my game code call, and is
-//     this the bundle I think it is?
-//
-// That is a different question from the one the property examiner answers. The
-// examiner (Engine.listProperties + the per-engine state panels) watches and
-// edits a LIVE game. This is static: it is the API boundary made visible, read
-// off the asset in an editor inspector before anything runs.
-//
-// Three readers. The integrator reads the addresses and the host scopes: those
-// are what game code may call and what it must supply. The writer reads them
-// when nothing happens on `runFlow("x", "some_scene")` - the address they typed
-// is not in the list. The designer reads the identity and counts to confirm
-// what actually shipped.
-//
-// Everything is in BUNDLE ORDER, never sorted: two runtimes must render the
-// same rows in the same sequence, and bundle order is the only order all four
-// ports can agree on without importing a collation rule.
-//
-// Cheap by construction. Scenes, blocks and declarations are walked once;
-// nothing here parses an expression, resolves a string table, or touches the
-// per-locale text. `beats` is the one count that requires descending to the
-// leaves, and it is a running total taken during the same single walk.
-// ---------------------------------------------------------------------------
+// describeBundle: what a game may call, read off a bundle alone, with no engine and nothing running. It's
+// the inspector's view of an imported asset: its identity, its addresses and host scopes, and its counts.
+// Everything is in bundle order, never sorted, so every runtime lists the same rows in the same order.
 
 import { effectiveGameId } from "@patterkit/model";
 import type {

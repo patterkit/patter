@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // The Patterplay version, and the one check against it.
 //
-// An extension (Patterstage, Pattershot) ships apart from Patterplay and never bundles it, so it checks at
+// An extension ships apart from Patterplay and never bundles it, so it checks at
 // start-up that the Patterplay it finds is one it was built for. Unity's and npm's packages can declare a
 // version range, but Unreal's .uplugin and Godot's plugin.cfg can't, so the check that works on every engine
 // runs in code: PATTERPLAY_VERSION says what this runtime is, and versionInRange tests it.

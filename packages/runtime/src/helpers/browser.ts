@@ -5,7 +5,6 @@
 // Built by this package rather than the runtime because this is the one package that depends on
 // both: the runtime cannot bundle the helpers without bundling itself twice. The export names of the
 // two do not overlap (pinned by test/browser-drop-in.test.ts), so `export *` from each is exact.
-// Asked for by the Storylets side (from-storylets/browser-drop-in-carries-the-helpers, 2026-09-04),
-// whose `storyletengine.min.js` took the same shape the same day.
+// The Storylet Engine's `storyletengine.min.js` has the same shape.
 export * from "@patterkit/runtime";
 export * from "./index.js";

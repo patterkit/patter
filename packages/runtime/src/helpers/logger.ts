@@ -1,18 +1,10 @@
 // ---------------------------------------------------------------------------
-// The Patterplay state logger: an ADAPTER over the kernel logger in
-// @wildwinter/scoperegistry, plus `logStep`, which is this product's own.
+// The Patterplay state logger: an adapter over the kernel logger in
+// @wildwinter/scoperegistry (shared with the Storylet Engine), plus `logStep`, which is this product's own.
+// The kernel logs a property write as it lands, on the PropertyBag audit hook, and diffs only the state
+// that has no hook: here, the visit counts.
 //
-// It used to diff whole `engine.saveGame()` snapshots. That could only ever say
-// what changed BETWEEN captures, which means it could not see a value that
-// changed and changed back, could not name the reason a host attached to a
-// write, and reported a write only once something asked. The kernel logs a
-// property write as it LANDS, on the PropertyBag audit hook, and keeps the diff
-// for state that has no hook - here, the visit counts.
-//
-// The Storylet Engine's logger was already this shape; its core is what moved
-// into the kernel. Same core, two adapters.
-//
-// Paths, unchanged:
+// Paths:
 //   @patter.x              the shared globals
 //   @scene:<sceneId>.x     the shared scene props
 //   visit:<nodeId>         shared visit counts
@@ -82,8 +74,7 @@ function describeStep(step: StepResult): string {
 }
 const gd = (data: unknown): string => (data ? ` gameData=${JSON.stringify(data)}` : "");
 
-/** The visit counts, which live in no bag and so have no audit hook: the kernel diffs
- *  these on capture, exactly as the whole logger used to work. */
+/** The visit counts, which live in no bag and so have no audit hook: the kernel diffs these on capture. */
 function visitState(engine: Engine): StateSnapshot {
   const out: StateSnapshot = {};
   for (const [id, n] of Object.entries(engine.getVisitCounts())) out[`visit:${id}`] = n;

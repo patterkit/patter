@@ -1,47 +1,12 @@
-// ---------------------------------------------------------------------------
-// Live debug link (#181) - the game-side client.
-//
-// Streams a running game's story position to Patterpad over a localhost
-// WebSocket, so the editor can follow the live cursor like a debugger. It is
-// OBSERVE-ONLY: the game stays in control; the editor is a passive mirror.
-//
-// Wire protocol `patterplay/debug@1` (one JSON object per message):
-//   hello : { t:"hello", v:1, build, project?, flows? }           - on connect
-//   frame : { t:"frame", flow, sceneId, beatId, type, choiceId? } - per transition
-//   flow  : { t:"flowOpen" | "flowClose", flow }                  - lifecycle
-//   bundle: { t:"bundle", v:1, build, data }                      - EDITOR -> game: live bundle refresh.
-//           `data` is the full .patterc JSON. Pass an `onBundle` handler (or just feed it to
-//           `applyLiveBundle`, which picks strings-only vs full hot swap itself), then call
-//           `link.setBuild(newHash)` so the editor's match/stale pill updates.
-//   play  : { t:"play", v:1, id, sceneId, blockId, takeOver, build? } - EDITOR -> game: Play in game.
-//           The writer asked the running game to start that block now (`takeOver`: stop what the
-//           speakers are doing first). `build` is the editor's bundle hash, so a game still on an
-//           older bundle can answer "staleBuild". Pass an `onPlay` handler; it answers with
-//           `link.replyPlay(id, result)`, then or later. With no handler the link answers
-//           { started:false, reason:"unhandled" } itself.
-//   played: { t:"played", id, started, reason?, detail? } - game -> editor: the answer to `play`.
-//           `reason` is a short code (any string passes through; Patterpad has plain words for
-//           busy, unknownBlock, staleBuild, unhandled, and Patterstage's own); `detail` says more.
-//
-// The link is loopback-only on the editor side (127.0.0.1), so there's no pairing
-// token - only processes on the same machine can reach it. The client never throws
-// into the game loop - a missing/closed editor just means frames go nowhere.
-//
-// It reconnects (the rule Storylets' live link shares): until the game closes it, a
-// socket that closes or never opens is tried again after 1 s, doubling to 10 s, and
-// back to 1 s once a hello goes. Each new socket says hello again with the build and
-// the open flows. One line is logged when an open link is lost and one when it's
-// back; a link that never opened logs nothing. Frames are queued only while the
-// first socket connects: after any attempt fails, nothing queues until a socket is
-// open. The editor closes a game it replaced (another game connected) with code
-// 4000, and that one doesn't retry, so two games don't take turns. Wire it up after
-// each advance()/choose():
+// The live debug link, game side: streams a running game's story position to Patterpad over a loopback
+// WebSocket, so the editor can follow the cursor, and takes live bundle refreshes and "Play in game" requests
+// back. Observe-only, and it never throws into the game loop. The wire protocol, `patterplay/debug@1`, and the
+// reconnect rule are in docs/architecture.md.
 //
 //   const link = createDebugLink({ build: bundle.content.hash });
 //   link.flowOpened("main");
-//   // ...after each step:
+//   // ...after each advance() or choose():
 //   link.observe("main", flow.currentScene, step.id ?? null, step.type);
-// ---------------------------------------------------------------------------
 
 /** A minimal structural type for a WebSocket implementation (browsers + Node 21+ have a global one). */
 export interface DebugSocketLike {

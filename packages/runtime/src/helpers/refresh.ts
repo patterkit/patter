@@ -1,16 +1,8 @@
-// ---------------------------------------------------------------------------
-// Live bundle refresh (design/proposals/live-bundle-refresh.md) - the game-side
-// applier. The editor pushes a freshly compiled bundle over the debug link
-// (createDebugLink's `onBundle`); this helper picks the right tier and applies
-// it:
-//   - same structureHash  -> tier 1: engine.replaceStrings() - nothing restarts.
-//   - changed structure   -> tier 2: engine.hotSwap() - the run carried over,
-//                            content drift resolved by the save system (§9.8).
-// Returns the engine to keep using (the SAME one for "text", a REPLACEMENT for
-// "structure" - re-bind your Flow handles via engine.getFlow(id)) plus the
-// parsed bundle for the next comparison. Wire-up:
+// Live bundle refresh, the game side: given a freshly compiled bundle (from the debug link's `onBundle`),
+// apply it at the right tier. The same structure hash: `engine.replaceStrings()`, and nothing restarts.
+// A changed structure: `engine.hotSwap()`, which returns a replacement engine, so get flows again with
+// `engine.getFlow(id)`.
 //
-//   let { engine, bundle } = boot();
 //   const link = createDebugLink({
 //     build: bundle.content.hash!,
 //     onBundle: ({ build, data }) => {
@@ -20,7 +12,6 @@
 //       link.setBuild(build);
 //     },
 //   });
-// ---------------------------------------------------------------------------
 
 import { Engine } from "@patterkit/runtime";
 import type { Bundle } from "@patterkit/runtime";

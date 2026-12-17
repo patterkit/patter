@@ -48,7 +48,7 @@ export function runExpressionCase(c: ExpressionCase): ScalarValue {
 
 /**
  * Truthiness coercion; mirrors the runtime's `truthy`
- * (packages/runtime/src/engine.ts) so specificity atoms score identically to
+ * (packages/runtime/src/flow.ts) so specificity atoms score identically to
  * the `order: "specificity"` selector at play time.
  */
 function truthy(v: ScalarValue): boolean {
