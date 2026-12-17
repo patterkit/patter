@@ -14,8 +14,7 @@
 //       _link.SetBuild(build);
 //   }
 //
-// Lives in the Json assembly (needs Newtonsoft to parse the envelope + bundle); pure, so it is
-// corpus-compile-verified in the dotnet TestHost too.
+// Lives in the Json assembly (it needs Newtonsoft); pure, so the dotnet TestHost compiles it too.
 
 using Newtonsoft.Json.Linq;
 

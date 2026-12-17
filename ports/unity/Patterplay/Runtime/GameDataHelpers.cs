@@ -117,7 +117,7 @@ namespace Patterkit.Patterplay
                     if (slash < 0) return CopyExtensions(null);
                     var blocks = SceneOf(bundle, address.Substring(0, slash))?.Blocks ?? new List<Block>();
                     var blockRef = address.Substring(slash + 1);
-                    var block = blocks.Find(b => b.Id == blockRef) ?? blocks.Find(b => Engine.EffectiveGameId(b.GameId, b.Name) == blockRef);
+                    var block = blocks.Find(b => b.Id == blockRef) ?? blocks.Find(b => Addresses.EffectiveGameId(b.GameId, b.Name) == blockRef);
                     return CopyExtensions(block?.Extensions);
                 }
                 case "snippet": case "option": case "line": case "text": case "gameEvent":
@@ -155,7 +155,7 @@ namespace Patterkit.Patterplay
         {
             if (bundle.Scenes.TryGetValue(sceneRef, out var byId)) return byId;
             foreach (var scene in bundle.Scenes.Values)
-                if (Engine.EffectiveGameId(scene.GameId, scene.Name) == sceneRef) return scene;
+                if (Addresses.EffectiveGameId(scene.GameId, scene.Name) == sceneRef) return scene;
             return null;
         }
 

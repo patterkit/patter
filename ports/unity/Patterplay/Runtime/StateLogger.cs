@@ -1,16 +1,8 @@
-// The Patterplay state logger: the ADAPTER half, plus LogStep, which is this product's own.
+// The Patterplay state logger: the adapter half, plus LogStep, which is this product's own. The core
+// (push-based logging on the PropertyBag audit hook, the diff for what has no hook, and the re-mount that
+// survives a load) is the shared kernel's, in Expr/StateLogger.cs.
 //
-// The core - push-based property logging on the PropertyBag audit hook, the diff for what has
-// no hook, the re-mount that survives a load - is the shared kernel's, vendored beside this
-// file as Expr/StateLogger.cs and shared with the Storylet Engine.
-//
-// This used to diff whole SaveGame() snapshots, so it reported the NET change between captures:
-// a value that changed and changed back was invisible, and every write was late. It also
-// carried its own StateChange, its own DiffState and its own FormatValue; all three are the
-// kernel's now, and its value rendering goes through ExprValue.ToJsonString, which is the
-// same rule the JS runtime's JSON.stringify applies.
-//
-// Paths, unchanged:
+// Paths:
 //   @patter.x            the shared globals
 //   @scene:<sceneId>.x   the shared scene props
 //   visit:<nodeId>       shared visit counts
@@ -51,7 +43,7 @@ namespace Patterkit.Patterplay
         }
 
         /// <summary>The visit counts, which live in no bag and so have no audit hook: the kernel
-        /// diffs these on Capture, which is all this logger used to do for everything.</summary>
+        /// diffs these on Capture.</summary>
         internal static OrderedMap<string, ExprValue> VisitState(Engine engine)
         {
             var outMap = new OrderedMap<string, ExprValue>();
@@ -70,7 +62,7 @@ namespace Patterkit.Patterplay
         /// kernel, so there is one diff rule rather than two.</summary>
         public static List<StateChange> DiffState(Dictionary<string, ExprValue> prev, Dictionary<string, ExprValue> next)
         {
-            return StateLogger.DiffState(Engine.OrderedOf(prev), Engine.OrderedOf(next));
+            return StateLogger.DiffState(PatterKeys.OrderedOf(prev), PatterKeys.OrderedOf(next));
         }
 
         /// <summary>Create a state logger over an engine. Property writes log as they land; call

@@ -1,25 +1,11 @@
-// PatterDebugLink - the game-side client for Patterpad's live debug link. Streams a running game's
-// story position to the editor over a loopback WebSocket, so Patterpad follows the live cursor like a
-// debugger. OBSERVE-ONLY: the game stays in control; the editor is a passive mirror. The C# parity of
-// the JS @patterkit/runtime/helpers createDebugLink, same `patterplay/debug@1` wire protocol.
-//
-// It never throws into your game loop, and if the editor isn't listening every call is a silent no-op
-// (a shipped game on a player's machine has nothing on 127.0.0.1:4471, so it stays inert). Even so it
-// is a DEBUG tool: wire it behind `#if UNITY_EDITOR || DEVELOPMENT_BUILD` so it is stripped from a
-// release player build.
-//
-// It reconnects: while the game has it open, a socket that closes (or never opens) is tried again after
-// 1 s, doubling to at most 10 s, and sends its hello again when the editor is back. It logs one
-// "[Patterplay]" line on standard error when an established link is lost and one when it's back, nothing
-// per attempt. A link the editor replaced with another game (close code 4000) closes for good.
-//
-// Report position after each Advance()/Choose():
+// The game-side client for Patterpad's live debug link: streams a running game's story position to the
+// editor over a loopback WebSocket, observe-only, on the `patterplay/debug@1` protocol the JS helpers'
+// createDebugLink speaks. It never throws into the game loop, is a silent no-op when no editor is listening,
+// and reconnects with backoff. Wire it behind `#if UNITY_EDITOR || DEVELOPMENT_BUILD`.
 //
 //   var link = new PatterDebugLink(engine.BuildId, "My Game");
 //   link.FlowOpened("main");
-//   // ...after each step:
-//   link.Observe("main", flow.CurrentScene, step.Id, PatterDebugLink.TypeName(step.Type));
-//   // ...and when the flow ends:
+//   link.Observe("main", flow.CurrentScene, step.Id, PatterDebugLink.TypeName(step.Type)); // after each step
 //   link.FlowClosed("main");
 
 using System;
@@ -88,9 +74,8 @@ namespace Patterkit.Patterplay
         /// <summary>Test hook: frames waiting to be sent.</summary>
         internal int QueuedCount => _queue.Count;
 
-        /// <summary>What the link is doing, for the editor's Runtime State window. "the editor is not
-        /// listening" and "I never attached" look identical from inside a running game, and that is the
-        /// first question a link's user asks (from-storylets/weak-debug-registries).</summary>
+        /// <summary>What the link is doing, for the editor's Runtime State window: "the editor is not
+        /// listening" and "I never attached" look identical from inside a running game.</summary>
         public string State => _closed ? "closed" : _connected ? "connected" : "connecting";
 
         /// <summary>The build identity this link handshook with (moves on SetBuild after a live refresh).</summary>
@@ -147,9 +132,8 @@ namespace Patterkit.Patterplay
         /// beatId is sent as null, matching the JS client.</summary>
         public void Observe(string flowId, string sceneId, string beatId, string type, string choiceId = null)
         {
-            // A flow reports itself: FlowOpened is the host's job and nothing could check it, so a game
-            // that forgot it left the editor's list short - and the omission survived a reconnect,
-            // because the hello sends this set. Announce a flow we have not seen, then the frame.
+            // A flow reports itself: a game that forgot FlowOpened would leave the editor's list short, even
+            // after a reconnect, since the hello sends this set. Announce a flow not seen yet, then the frame.
             bool announce;
             lock (_flows) announce = _flows.Add(flowId);
             if (announce) Post("{\"t\":\"flowOpen\",\"flow\":" + Esc(flowId) + "}");
@@ -212,6 +196,17 @@ namespace Patterkit.Patterplay
             if (!_closed && (_connected || _startup)) _queue.Enqueue(json);
         }
 
+        /// <summary>The worker's state across attempts: the next wait, whether a link was ever made or has been
+        /// reported lost, and the receive buffers, made on the first open and kept.</summary>
+        private sealed class Attempts
+        {
+            public int WaitMs;
+            public bool EverOpened;
+            public bool Lost;
+            public byte[] Buffer;
+            public MemoryStream Frame;
+        }
+
         // The socket's worker: dial, and while the game has the link open, dial again after a close or a
         // failed attempt. Everything here runs off the main thread, so it touches no Unity API: the hello
         // is built from strings and the _flows set (under its lock), nothing else.
@@ -221,64 +216,18 @@ namespace Patterkit.Patterplay
             try { uri = new Uri(_url); }
             catch { _closed = true; return; } // an address that can't parse is never going to answer
 
-            int waitMs = _retryFirstMs;
-            bool everOpened = false;
-            bool lost = false;            // an established link went away and we said so
-            byte[] buffer = null;         // the receive buffers, made on the first open and kept
-            MemoryStream frame = null;
+            var tries = new Attempts { WaitMs = _retryFirstMs };
             try
             {
                 while (!ct.IsCancellationRequested)
                 {
                     var ws = new ClientWebSocket();
                     _ws = ws;
-                    bool opened = false;
-                    try
-                    {
-                        await ws.ConnectAsync(uri, ct).ConfigureAwait(false);
-                        opened = true;
-                        // A Post racing the last close may have queued after the drop; it's stale.
-                        if (everOpened) while (_queue.TryDequeue(out _)) { }
-                        everOpened = true;
-                        _connected = true;
-                        // Handshake first, so the editor can verify the build + seed the flow list before
-                        // frames. On a reconnect it's the same hello, with the build and the flows open now.
-                        await SendRaw(ws, HelloJson(), ct).ConfigureAwait(false);
-                        waitMs = _retryFirstMs;
-                        if (lost)
-                        {
-                            lost = false;
-                            Console.Error.WriteLine("[Patterplay] Live Link is back (" + _url + ").");
-                        }
-                        if (buffer == null) { buffer = new byte[64 * 1024]; frame = new MemoryStream(); }
-                        // Send + receive run concurrently: outgoing frames drain from _queue, incoming editor
-                        // messages (live bundle refresh) land in _inbox for the game to drain on its own thread.
-                        await Task.WhenAll(SendLoop(ws, ct), ReceiveLoop(ws, buffer, frame, ct)).ConfigureAwait(false);
-                    }
-                    catch
-                    {
-                        // Editor not listening / link dropped - try again below (never throw into the game).
-                    }
-                    _connected = false;
-                    _startup = false;
-                    while (_queue.TryDequeue(out _)) { }
-                    // CloseStatus is set once the editor's Close message arrived (ReceiveLoop returns on it).
-                    bool replaced = ws.CloseStatus.HasValue && (int)ws.CloseStatus.Value == CloseReplaced;
-                    ws.Dispose();
-                    if (replaced)
-                    {
-                        Console.Error.WriteLine("[Patterplay] Live Link: another game took the editor's link (" + _url + ").");
-                        return;
-                    }
-                    if (ct.IsCancellationRequested) return;
-                    if (opened && !lost)
-                    {
-                        lost = true;
-                        Console.Error.WriteLine("[Patterplay] Live Link lost (" + _url + "); retrying.");
-                    }
-                    RetryScheduled?.Invoke(waitMs);
-                    await Task.Delay(waitMs, ct).ConfigureAwait(false);
-                    waitMs = Math.Min(waitMs * 2, _retryMaxMs);
+                    bool opened = await ServeSocket(ws, uri, tries, ct).ConfigureAwait(false);
+                    if (EndSocket(ws, opened, tries, ct)) return;
+                    RetryScheduled?.Invoke(tries.WaitMs);
+                    await Task.Delay(tries.WaitMs, ct).ConfigureAwait(false);
+                    tries.WaitMs = Math.Min(tries.WaitMs * 2, _retryMaxMs);
                 }
             }
             catch
@@ -289,9 +238,67 @@ namespace Patterkit.Patterplay
             {
                 _closed = true;
                 _connected = false;
-                frame?.Dispose();
+                tries.Frame?.Dispose();
                 while (_queue.TryDequeue(out _)) { }
             }
+        }
+
+        /// <summary>One socket's life: connect, say hello, and send and receive until it closes. True if it opened.
+        /// Never throws: an editor that isn't listening, or a dropped link, ends it and the worker tries again.</summary>
+        private async Task<bool> ServeSocket(ClientWebSocket ws, Uri uri, Attempts tries, CancellationToken ct)
+        {
+            bool opened = false;
+            try
+            {
+                await ws.ConnectAsync(uri, ct).ConfigureAwait(false);
+                opened = true;
+                // A Post racing the last close may have queued after the drop; it's stale.
+                if (tries.EverOpened) while (_queue.TryDequeue(out _)) { }
+                tries.EverOpened = true;
+                _connected = true;
+                // Handshake first, so the editor can verify the build and seed the flow list before frames. On a
+                // reconnect it's the same hello, with the build and the flows open now.
+                await SendRaw(ws, HelloJson(), ct).ConfigureAwait(false);
+                tries.WaitMs = _retryFirstMs;
+                if (tries.Lost)
+                {
+                    tries.Lost = false;
+                    Console.Error.WriteLine("[Patterplay] Live Link is back (" + _url + ").");
+                }
+                if (tries.Buffer == null) { tries.Buffer = new byte[64 * 1024]; tries.Frame = new MemoryStream(); }
+                // Send and receive run concurrently: outgoing frames drain from _queue, incoming editor messages
+                // (a live bundle refresh, Play in game) land in _inbox for the game to drain on its own thread.
+                await Task.WhenAll(SendLoop(ws, ct), ReceiveLoop(ws, tries.Buffer, tries.Frame, ct)).ConfigureAwait(false);
+            }
+            catch
+            {
+                // Editor not listening / link dropped - try again (never throw into the game).
+            }
+            return opened;
+        }
+
+        /// <summary>After a socket closes: drop what was queued for it, and say whether the worker stops (the editor
+        /// gave the link to another game, or Close() was called). An established link going away is reported once.</summary>
+        private bool EndSocket(ClientWebSocket ws, bool opened, Attempts tries, CancellationToken ct)
+        {
+            _connected = false;
+            _startup = false;
+            while (_queue.TryDequeue(out _)) { }
+            // CloseStatus is set once the editor's Close message arrived (ReceiveLoop returns on it).
+            bool replaced = ws.CloseStatus.HasValue && (int)ws.CloseStatus.Value == CloseReplaced;
+            ws.Dispose();
+            if (replaced)
+            {
+                Console.Error.WriteLine("[Patterplay] Live Link: another game took the editor's link (" + _url + ").");
+                return true;
+            }
+            if (ct.IsCancellationRequested) return true;
+            if (opened && !tries.Lost)
+            {
+                tries.Lost = true;
+                Console.Error.WriteLine("[Patterplay] Live Link lost (" + _url + "); retrying.");
+            }
+            return false;
         }
 
         private async Task SendLoop(ClientWebSocket ws, CancellationToken ct)

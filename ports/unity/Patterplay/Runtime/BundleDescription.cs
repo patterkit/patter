@@ -1,19 +1,7 @@
-// The bundle inspector's runtime half: describe a compiled bundle without running it. Port of the
-// JS reference (packages/runtime/src/describe.ts); read that header for the argument, which is not
-// repeated here.
-//
-// A BUNDLE-level function, deliberately NOT an Engine method. It answers the integrator's question
-// from the imported asset alone, with no engine, no state and nothing running:
-//
-//     I dropped a .patterc into my project. What may my game code call, and is this the bundle I
-//     think it is?
-//
-// That is a different question from the one PatterStateWindow answers: the examiner watches and
-// edits a LIVE game, this is static, read off the asset before anything runs.
-//
-// Everything is in BUNDLE ORDER, never sorted: two runtimes must render the same rows in the same
-// sequence, and bundle order is the only order all four ports agree on without a collation rule.
-// Cheap by construction: one walk, no expression parsing, no string tables.
+// Describe a compiled bundle without running it: what the game may call, and which bundle this is. Mirrors
+// packages/runtime/src/describe.ts. A bundle-level function, not an Engine method: it reads the asset alone,
+// with no engine and nothing running. Everything is in bundle order, never sorted, so every runtime renders
+// the same rows in the same sequence.
 
 using System.Collections.Generic;
 using Wildwinter.Expr;
@@ -146,17 +134,28 @@ namespace Patterkit.Patterplay
         {
             var d = new BundleDescription();
             d.Counts.Cast = bundle.Cast != null ? bundle.Cast.Count : 0;
+            DescribeScenes(bundle, d);
+            DescribeHostScopes(bundle, d);
+            if (bundle.Properties != null)
+                foreach (var decl in bundle.Properties) d.Properties.Patter.Add(SummariseProperty(decl, true));
+            DescribeGameData(bundle, d);
+            DescribeIdentity(bundle, d.Identity);
+            return d;
+        }
 
+        /// <summary>Each scene's address and blocks, its per-scene properties, and the counts of what's in it.</summary>
+        private static void DescribeScenes(Bundle bundle, BundleDescription d)
+        {
             foreach (var kv in bundle.Scenes)
             {
                 var scene = kv.Value;
                 d.Counts.Scenes++;
-                var addr = new AddressSummary { GameId = Engine.EffectiveGameId(scene.GameId, scene.Name), Name = scene.Name };
+                var addr = new AddressSummary { GameId = Addresses.EffectiveGameId(scene.GameId, scene.Name), Name = scene.Name };
                 foreach (var b in scene.Blocks)
-                    addr.Blocks.Add(new BlockAddress { GameId = Engine.EffectiveGameId(b.GameId, b.Name), Name = b.Name });
+                    addr.Blocks.Add(new BlockAddress { GameId = Addresses.EffectiveGameId(b.GameId, b.Name), Name = b.Name });
                 d.Addresses.Add(addr);
                 foreach (var b in scene.Blocks) CountBlock(b, d.Counts);
-                // Scene-local declarations default to PER-FLOW, unlike project-level ones.
+                // Scene-local declarations default to per-flow, unlike project-level ones.
                 if (scene.SceneProps != null && scene.SceneProps.Count > 0)
                 {
                     var sp = new ScenePropertySummary { GameId = addr.GameId };
@@ -164,53 +163,58 @@ namespace Patterkit.Patterplay
                     d.Properties.Scene.Add(sp);
                 }
             }
+        }
 
-            if (bundle.ScopeRegistry != null)
-                foreach (var spec in bundle.ScopeRegistry.Scopes)
+        private static void DescribeHostScopes(Bundle bundle, BundleDescription d)
+        {
+            if (bundle.ScopeRegistry == null) return;
+            foreach (var spec in bundle.ScopeRegistry.Scopes)
+            {
+                var hs = new HostScopeSummary
                 {
-                    var hs = new HostScopeSummary
+                    Token = spec.Token,
+                    Writable = spec.Writable ?? true,
+                    Opaque = spec.Declarations == null,
+                };
+                if (spec.Declarations != null)
+                    foreach (var decl in spec.Declarations) hs.Properties.Add(SummariseHostProperty(decl));
+                d.HostScopes.Add(hs);
+            }
+        }
+
+        /// <summary>The declared gameData fields, by kind; a kind with none is left out.</summary>
+        private static void DescribeGameData(Bundle bundle, BundleDescription d)
+        {
+            if (bundle.GameDataFields == null) return;
+            foreach (var kv in bundle.GameDataFields)
+            {
+                if (kv.Value == null || kv.Value.Count == 0) continue;
+                var gd = new GameDataSummary { Kind = kv.Key };
+                foreach (var f in kv.Value)
+                    gd.Fields.Add(new GameDataFieldSummary
                     {
-                        Token = spec.Token,
-                        Writable = spec.Writable ?? true,
-                        Opaque = spec.Declarations == null,
-                    };
-                    if (spec.Declarations != null)
-                        foreach (var decl in spec.Declarations) hs.Properties.Add(SummariseHostProperty(decl));
-                    d.HostScopes.Add(hs);
-                }
+                        Name = f.Name, Type = f.Type, HasDefault = f.Default != null,
+                        Values = f.Values != null ? new List<string>(f.Values) : null,
+                        Purpose = f.Purpose,
+                    });
+                d.GameData.Add(gd);
+            }
+        }
 
-            if (bundle.Properties != null)
-                foreach (var decl in bundle.Properties) d.Properties.Patter.Add(SummariseProperty(decl, true));
-
-            if (bundle.GameDataFields != null)
-                foreach (var kv in bundle.GameDataFields)
-                {
-                    if (kv.Value == null || kv.Value.Count == 0) continue;
-                    var gd = new GameDataSummary { Kind = kv.Key };
-                    foreach (var f in kv.Value)
-                        gd.Fields.Add(new GameDataFieldSummary
-                        {
-                            Name = f.Name, Type = f.Type, HasDefault = f.Default != null,
-                            Values = f.Values != null ? new List<string>(f.Values) : null,
-                            Purpose = f.Purpose,
-                        });
-                    d.GameData.Add(gd);
-                }
-
-            d.Identity.Schema = bundle.Schema;
-            d.Identity.Project = bundle.ContentProject;
-            d.Identity.Version = bundle.ContentVersion;
-            d.Identity.Hash = bundle.ContentHash;
-            d.Identity.StructureHash = bundle.StructureHash;
-            d.Identity.Voiced = bundle.Voiced;
-            d.Identity.DefaultLocale = bundle.Locales.Default;
-            d.Identity.Locales = new List<string>(bundle.Locales.Included);
-            // Absent means "embedded": the back-compat default a bundle written before the field
-            // existed relies on.
-            d.Identity.Localisation = bundle.Localisation != null && !string.IsNullOrEmpty(bundle.Localisation.Mode)
+        private static void DescribeIdentity(Bundle bundle, BundleIdentity id)
+        {
+            id.Schema = bundle.Schema;
+            id.Project = bundle.ContentProject;
+            id.Version = bundle.ContentVersion;
+            id.Hash = bundle.ContentHash;
+            id.StructureHash = bundle.StructureHash;
+            id.Voiced = bundle.Voiced;
+            id.DefaultLocale = bundle.Locales.Default;
+            id.Locales = new List<string>(bundle.Locales.Included);
+            // Absent means "embedded".
+            id.Localisation = bundle.Localisation != null && !string.IsNullOrEmpty(bundle.Localisation.Mode)
                 ? bundle.Localisation.Mode : "embedded";
-            d.Identity.SourceDebug = bundle.Localisation != null && bundle.Localisation.SourceDebug;
-            return d;
+            id.SourceDebug = bundle.Localisation != null && bundle.Localisation.SourceDebug;
         }
 
         private static PropertySummary SummariseProperty(PropertyDecl decl, bool scopeDefault) => new PropertySummary

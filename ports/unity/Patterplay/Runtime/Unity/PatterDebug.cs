@@ -1,13 +1,9 @@
 // A tiny registry so the editor "Runtime State" window can watch live engines during
 // play. In your game, after creating an Engine, call PatterDebug.Register(engine).
 //
-// The references are WEAK, and that is the point: a debug registry is an OBSERVER, and an observer
-// must not decide what stays alive. Held strongly, an engine the game replaced - a Restart button, a
-// scene change, a live bundle swap - stayed alive with its whole compiled story for the life of the
-// process, and nothing looked wrong: the window simply went on listing a run that had ended. A
-// registry that only behaves when every host remembers to Unregister is one that fails quietly on the
-// day somebody forgets. (from-storylets/weak-debug-registries; Unreal's FPatterDebug already did
-// this, which is the inconsistency that prompted the note.)
+// The references are weak: an observer mustn't decide what stays alive. Held strongly, an engine the
+// game replaced (a restart, a scene change, a live bundle swap) would stay alive with its whole story,
+// and the window would go on listing a run that had ended.
 
 using System;
 using System.Collections.Generic;

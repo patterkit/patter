@@ -1,17 +1,6 @@
-// The Inspector for an imported .patterc: the bundle inspector's Unity view.
-//
-// It answers the integrator's question from the imported asset alone, with nothing running:
-// what may my game code call, and is this the bundle I think it is? The data comes from
-// BundleInfo.DescribeBundle (Runtime/BundleDescription.cs), which is the same description the JS,
-// Unreal and Godot views render - so two people on two engines reading the same asset see the
-// same rows in the same order.
-//
-// Contrast PatterStateWindow, which is the LIVE property examiner: it needs a running game and
-// edits what it shows. This needs neither and edits nothing.
-//
-// Sections are foldouts kept in SessionState, so a chosen shape survives a domain reload rather
-// than snapping shut every time a script compiles. Identity and Addresses start open: they are
-// what an integrator opens the asset for. The raw JSON is demoted to a foldout at the bottom.
+// The Inspector for an imported .patterc: what the game may call, and which bundle this is, read off the
+// asset with nothing running. The rows come from BundleInfo.DescribeBundle, the description every runtime's
+// view renders in the same order. Foldouts are kept in SessionState, so they survive a domain reload.
 
 using System;
 using System.Collections.Generic;
@@ -45,123 +34,123 @@ namespace Patterkit.Patterplay.Editor
             catch (Exception e) { EditorGUILayout.HelpBox(e.Message, MessageType.Error); return; }
 
             var d = BundleInfo.DescribeBundle(b);
+            DrawIdentity(d.Identity);
+            DrawAddresses(d.Addresses);
+            DrawHostScopes(d.HostScopes);
+            DrawStoryProperties(d.Properties);
+            DrawGameData(d.GameData);
+            DrawCounts(d.Counts);
+            DrawRawJson(asset.Json);
+        }
 
-            // --- identity --------------------------------------------------------------
-            EditorGUILayout.LabelField(
-                string.IsNullOrEmpty(d.Identity.Project) ? "(unnamed project)" : d.Identity.Project,
-                EditorStyles.largeLabel);
-            // A source-debug build embeds the source language purely so it can be played. Shipping
-            // one is a mistake that is otherwise visible only as "Localisation: IDs-only".
-            if (d.Identity.SourceDebug)
+        private static void DrawIdentity(BundleIdentity id)
+        {
+            EditorGUILayout.LabelField(string.IsNullOrEmpty(id.Project) ? "(unnamed project)" : id.Project, EditorStyles.largeLabel);
+            // Shipping a source-debug build is a mistake otherwise visible only as "Localisation: IDs-only".
+            if (id.SourceDebug)
                 EditorGUILayout.HelpBox("SOURCE DEBUG build: the strings are the source language, for debugging. Not shippable.", MessageType.Warning);
 
-            if (Foldout("identity", "Identity", -1, true))
+            if (!Foldout("identity", "Identity", -1, true)) return;
+            using (new EditorGUI.IndentLevelScope())
             {
-                using (new EditorGUI.IndentLevelScope())
+                if (!string.IsNullOrEmpty(id.Version)) Row("Version", id.Version);
+                Row("Schema", id.Schema);
+                Row("Default locale", id.DefaultLocale);
+                Row("Locales", id.Locales.Count > 0 ? string.Join(", ", id.Locales) : "-");
+                Row("Strings", id.Localisation == "ids" ? "IDs-only (the game localises)" : "embedded");
+                if (id.Voiced) Row("Voiced", "yes");
+                if (!string.IsNullOrEmpty(id.Hash)) Row("Hash", id.Hash);
+                // An equal Structure and a different Hash means a text-only edit, which a live refresh can swap in.
+                if (!string.IsNullOrEmpty(id.StructureHash)) Row("Structure", id.StructureHash);
+            }
+        }
+
+        private static void DrawAddresses(List<AddressSummary> addresses)
+        {
+            if (!Foldout("addresses", "Addresses", addresses.Count, true)) return;
+            using (new EditorGUI.IndentLevelScope())
+            {
+                if (addresses.Count == 0) EditorGUILayout.LabelField("no scenes");
+                foreach (var a in addresses)
                 {
-                    if (!string.IsNullOrEmpty(d.Identity.Version)) Row("Version", d.Identity.Version);
-                    Row("Schema", d.Identity.Schema);
-                    Row("Default locale", d.Identity.DefaultLocale);
-                    Row("Locales", d.Identity.Locales.Count > 0 ? string.Join(", ", d.Identity.Locales) : "-");
-                    Row("Strings", d.Identity.Localisation == "ids" ? "IDs-only (the game localises)" : "embedded");
-                    if (d.Identity.Voiced) Row("Voiced", "yes");
-                    if (!string.IsNullOrEmpty(d.Identity.Hash)) Row("Hash", d.Identity.Hash);
-                    // Equal Structure + a different Hash means a TEXT-ONLY edit, which is what makes a
-                    // live hot-swap safe. Both are shown so those can be told apart at sight.
-                    if (!string.IsNullOrEmpty(d.Identity.StructureHash)) Row("Structure", d.Identity.StructureHash);
+                    Row(a.GameId, a.Name);
+                    // Nested, because a block address belongs to its scene: the pair is the address.
+                    using (new EditorGUI.IndentLevelScope())
+                        foreach (var blk in a.Blocks) Row(blk.GameId, blk.Name);
                 }
             }
+        }
 
-            // --- addresses -------------------------------------------------------------
-            if (Foldout("addresses", "Addresses", d.Addresses.Count, true))
+        private static void DrawHostScopes(List<HostScopeSummary> scopes)
+        {
+            if (!Foldout("host", "Host properties", scopes.Sum(s => s.Properties.Count), true)) return;
+            using (new EditorGUI.IndentLevelScope())
             {
-                using (new EditorGUI.IndentLevelScope())
+                if (scopes.Count == 0) EditorGUILayout.LabelField("the game supplies nothing");
+                foreach (var s in scopes)
                 {
-                    if (d.Addresses.Count == 0) EditorGUILayout.LabelField("no scenes");
-                    foreach (var a in d.Addresses)
-                    {
-                        Row(a.GameId, a.Name);
-                        // Nested, because a block address is SCENE-SCOPED: the pair is the address, and
-                        // flattening the list would invite calling one alone.
-                        using (new EditorGUI.IndentLevelScope())
-                            foreach (var blk in a.Blocks) Row(blk.GameId, blk.Name);
-                    }
+                    Row("@" + s.Token, s.Opaque ? "any name, unchecked" : $"{s.Properties.Count} declared"
+                        + (s.Writable ? "" : "  (read-only)"));
+                    using (new EditorGUI.IndentLevelScope())
+                        foreach (var p in s.Properties) PropertyRow(p);
                 }
             }
+        }
 
-            // --- host scopes -----------------------------------------------------------
-            int hostCount = d.HostScopes.Sum(s => s.Properties.Count);
-            if (Foldout("host", "Host properties", hostCount, true))
+        private static void DrawStoryProperties(OwnedProperties owned)
+        {
+            int count = owned.Patter.Count + owned.Scene.Sum(s => s.Properties.Count);
+            if (!Foldout("owned", "Story properties", count, false)) return;
+            using (new EditorGUI.IndentLevelScope())
             {
-                using (new EditorGUI.IndentLevelScope())
+                if (count == 0) EditorGUILayout.LabelField("none declared");
+                foreach (var p in owned.Patter) PropertyRow(p);
+                foreach (var s in owned.Scene)
                 {
-                    if (d.HostScopes.Count == 0) EditorGUILayout.LabelField("the game supplies nothing");
-                    foreach (var s in d.HostScopes)
-                    {
-                        Row("@" + s.Token, s.Opaque ? "any name, unchecked" : $"{s.Properties.Count} declared"
-                            + (s.Writable ? "" : "  (read-only)"));
-                        using (new EditorGUI.IndentLevelScope())
-                            foreach (var p in s.Properties) PropertyRow(p);
-                    }
+                    Row("@scene", s.GameId);
+                    using (new EditorGUI.IndentLevelScope())
+                        foreach (var p in s.Properties) PropertyRow(p);
                 }
             }
+        }
 
-            // --- story-owned -----------------------------------------------------------
-            int ownedCount = d.Properties.Patter.Count + d.Properties.Scene.Sum(s => s.Properties.Count);
-            if (Foldout("owned", "Story properties", ownedCount, false))
-            {
-                using (new EditorGUI.IndentLevelScope())
+        private static void DrawGameData(List<GameDataSummary> gameData)
+        {
+            if (gameData.Count == 0 || !Foldout("gamedata", "Game data", gameData.Sum(g => g.Fields.Count), false)) return;
+            using (new EditorGUI.IndentLevelScope())
+                foreach (var g in gameData)
                 {
-                    if (ownedCount == 0) EditorGUILayout.LabelField("none declared");
-                    foreach (var p in d.Properties.Patter) PropertyRow(p);
-                    foreach (var s in d.Properties.Scene)
-                    {
-                        Row("@scene", s.GameId);
-                        using (new EditorGUI.IndentLevelScope())
-                            foreach (var p in s.Properties) PropertyRow(p);
-                    }
+                    EditorGUILayout.LabelField("on " + g.Kind, EditorStyles.miniBoldLabel);
+                    using (new EditorGUI.IndentLevelScope())
+                        foreach (var f in g.Fields) Row(f.Name, f.Type);
                 }
-            }
+        }
 
-            // --- gameData --------------------------------------------------------------
-            if (d.GameData.Count > 0 && Foldout("gamedata", "Game data", d.GameData.Sum(g => g.Fields.Count), false))
+        private static void DrawCounts(BundleCounts c)
+        {
+            if (!Foldout("counts", "Counts", -1, false)) return;
+            using (new EditorGUI.IndentLevelScope())
             {
-                using (new EditorGUI.IndentLevelScope())
-                    foreach (var g in d.GameData)
-                    {
-                        EditorGUILayout.LabelField("on " + g.Kind, EditorStyles.miniBoldLabel);
-                        using (new EditorGUI.IndentLevelScope())
-                            foreach (var f in g.Fields) Row(f.Name, f.Type);
-                    }
+                Row("Scenes", c.Scenes.ToString());
+                Row("Blocks", c.Blocks.ToString());
+                Row("Groups", c.Groups.ToString());
+                Row("Snippets", c.Snippets.ToString());
+                // Beats is what GetBeatSequence walks; a choice prompt hangs off its group and is counted apart.
+                Row("Beats", c.Beats.ToString());
+                Row("Choice prompts", c.Prompts.ToString());
+                Row("Game events", c.GameEvents.ToString());
+                Row("Cast", c.Cast.ToString());
             }
+        }
 
-            // --- counts ----------------------------------------------------------------
-            if (Foldout("counts", "Counts", -1, false))
+        /// <summary>The raw asset, at the bottom: a preview and a button to copy the whole thing.</summary>
+        private static void DrawRawJson(string json)
+        {
+            if (!Foldout("json", "Raw JSON", -1, false)) return;
+            using (new EditorGUI.IndentLevelScope())
             {
-                using (new EditorGUI.IndentLevelScope())
-                {
-                    var c = d.Counts;
-                    Row("Scenes", c.Scenes.ToString());
-                    Row("Blocks", c.Blocks.ToString());
-                    Row("Groups", c.Groups.ToString());
-                    Row("Snippets", c.Snippets.ToString());
-                    // Beats is the population GetBeatSequence walks; a choice prompt hangs off its group
-                    // and is counted separately rather than folded in or dropped.
-                    Row("Beats", c.Beats.ToString());
-                    Row("Choice prompts", c.Prompts.ToString());
-                    Row("Game events", c.GameEvents.ToString());
-                    Row("Cast", c.Cast.ToString());
-                }
-            }
-
-            // --- the raw asset, demoted ------------------------------------------------
-            if (Foldout("json", "Raw JSON", -1, false))
-            {
-                using (new EditorGUI.IndentLevelScope())
-                {
-                    if (GUILayout.Button("Copy to clipboard")) EditorGUIUtility.systemCopyBuffer = asset.Json ?? "";
-                    EditorGUILayout.SelectableLabel(Preview(asset.Json), EditorStyles.textArea, GUILayout.Height(120));
-                }
+                if (GUILayout.Button("Copy to clipboard")) EditorGUIUtility.systemCopyBuffer = json ?? "";
+                EditorGUILayout.SelectableLabel(Preview(json), EditorStyles.textArea, GUILayout.Height(120));
             }
         }
 

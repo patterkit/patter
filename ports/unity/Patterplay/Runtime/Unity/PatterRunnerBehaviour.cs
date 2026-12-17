@@ -5,8 +5,6 @@
 //
 // Give it a Bundle and it makes its own engine as it wakes, with its World (your game's Patter World) bound
 // as @world; or hand it one with Attach(engine). Begin starts the conversation.
-//
-// A fuller dialogue manager for more complex games, Patterstage, is coming.
 
 using System;
 using System.Collections.Generic;

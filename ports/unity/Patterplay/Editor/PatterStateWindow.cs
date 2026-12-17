@@ -166,7 +166,7 @@ namespace Patterkit.Patterplay.Editor
 
         /// <summary>The Live Link's state, so this window answers the question a link's user asks first.
         /// From inside a running game "the editor is not listening" and "I never attached" look
-        /// identical; only the game knows which (from-storylets/weak-debug-registries).</summary>
+        /// identical; only the game knows which.</summary>
         private void DrawLink()
         {
             var links = PatterDebug.Links;

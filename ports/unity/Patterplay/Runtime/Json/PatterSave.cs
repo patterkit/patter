@@ -1,30 +1,12 @@
-// Save / load the whole game as a JSON string (Newtonsoft): the editor "Save State…" button and any
-// host that wants to persist a run. Mirrors @patterkit/runtime/helpers' serializeState/deserializeState:
-// a tagged `patter/save@0` envelope around Engine.SaveGame().
+// Save and load the whole game as JSON (Newtonsoft): a tagged `patter/save@0` envelope round
+// Engine.SaveGame(), as @patterkit/runtime/helpers' serializeState and deserializeState write it.
 //
-// THE SHAPE IS THE FAMILY'S, NOT THIS PORT'S. `patter/save@0` is what the JS reference writes
-// (@patterkit/model documents it; design/patter-schema.md 9), and every Patterplay runtime writes and
-// reads exactly that, so a save crosses engines: a web build's save loads here, and this port's save
-// loads in Godot. Every key below is a camelCase LITERAL and the envelope is built by hand rather than
-// reflected off the DTOs. Reflection is how this port came to write PascalCase (`StageBags`, `Flows`)
-// and a one-level `Shared` without anything noticing: a save written here loaded nowhere else, and a
-// JS save loaded here threw on the first nested object (from-storylets/save-shape-across-engines,
-// 2026-09-03).
+// The shape is the family's, not this port's, so a save crosses engines. Every key is a camelCase
+// literal and the envelope is built by hand rather than reflected off the DTOs, which would write
+// PascalCase. Reading accepts versions 3 and 4 inside the envelope; a bare snapshot is refused.
+// SaveFlowState and ReadFlowState do the same for one flow (Engine.CaptureFlow).
 //
-// Version 3 (the one-registry model) holds no property values of the engine's own: those are the
-// registry's. A standalone engine's save carries its registry's values under `registry`; a game that
-// passed its own registry saves that once, beside this. Version 4 (Patterplay 1.0) keeps a pending choice's
-// options' ids and not their text, names the next beat by id (`beatId`), and stamps a frame inside an option
-// with its choice (`choiceId`).
-//
-// Reading accepts versions 3 and 4, each inside the envelope; a version 3 save's prompt text is discarded as
-// it loads, and its `beatIndex` trusted. A bare snapshot with no envelope is refused, as the JS reference
-// refuses it. Keys are read exactly as the family writes them.
-//
-// A flow state (Engine.CaptureFlow: one flow as a save writes it, with its own values) goes through the same
-// code: SaveFlowState writes it, and ReadFlowState reads it as the flow part of a save is read.
-//
-// Pure (no UnityEngine), so it is corpus-verified in the dotnet TestHost too.
+// Pure (no UnityEngine), so the dotnet TestHost checks it too.
 
 using System;
 using System.Collections.Generic;

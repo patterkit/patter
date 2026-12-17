@@ -11,7 +11,6 @@
 //   runner.Begin();            // the project's start scene; Next() on each click
 //
 // A plain class, so it plays anywhere; PatterRunnerBehaviour wraps it in UnityEvents for the Inspector.
-// A fuller dialogue manager for more complex games, Patterstage, is coming.
 
 using System;
 using System.Collections.Generic;

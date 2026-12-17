@@ -29,6 +29,28 @@ namespace Patterkit.Patterplay
                 Schema = (string)b["schema"],
                 Voiced = (bool?)b["voiced"] ?? false,
             };
+            ReadShipping(b, bundle);
+            ReadLocalesAndStart(b, bundle);
+            ReadHostScopes(b, bundle);
+            ReadExternalScopes(b, bundle);
+            ReadSpeakers(b, bundle);
+            // The project's line-padding default and reading speed (absent = the built-in ones).
+            bundle.PadAfterDefault = Num(b["padAfterDefault"]);
+            bundle.EstimateSpeed = Num(b["estimateSpeed"]);
+            if (b["properties"] is JArray props)
+                foreach (var p in props) bundle.Properties.Add(PropDecl((JObject)p));
+            if (b["strings"] is JObject strs) bundle.Strings = Strings(strs);
+            ReadGameDataFields(b, bundle);
+            // Patter extensions: carried for the host, never read by the engine.
+            if (b["extensions"] is JObject extensions) bundle.Extensions = ParseBundleExtensions(extensions);
+            foreach (var sc in (JObject)b["scenes"])
+                bundle.Scenes[sc.Key] = ParseScene((JObject)sc.Value);
+            return bundle;
+        }
+
+        /// <summary>How the bundle ships: localisation mode, caption delimiters, and the content fingerprints.</summary>
+        private static void ReadShipping(JObject b, Bundle bundle)
+        {
             if (b["localisation"] is JObject lz)
                 bundle.Localisation = new Localisation { Mode = (string)lz["mode"] ?? "embedded", SourceDebug = (bool?)lz["sourceDebug"] ?? false };
             if (b["closedCaptions"] is JObject ccz)
@@ -40,46 +62,55 @@ namespace Patterkit.Patterplay
                 bundle.ContentProject = (string)ct["project"];
                 bundle.ContentVersion = (string)ct["version"];
             }
+        }
 
+        private static void ReadLocalesAndStart(JObject b, Bundle bundle)
+        {
             var loc = (JObject)b["locales"];
             bundle.Locales.Default = (string)loc["default"];
             if (loc["included"] is JArray inc) foreach (var x in inc) bundle.Locales.Included.Add((string)x);
             // Where a flow opened without a scene starts; absent when the project sets none.
             if (b["start"] is JObject st && st["scene"] is JValue startScene && startScene.Type == JTokenType.String)
                 bundle.Start = new BundleStart { Scene = (string)startScene, Block = st["block"]?.Type == JTokenType.String ? (string)st["block"] : null };
+        }
 
-            // Declared host scopes (@world). A runtime that skips this plays a silently different story:
-            // the reference reads as a graceful false and the gated branch is never taken.
-            if (b["scopeRegistry"] is JObject reg && reg["scopes"] is JArray scopes)
+        /// <summary>Declared host scopes (@world). A runtime that skips this plays a silently different story: the
+        /// reference reads as a graceful false and the gated branch is never taken.</summary>
+        private static void ReadHostScopes(JObject b, Bundle bundle)
+        {
+            if (!(b["scopeRegistry"] is JObject reg && reg["scopes"] is JArray scopes)) return;
+            bundle.ScopeRegistry = new HostScopeRegistry { Version = (int?)reg["version"] ?? 1 };
+            foreach (var sc in scopes)
             {
-                bundle.ScopeRegistry = new HostScopeRegistry { Version = (int?)reg["version"] ?? 1 };
-                foreach (var sc in scopes)
+                var spec = new HostScopeSpec { Token = (string)sc["token"], Writable = (bool?)sc["writable"] };
+                // No `declarations` key at all is an opaque scope, which is not the same as an empty list: it
+                // accepts any name and seeds nothing.
+                if (sc["declarations"] is JArray decls)
                 {
-                    var spec = new HostScopeSpec { Token = (string)sc["token"], Writable = (bool?)sc["writable"] };
-                    // No `declarations` key at all = an OPAQUE scope, which is not the same as an empty
-                    // list: it accepts any name and seeds nothing.
-                    if (sc["declarations"] is JArray decls)
-                    {
-                        spec.Declarations = new List<HostScopeDecl>();
-                        foreach (var d in decls) spec.Declarations.Add(HostDecl((JObject)d));
-                    }
-                    bundle.ScopeRegistry.Scopes.Add(spec);
+                    spec.Declarations = new List<HostScopeDecl>();
+                    foreach (var d in decls) spec.Declarations.Add(HostDecl((JObject)d));
                 }
+                bundle.ScopeRegistry.Scopes.Add(spec);
             }
+        }
 
-            // Other engines' scopes the content names (`@story.act`): a scope before any engine registers it,
-            // and reported when none has.
-            if (b["externalScopes"] is JArray ext)
-            {
-                bundle.ExternalScopes = new List<string>();
-                foreach (var t in ext) bundle.ExternalScopes.Add((string)t);
-            }
+        /// <summary>Other engines' scopes the content names (`@story.act`): a scope before any engine registers it,
+        /// and reported when none has.</summary>
+        private static void ReadExternalScopes(JObject b, Bundle bundle)
+        {
+            if (!(b["externalScopes"] is JArray ext)) return;
+            bundle.ExternalScopes = new List<string>();
+            foreach (var t in ext) bundle.ExternalScopes.Add((string)t);
+        }
 
+        /// <summary>The cast (with each character's own labels for the qualifiers the project overrides), the
+        /// qualifiers the content uses, and the speaker pattern (absent = the built-in one).</summary>
+        private static void ReadSpeakers(JObject b, Bundle bundle)
+        {
             if (b["cast"] is JArray cast)
                 foreach (var c in cast)
                 {
                     var member = new Cast { Name = (string)c["name"], DisplayName = (string)c["displayName"] };
-                    // A character's own labels with qualifiers, for the pairs the project overrides.
                     if (c["qualifierLabels"] is JObject labels)
                     {
                         member.QualifierLabels = new Dictionary<string, string>();
@@ -87,40 +118,21 @@ namespace Patterkit.Patterplay
                     }
                     bundle.Cast.Add(member);
                 }
-
-            // The speaker qualifiers the content uses (absent in an older bundle, or one that uses none).
             if (b["qualifiers"] is JArray quals)
                 foreach (var q in quals)
                     if (q is JObject qo) bundle.Qualifiers.Add(new Qualifier { GameId = (string)qo["gameId"], Name = (string)qo["name"] });
-
-            // The project's speaker pattern (absent = the built-in one).
             bundle.SpeakerPattern = (string)b["speakerPattern"];
+        }
 
-            // The project's line-padding default (absent = the built-in one).
-            bundle.PadAfterDefault = Num(b["padAfterDefault"]);
-            bundle.EstimateSpeed = Num(b["estimateSpeed"]); // absent = the built-in speed
-
-            if (b["properties"] is JArray props)
-                foreach (var p in props) bundle.Properties.Add(PropDecl((JObject)p));
-
-            if (b["strings"] is JObject strs) bundle.Strings = Strings(strs);
-
-            if (b["gameDataFields"] is JObject gdf)
-                foreach (var kind in gdf)
-                {
-                    var list = new List<GameDataField>();
-                    foreach (var f in (JArray)kind.Value) list.Add(Field((JObject)f));
-                    bundle.GameDataFields[kind.Key] = list;
-                }
-
-            // Patter extensions: carried for the host, never read by the engine. Absent leaves the bundle exactly
-            // as it was.
-            if (b["extensions"] is JObject extensions) bundle.Extensions = ParseBundleExtensions(extensions);
-
-            foreach (var sc in (JObject)b["scenes"])
-                bundle.Scenes[sc.Key] = ParseScene((JObject)sc.Value);
-
-            return bundle;
+        private static void ReadGameDataFields(JObject b, Bundle bundle)
+        {
+            if (!(b["gameDataFields"] is JObject gdf)) return;
+            foreach (var kind in gdf)
+            {
+                var list = new List<GameDataField>();
+                foreach (var f in (JArray)kind.Value) list.Add(Field((JObject)f));
+                bundle.GameDataFields[kind.Key] = list;
+            }
         }
 
         private static Dictionary<string, Dictionary<string, string>> Strings(JObject e)
@@ -176,7 +188,7 @@ namespace Patterkit.Patterplay
                         if (kind.Value is JArray list) foreach (var d in list) decls.Add(ExtensionDecl((JObject)d));
                         ext.Fields.Set(kind.Key, decls);
                     }
-                if (e["project"] is JObject project) ext.Project = (OrderedMap<string, object>)ToJsonTree(project);
+                if (e["project"] is JObject project) ext.Project = (OrderedMap<string, object>)ToExtensionTree(project);
                 extensions.Set(pair.Key, ext);
             }
             return extensions;
@@ -191,7 +203,7 @@ namespace Patterkit.Patterplay
                 Name = (string)o["name"],
                 Type = (string)o["type"],
                 HasDefault = o.ContainsKey("default"),
-                Default = o["default"] != null ? ToJsonTree(o["default"]) : null,
+                Default = o["default"] != null ? ToExtensionTree(o["default"]) : null,
                 Values = o["values"] is JArray vs ? ToStringList(vs) : null,
                 Stages = o["stages"] is JArray st ? ToStringList(st) : null,
                 To = (string)o["to"],
@@ -219,27 +231,27 @@ namespace Patterkit.Patterplay
             foreach (var pair in o)
             {
                 if (!(pair.Value is JObject fields)) throw new Exception($"extension values for {pair.Key} are not an object");
-                values.Set(pair.Key, (OrderedMap<string, object>)ToJsonTree(fields));
+                values.Set(pair.Key, (OrderedMap<string, object>)ToExtensionTree(fields));
             }
             return values;
         }
 
         /// <summary>Any JSON as the neutral tree the Runtime holds extension values in: OrderedMap (document
-        /// order) / List / bool / double / string / null.</summary>
-        private static object ToJsonTree(JToken token)
+        /// order) / List / bool / double / string / null. Unlike ToAstTree, objects and nulls are allowed.</summary>
+        private static object ToExtensionTree(JToken token)
         {
             switch (token.Type)
             {
                 case JTokenType.Object:
                 {
                     var map = new OrderedMap<string, object>();
-                    foreach (var prop in (JObject)token) map.Set(prop.Key, ToJsonTree(prop.Value));
+                    foreach (var prop in (JObject)token) map.Set(prop.Key, ToExtensionTree(prop.Value));
                     return map;
                 }
                 case JTokenType.Array:
                 {
                     var list = new List<object>();
-                    foreach (var item in (JArray)token) list.Add(ToJsonTree(item));
+                    foreach (var item in (JArray)token) list.Add(ToExtensionTree(item));
                     return list;
                 }
                 case JTokenType.Boolean: return (bool)token;
@@ -282,9 +294,7 @@ namespace Patterkit.Patterplay
             Purpose = f["purpose"]?.Type == JTokenType.String && (string)f["purpose"] != "" ? (string)f["purpose"] : null,
         };
 
-        /// <summary>A number field, or null when it is absent (or not a number).</summary>
-        // A pause value as a bundle holds it: a finite number, or nothing (anything else, which validation
-        // refuses, inherits).
+        /// <summary>A number field (a pause, a speed), or null when it's absent, not a number, or not finite.</summary>
         private static double? Num(JToken t)
         {
             if (t == null || (t.Type != JTokenType.Integer && t.Type != JTokenType.Float)) return null;
@@ -299,18 +309,18 @@ namespace Patterkit.Patterplay
             return list;
         }
 
-        // The tag dispatch is the SHARED deserialiser (Expr/Ast.cs). It takes a
-        // NORMALISED tree, so all this layer does is turn Newtonsoft's JToken into
-        // plain objects. That conversion is genuinely library-specific; the dispatch
-        // it used to sit beside was not, and existed six times across the family.
+        // The tag dispatch is the shared deserialiser (Expr/Ast.cs). It takes a normalised tree, so all this
+        // layer does is turn Newtonsoft's JToken into plain objects.
         private static ExprNode ParseAst(JArray e)
         {
             // The kernel refuses a malformed tree with its own ExprError; a bundle load throws EvalError.
-            try { return Ast.DeserialiseAst((IReadOnlyList<object>)ToTree(e)); }
+            try { return Ast.DeserialiseAst((IReadOnlyList<object>)ToAstTree(e)); }
             catch (ExprError err) { throw new EvalError(err.Message); }
         }
 
-        private static object ToTree(JToken token)
+        /// <summary>An expression tree as the plain lists and scalars the shared deserialiser takes. Objects and
+        /// nulls never appear in one, so they're refused.</summary>
+        private static object ToAstTree(JToken token)
         {
             switch (token.Type)
             {
@@ -321,7 +331,7 @@ namespace Patterkit.Patterplay
                 case JTokenType.Array:
                 {
                     var list = new List<object>();
-                    foreach (var item in (JArray)token) list.Add(ToTree(item));
+                    foreach (var item in (JArray)token) list.Add(ToAstTree(item));
                     return list;
                 }
                 default: throw new EvalError($"unsupported ast token kind: {token.Type}");
@@ -375,8 +385,7 @@ namespace Patterkit.Patterplay
             node.Extensions = NodeExtensions(n["extensions"]);
             if (n["tags"] is JArray nt) node.Tags = ToStringList(nt);
             node.PadAfterDefault = Num(n["padAfterDefault"]);
-            // Option-position flags, on a bare snippet option as on an Option group. Read on groups only
-            // until 2026-10, so a snippet fallback was offered as an ordinary option.
+            // Option-position flags, on a bare snippet option as on an Option group.
             node.Sticky = (bool?)n["sticky"] ?? false;
             node.Fallback = (bool?)n["fallback"] ?? false;
             node.SecretUntilEligible = (bool?)n["secretUntilEligible"] ?? false;
