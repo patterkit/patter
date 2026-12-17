@@ -1,26 +1,10 @@
+// describeBundle: what a compiled bundle is, and what a game may call on it, read from the bundle alone (no
+// engine, no state). Mirrors the JS runtime's describe.ts. Everything is in bundle order, never sorted, so every
+// runtime gives the same rows in the same sequence. One walk, no expression parsing, no string tables.
 #pragma once
-// ---------------------------------------------------------------------------
-// describeBundle - the bundle inspector's runtime half. Port of the JS
-// reference (packages/runtime/src/describe.ts); read that header for the
-// argument, which is not repeated here.
-//
-// A BUNDLE-level function, deliberately NOT an Engine method: it answers the
-// integrator's question from the imported asset alone, with no engine, no state
-// and nothing running.
-//
-//     I dropped a .patterc into my project. What may my game code call, and is
-//     this the bundle I think it is?
-//
-// Everything is in BUNDLE ORDER, never sorted: two runtimes must render the
-// same rows in the same sequence, and bundle order is the only order all four
-// ports can agree on without importing a collation rule.
-//
-// Cheap by construction: one walk, no expression parsing, no string tables.
-// The details customisation should still build its rows once, not per repaint.
-// ---------------------------------------------------------------------------
 
 #include "Patter/Bundle.h"
-#include "Patter/Engine.h"   // effectiveGameId
+#include "Patter/Engine.h"   // isSharedDecl
 
 #include <string>
 #include <vector>
@@ -136,7 +120,7 @@ namespace patter
             if (d.hasDefault) s.def = d.def;
             // A declaration's sharing default differs by the scope it sits in: a project-level
             // property is shared, a scene-local one is per-flow.
-            s.shared = d.hasShared ? d.shared : scopeDefault;
+            s.shared = isSharedDecl(d, scopeDefault);
             return s;
         }
 
@@ -181,78 +165,100 @@ namespace patter
         }
     }
 
+    namespace detail
+    {
+        // Each scene: its address and blocks, its counts, and its @scene properties.
+        inline void describeScenes(const Bundle& bundle, BundleDescription& out)
+        {
+            for (const Scene* scenePtr : bundle.scenesInOrder())
+            {
+                const Scene& scene = *scenePtr;
+                out.counts.scenes++;
+                AddressSummary addr;
+                addr.gameId = effectiveGameId(scene.gameId, scene.name);
+                addr.name = scene.name;
+                for (const Block& b : scene.blocks) addr.blocks.push_back({ effectiveGameId(b.gameId, b.name), b.name });
+                out.addresses.push_back(addr);
+                for (const Block& b : scene.blocks) detail::countBlock(b, out.counts);
+                // Scene-local declarations default to PER-FLOW, unlike project-level ones.
+                if (!scene.sceneProps.empty())
+                {
+                    SceneProperties sp;
+                    sp.gameId = addr.gameId;
+                    for (const PropertyDecl& d : scene.sceneProps) sp.properties.push_back(detail::summariseProperty(d, false));
+                    out.properties.scene.push_back(sp);
+                }
+            }
+        }
+
+        // Each declared host scope, in bundle order.
+        inline void describeHostScopes(const Bundle& bundle, BundleDescription& out)
+        {
+            for (const HostScopeSpec& spec : bundle.scopeRegistry.scopes)
+            {
+                HostScopeSummary hs;
+                hs.token = spec.token;
+                hs.writable = spec.hasWritable ? spec.writable : true;
+                hs.opaque = !spec.hasDeclarations;
+                for (const HostScopeDecl& d : spec.declarations) hs.properties.push_back(detail::summariseHostProperty(d));
+                out.hostScopes.push_back(hs);
+            }
+        }
+
+        // The gameData fields, by node kind.
+        inline void describeGameData(const Bundle& bundle, BundleDescription& out)
+        {
+            // Bundle order; a Bundle built by hand, with no order recorded, falls back on the map's.
+            std::vector<std::string> kinds = bundle.gameDataKinds;
+            if (kinds.empty()) for (const auto& kv : bundle.gameDataFields) kinds.push_back(kv.first);
+            for (const std::string& kind : kinds)
+            {
+                auto it = bundle.gameDataFields.find(kind);
+                if (it == bundle.gameDataFields.end() || it->second.empty()) continue;
+                GameDataSummary gd;
+                gd.kind = kind;
+                for (const GameDataField& f : it->second)
+                {
+                    GameDataFieldSummary fs;
+                    fs.name = f.name;
+                    fs.type = f.type;
+                    fs.hasDefault = f.hasDefault;
+                    fs.values = f.values;
+                    fs.purpose = f.purpose;
+                    gd.fields.push_back(fs);
+                }
+                out.gameData.push_back(gd);
+            }
+        }
+
+        // What the bundle is: its schema, project, version, hashes, and locales.
+        inline void describeIdentity(const Bundle& bundle, BundleDescription& out)
+        {
+            out.identity.schema = bundle.schema;
+            out.identity.project = bundle.contentProject;
+            out.identity.version = bundle.contentVersion;
+            out.identity.hash = bundle.contentHash;
+            out.identity.structureHash = bundle.structureHash;
+            out.identity.voiced = bundle.voiced;
+            out.identity.defaultLocale = bundle.locales.defaultLocale;
+            out.identity.locales = bundle.locales.included;
+            // Absent means "embedded": the back-compat default a bundle written before the field existed
+            // relies on.
+            out.identity.localisation = bundle.localisation.mode.empty() ? "embedded" : bundle.localisation.mode;
+            out.identity.sourceDebug = bundle.localisation.sourceDebug;
+        }
+    }
+
     // Describe a compiled bundle: what it is, and what a game may call on it.
     inline BundleDescription describeBundle(const Bundle& bundle)
     {
         BundleDescription out;
         out.counts.cast = static_cast<int>(bundle.cast.size());
-
-        for (const Scene* scenePtr : bundle.scenesInOrder())
-        {
-            const Scene& scene = *scenePtr;
-            out.counts.scenes++;
-            AddressSummary addr;
-            addr.gameId = effectiveGameId(scene.gameId, scene.name);
-            addr.name = scene.name;
-            for (const Block& b : scene.blocks) addr.blocks.push_back({ effectiveGameId(b.gameId, b.name), b.name });
-            out.addresses.push_back(addr);
-            for (const Block& b : scene.blocks) detail::countBlock(b, out.counts);
-            // Scene-local declarations default to PER-FLOW, unlike project-level ones.
-            if (!scene.sceneProps.empty())
-            {
-                SceneProperties sp;
-                sp.gameId = addr.gameId;
-                for (const PropertyDecl& d : scene.sceneProps) sp.properties.push_back(detail::summariseProperty(d, false));
-                out.properties.scene.push_back(sp);
-            }
-        }
-
-        for (const HostScopeSpec& spec : bundle.scopeRegistry.scopes)
-        {
-            HostScopeSummary hs;
-            hs.token = spec.token;
-            hs.writable = spec.hasWritable ? spec.writable : true;
-            hs.opaque = !spec.hasDeclarations;
-            for (const HostScopeDecl& d : spec.declarations) hs.properties.push_back(detail::summariseHostProperty(d));
-            out.hostScopes.push_back(hs);
-        }
-
+        detail::describeScenes(bundle, out);
+        detail::describeHostScopes(bundle, out);
         for (const PropertyDecl& d : bundle.properties) out.properties.patter.push_back(detail::summariseProperty(d, true));
-
-        // Bundle order; a Bundle built by hand, with no order recorded, falls back on the map's.
-        std::vector<std::string> kinds = bundle.gameDataKinds;
-        if (kinds.empty()) for (const auto& kv : bundle.gameDataFields) kinds.push_back(kv.first);
-        for (const std::string& kind : kinds)
-        {
-            auto it = bundle.gameDataFields.find(kind);
-            if (it == bundle.gameDataFields.end() || it->second.empty()) continue;
-            GameDataSummary gd;
-            gd.kind = kind;
-            for (const GameDataField& f : it->second)
-            {
-                GameDataFieldSummary fs;
-                fs.name = f.name;
-                fs.type = f.type;
-                fs.hasDefault = f.hasDefault;
-                fs.values = f.values;
-                fs.purpose = f.purpose;
-                gd.fields.push_back(fs);
-            }
-            out.gameData.push_back(gd);
-        }
-
-        out.identity.schema = bundle.schema;
-        out.identity.project = bundle.contentProject;
-        out.identity.version = bundle.contentVersion;
-        out.identity.hash = bundle.contentHash;
-        out.identity.structureHash = bundle.structureHash;
-        out.identity.voiced = bundle.voiced;
-        out.identity.defaultLocale = bundle.locales.defaultLocale;
-        out.identity.locales = bundle.locales.included;
-        // Absent means "embedded": the back-compat default a bundle written before the field existed
-        // relies on.
-        out.identity.localisation = bundle.localisation.mode.empty() ? "embedded" : bundle.localisation.mode;
-        out.identity.sourceDebug = bundle.localisation.sourceDebug;
+        detail::describeGameData(bundle, out);
+        detail::describeIdentity(bundle, out);
         return out;
     }
 }

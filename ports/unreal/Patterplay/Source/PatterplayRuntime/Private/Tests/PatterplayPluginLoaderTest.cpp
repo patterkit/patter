@@ -1,14 +1,11 @@
 // The plugin's own path, from a bundle's JSON to played steps. Runs via
 //   -ExecCmds="Automation RunTests Patterplay.PluginPath"
 //
-// The clang TestHost ran the corpus through ITS OWN bundle parser until 2026-10, so the corpus could not
-// see what the plugin's loader (PatterBundleLoader.cpp) read or missed. Two things it missed, both found
-// in a 2026-10 review: the project's closed-caption settings were never read, so a game always fell back
-// to [ ] and SFX; and scenes were played in id order rather than authored order, so a flow opened with no
-// scene started on whichever scene id sorted first. Beside them, what CreateWithOptions sets, and a
-// number property that round-trips through Blueprint as a double.
+// Checks what the plugin's loader (PatterBundleLoader.cpp) reads: the project's closed-caption
+// settings, scenes in authored order (a flow opened with no scene starts on the first), what
+// CreateWithOptions sets, and a number property that round-trips through Blueprint as a double.
 //
-// Both hosts now read through one reader (Patter/BundleJson.h). Patterplay.BundleReader, below, checks
+// Both hosts read through one reader (Patter/BundleJson.h). Patterplay.BundleReader, below, checks
 // that the plugin's FJsonValue accessors give it what the TestHost's give it, from the same JSON.
 
 #include "Misc/AutomationTest.h"

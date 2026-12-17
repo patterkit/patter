@@ -1,17 +1,12 @@
-// FPatterDebugLink - the game-side client for Patterpad's live debug link. Streams a running game's
-// story position to the editor over a loopback WebSocket, so Patterpad follows the live cursor like a
-// debugger. OBSERVE-ONLY: the game stays in control; the editor is a passive mirror. The Unreal
-// parity of the JS @patterkit/runtime/helpers createDebugLink, same `patterplay/debug@1` wire protocol.
+// FPatterDebugLink: the game-side client for Patterpad's live debug link. It streams a running game's story
+// position to the editor over a loopback WebSocket, so Patterpad follows the live cursor like a debugger. The
+// game stays in control; the editor only watches. The same `patterplay/debug@1` protocol as the JS helpers'
+// createDebugLink.
 //
-// It is a debug tool: in a Shipping build every method is a no-op and the WebSockets dependency is
-// compiled out entirely (see PatterplayRuntime.Build.cs), so it is safe to leave wired in. Hold the
-// returned shared pointer for as long as you want the link open.
-//
-// It reconnects: while the link is open, a socket that closes (or never opens) is tried again after 1 s,
-// doubling to at most 10 s, and sends its hello again when the editor is back. It logs one line when an
-// established link is lost and one when it's back, nothing per attempt. A link the editor replaced with
-// another game (close code 4000) closes for good.
-//
+// In a Shipping build every method does nothing and the WebSockets dependency is compiled out (see
+// PatterplayRuntime.Build.cs), so it's safe to leave wired in. Hold the returned shared pointer for as long
+// as you want the link open. A socket that closes, or never opens, is tried again after 1 s, doubling to at
+// most 10 s; a link the editor replaced with another game (close code 4000) closes for good.
 //
 //   Link = FPatterDebugLink::Create(Engine->BuildId(), TEXT("My Game"));
 //   Link->FlowOpened(TEXT("main"));
@@ -105,6 +100,7 @@ private:
 	FPatterDebugLink(const FString& InBuild, const FString& InProject, const FString& InUrl);
 	void Connect();
 	void HandleConnected();
+	void HandleMessage(const FString& Message);   // one message from the editor
 	void HandleGone(int32 StatusCode);   // the socket closed (StatusCode from OnClosed) or never opened (-1)
 	void RetryTick();
 	void Post(const FString& Message);

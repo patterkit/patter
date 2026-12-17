@@ -10,8 +10,6 @@
 //   runner.onChoice([&](const RunnerChoice& c) { offer(c.options); });   // then runner.choose(id)
 //   runner.onEnded([&](FlowEndReason why) { close(); });   // Ended, or RanDry: a choice had nothing left
 //   runner.begin();            // the project's start scene; next() on each click
-//
-// A fuller dialogue manager for more complex games, Patterstage, is coming.
 #pragma once
 
 #include <cstdint>

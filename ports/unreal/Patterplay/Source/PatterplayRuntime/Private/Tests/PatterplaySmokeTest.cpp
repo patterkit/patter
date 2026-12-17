@@ -2,14 +2,9 @@
 // TestHost over the same Public/Patter headers; this exercises the seams the corpus cannot reach:
 // JSON string -> UPatterBundle -> UPatterEngine -> flow -> property -> the bundle description.
 //
-// Why it exists, and it is not hypothetical. The plugin's own JSON loader (PatterBundleLoader.cpp)
-// is compiled ONLY by Unreal: the TestHost shipped a separate parser (since 2026-10 both share the
-// reader in Patter/BundleJson.h, but the FJsonValue half is still Unreal's alone), and .github/workflows/
-// play-unreal.yml gates releases on that TestHost alone, on a plain ubuntu runner with no engine.
-// So every UE-facing file here - this loader, the UObject wrappers, the editor module - had NO gate
-// of any kind, and on 2026-08-19 scopeRegistry parsing was added to that loader, passed every green
-// check, and did not compile. Storyletter's port already had a test of this shape; this is Patterplay
-// catching up.
+// The FJsonValue half of the plugin's JSON loader (PatterBundleLoader.cpp), the UObject wrappers, and
+// the editor module are compiled only by Unreal, and .github/workflows/play-unreal.yml gates releases
+// on the TestHost alone, on a runner with no engine. This is their gate.
 //
 // Headless:
 //   <UE>/Engine/Binaries/Mac/UnrealEditor-Cmd PatterplayDemo.uproject \
@@ -137,10 +132,8 @@ bool FPatterplaySmokeTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("the first beat is delivered with its text"), Step.Text, FString(TEXT("Quiet tonight.")));
 	TestEqual(TEXT("a declared @patter global reads its default"), Engine->GetPropertyNumber(TEXT("@gold")), 5.0);
 
-	// A held flow SURVIVES a save/load. The core owns its flows by value and `loadGame` clears the
-	// map and rebuilds it, so a wrapper holding the old pointer was reading freed memory on the next
-	// call - a crash in a shipped build, and the obvious way to hold a flow from Blueprint is exactly
-	// this: a variable. Reported from the Storylet Studio side, 2026-08-29.
+	// A held flow survives a save/load. `loadGame` clears the core's flows and rebuilds them, so a
+	// wrapper must not keep the old pointer; the obvious way to hold a flow from Blueprint is a variable.
 	{
 		const FString Save = UPatterSave::SerializeState(Engine);
 		TestFalse(TEXT("the save produces JSON"), Save.IsEmpty());

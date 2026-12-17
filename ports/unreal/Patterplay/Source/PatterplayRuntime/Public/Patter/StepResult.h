@@ -98,7 +98,7 @@ namespace patter
         // included), by extension id, raw as the bundle carries them; empty when the beat has none. Not
         // copied: they're the bundle's own, and read-only by contract.
         NodeExtensions extensions;
-        bool hasTags = false; std::vector<std::string> tags;   // author tags (#215)
+        bool hasTags = false; std::vector<std::string> tags;   // author tags
         std::vector<ChoiceOption> options;       // choice only
         std::string groupId;                     // choice only
         FlowEndReason reason = FlowEndReason::Ended;     // end only: why the flow ended

@@ -19,6 +19,8 @@
 class IDetailLayoutBuilder;
 class IDetailCategoryBuilder;
 
+namespace patter { struct BundleDescription; }
+
 class FPatterBundleDetails : public IDetailCustomization
 {
 public:
@@ -29,4 +31,13 @@ public:
 private:
 	/** One full-width text row in a category (headings and asides pass bMuted). */
 	static void AddLine(IDetailCategoryBuilder& Category, const FString& Text, bool bMuted = false);
+
+	// The sections, in the order the panel shows them.
+	static void AddLoadError(IDetailCategoryBuilder& BundleCategory, const FString& LoadError);
+	static void AddIdentity(IDetailCategoryBuilder& BundleCategory, const patter::BundleDescription& D);
+	static void AddAddresses(IDetailLayoutBuilder& DetailBuilder, const patter::BundleDescription& D);
+	static void AddHostScopes(IDetailLayoutBuilder& DetailBuilder, const patter::BundleDescription& D);
+	static void AddStoryProperties(IDetailLayoutBuilder& DetailBuilder, const patter::BundleDescription& D);
+	static void AddGameData(IDetailLayoutBuilder& DetailBuilder, const patter::BundleDescription& D);
+	static void AddCounts(IDetailLayoutBuilder& DetailBuilder, const patter::BundleDescription& D);
 };

@@ -5,9 +5,8 @@
 // to the Storylet Engine's copy, in the namespace wildwinter::expr. A game that includes both
 // plugins compiles it once, so a ScopeRegistry made for one engine IS the other's too.
 //
-// This header brings every kernel name into `patter`, so Patterplay's code and a game's
-// (`patter::ScopeRegistry`, `patter::PropertyBag`, `patter::Evaluate`) read as they did when the
-// kernel was stamped into this namespace, and it holds the one rule for kernel errors: the engine
+// This header brings every kernel name into `patter` (`patter::ScopeRegistry`, `patter::PropertyBag`,
+// `patter::Evaluate`), and holds the one rule for kernel errors: the engine
 // catches them where it calls the kernel and rethrows them as its own EvalError (kernelCall), so
 // none crosses the plugin's API.
 //

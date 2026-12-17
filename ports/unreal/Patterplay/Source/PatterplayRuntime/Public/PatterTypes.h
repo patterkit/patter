@@ -454,9 +454,8 @@ struct FPatterPropertyRow
 {
 	GENERATED_BODY()
 
-	/** The addressable reference GetProperty / SetProperty take ("@hp"). Called Ref
-	 *  until 2026-09-01; the row shape is now @wildwinter/scoperegistry's, shared with
-	 *  the Storylet Engine, where the same field is Path. */
+	/** The addressable reference GetProperty / SetProperty take ("@hp"). The row shape is the
+	 *  shared registry's, as the Storylet Engine's is. */
 	UPROPERTY(BlueprintReadOnly, Category = "Patterplay")
 	FString Path;
 
@@ -478,10 +477,8 @@ struct FPatterPropertyRow
 	UPROPERTY(BlueprintReadOnly, Category = "Patterplay")
 	TArray<FString> Values;
 
-	/** A quality's ordered stage ladder: the closed-set twin of Values. Folded INTO
-	 *  Values until 2026-09-01, which the Storylet Engine's struct never did - the
-	 *  shared row has both, and a consumer should not have to read Type to know
-	 *  which kind of list it is holding. */
+	/** A quality's ordered stage ladder: the closed-set twin of Values, so a consumer needn't
+	 *  read Type to know which kind of list it's holding. */
 	UPROPERTY(BlueprintReadOnly, Category = "Patterplay")
 	TArray<FString> Stages;
 

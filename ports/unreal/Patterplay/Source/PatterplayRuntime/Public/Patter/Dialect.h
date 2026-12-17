@@ -1,10 +1,7 @@
 // The Patter expression dialect - port of @patterkit/model's dialect.
 //
-// Split out of Expression.h on 2026-09-01: until then Patterplay fused its
-// dialect into its evaluator in all three ports and had no Dialect.* file
-// anywhere, which is the one thing that stopped the evaluator ever being
-// shared with the Storylet Engine. The seam exists on their side (Dialect.h /
-// Dialect.cs / dialect.gd) and now on ours, in the same shape.
+// The dialect is what Patter configures the shared evaluator with; the
+// evaluator itself is the kernel's.
 //
 // Scopes are declared EMPTY on purpose. Patter has no missing-property policy:
 // a property absent from a present scope reads as a graceful false, which is

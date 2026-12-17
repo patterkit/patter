@@ -4,6 +4,10 @@ All notable changes to Patterplay for Unreal are documented here (the release zi
 
 ## [Unreleased]
 
+### Changed
+
+- **The runtime's code is split into smaller files.** Nothing changes for your game, since the API, saves, and behaviour are the same. If you've changed a copy of the plugin yourself, the code you changed may now be in a different file. `docs/architecture.md` in the Patter repository shows where each part lives.
+
 ## [1.1.2] - 2026-12-11
 
 ### Fixed

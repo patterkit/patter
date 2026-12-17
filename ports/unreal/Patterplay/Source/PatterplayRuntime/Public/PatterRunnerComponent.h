@@ -14,8 +14,6 @@
 //   Runner->OnChoice.AddDynamic(this, &AMyActor::OfferChoice);   // then Runner->Choose(OptionId)
 //   Runner->OnEnded.AddDynamic(this, &AMyActor::CloseDialogue);   // takes the EPatterFlowEndReason
 //   Runner->Begin();                                              // the project's start scene
-//
-// A fuller dialogue manager for more complex games, Patterstage, is coming.
 #pragma once
 
 #include "CoreMinimal.h"

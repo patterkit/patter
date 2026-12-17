@@ -15,7 +15,7 @@ using PatterConvert::Std;
 // shared with the Storylet Engine, which reads a neutral tree instead and specialises nothing: a
 // second specialisation of this one type in a game would be an ODR violation).
 //
-// A KNOWN RISK, recorded rather than fixed (2026-09-24). The kernel is one type across every
+// A known risk. The kernel is one type across every
 // plugin in a game, so this specialisation is too. A second AstJson<TSharedPtr<FJsonValue>>
 // anywhere in the same game, in another plugin or in the Storylet Engine one day, is an ODR
 // violation that no compiler or linker reports, and which definition runs is then anyone's guess.

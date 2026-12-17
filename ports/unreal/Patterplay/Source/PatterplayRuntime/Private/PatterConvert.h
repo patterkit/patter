@@ -1,17 +1,28 @@
-// The conversions the UObject layer makes between the std core and Unreal, once: strings both ways, and a
-// Patter value both ways across the Blueprint boundary. Every file in this module that needs one includes
-// this rather than defining its own, which is what kept the module out of unity builds: a merged
-// translation unit saw the same file-local helper defined several times over.
+// The conversions the UObject layer makes between the std core and Unreal, once: strings and Patter values
+// both ways, and the core's results as the structs Blueprint sees (PatterConvert.cpp). Every file in this
+// module that needs one includes this rather than defining its own, so a unity build never sees the same
+// file-local helper twice.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "PatterTypes.h"
+#include "PatterStructure.h"
 #include "Patter/PatterValue.h"
 #include "Patter/Bundle.h"     // NodeExtensions, ExtensionValues
 #include "Patter/JsonTree.h"   // jsonText
 
 #include <string>
 #include <vector>
+
+namespace patter
+{
+	struct BeatInfo;
+	struct OutlineNode;
+	struct ChoiceOption;
+	struct PlayError;
+	struct StepResult;
+	struct LogEntry;
+}
 
 namespace PatterConvert
 {
@@ -76,4 +87,43 @@ namespace PatterConvert
 		}
 		return Out;
 	}
+
+	inline EPatterPropertyType ToUeValueType(const patter::PatterValue& V)
+	{
+		if (V.isNumber()) return EPatterPropertyType::Number;
+		if (V.isString()) return EPatterPropertyType::String;
+		if (V.isFlags()) return EPatterPropertyType::Flags;
+		return EPatterPropertyType::Boolean;
+	}
+
+	// One Game Data map as Blueprint's entry rows (name, type, display value), for the outline's beats and
+	// delivered steps alike.
+	template <typename TPairs>
+	TArray<FPatterGameDataEntry> ToUeGameData(const TPairs& Pairs)
+	{
+		TArray<FPatterGameDataEntry> Out;
+		for (const auto& KV : Pairs)
+		{
+			FPatterGameDataEntry E;
+			E.Name = Ue(KV.first);
+			E.Type = ToUeValueType(KV.second);
+			E.Value = Ue(KV.second.toDisplayString());
+			E.TypedValue = ToUeValue(KV.second);
+			Out.Add(E);
+		}
+		return Out;
+	}
+
+	// ----- The core's results, defined in PatterConvert.cpp -----
+
+	EPatterPropertyType ToUePropertyType(const std::string& Type);
+	EPatterBeatKind ToUeBeatKind(const std::string& Kind);
+	FPatterBeatInfo ToUeBeat(const patter::BeatInfo& Beat);
+	/** Flatten an outline node (and its subtree) into the block's flat Nodes array; returns this node's index. A
+	 *  group's children become ChildIndices into the same array (Blueprint can't nest a struct). */
+	int32 ToUeOutlineNode(const patter::OutlineNode& Node, TArray<FPatterOutlineNode>& Nodes);
+	FPatterOption ToUeOption(const patter::ChoiceOption& Option);
+	FPatterPlayError ToUeError(const patter::PlayError& Error);
+	FPatterStep ToUeStep(const patter::StepResult& Step);
+	FPatterLogEntry ToUeLogEntry(const patter::LogEntry& Entry);
 }

@@ -29,7 +29,7 @@ namespace patter
         return s.substr(a, b - a + 1);
     }
 
-    // Closed-caption stripping (#214): mirror of @patterkit/model's stripCaptions. With captions off,
+    // Closed-caption stripping: mirror of @patterkit/model's stripCaptions. With captions off,
     // remove every open..close cue span (delimiters included) and collapse the surrounding whitespace; a
     // string with NO cue is returned unchanged. open/close may be the same token; an unclosed open keeps
     // the remainder verbatim. Byte-identical to every other runtime.

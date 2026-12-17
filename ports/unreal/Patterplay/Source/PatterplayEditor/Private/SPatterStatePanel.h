@@ -29,6 +29,8 @@ private:
 	// Repopulate the whole list from the current registry. Cheap: run only when the set of engines or
 	// property refs changes; steady-state value updates ride on the per-widget bound getters.
 	void Rebuild();
+	void AddLinkStatus();
+	void AddEngine(const FString& Label, TWeakObjectPtr<UPatterEngine> WeakEngine, UPatterEngine* Engine);
 
 	// A fingerprint of the engine list + each engine's property refs (values excluded), used to detect
 	// when a Rebuild() is actually needed.
@@ -36,6 +38,7 @@ private:
 
 	// One property's row: label, a type-aware editor, and a reset-to-default button.
 	TSharedRef<SWidget> BuildRow(TWeakObjectPtr<UPatterEngine> Engine, const FPatterPropertyRow& Row);
+	TSharedRef<SWidget> BuildEditor(TWeakObjectPtr<UPatterEngine> Engine, const FPatterPropertyRow& Row);
 
 	/** The decision log section, under the properties. */
 	void BuildLog(UPatterEngine* Engine);

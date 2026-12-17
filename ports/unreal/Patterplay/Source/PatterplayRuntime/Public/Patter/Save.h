@@ -1,26 +1,19 @@
-// Save / load: wrap the Engine's whole-game snapshot in the tagged `patter/save@0` envelope so a
-// host can drop it into a file and restore it safely (a foreign blob throws instead of corrupting
-// a run). THE WHOLE ENVELOPE IS THE FAMILY'S CONTRACT: `patter/save@0`, the shape the JS reference
-// writes (@patterkit/model documents it; design/patter-schema.md 9), written and read identically by
-// every Patterplay runtime so a save crosses engines. camelCase literal keys, the execution position
-// under `cursor`, a pending choice as `{groupId, options}`, selector cursors with every key optional.
+// Save and load: the Engine's whole-game snapshot in the tagged `patter/save@0` envelope, so a host can
+// drop it into a file and restore it safely (a foreign blob throws instead of corrupting a run). The
+// envelope is the shape the JS runtime writes (design/patter-schema.md 9), written and read the same by
+// every Patterplay runtime, so a save crosses engines: camelCase keys, the position under `cursor`, a
+// pending choice as `{groupId, options}`, and selector cursors with every key optional.
 //
-// Version 3 (the one-registry model): property values are the registry's, not the engine's. A save
-// holds only what is NOT a property (cursors, PRNGs, visits, selectors), plus, when the engine made
-// its own registry (a standalone game), that registry's values under `registry`, keyed by registry
-// key (`patter`, `patter/scene/<scene>`, `patter/flow/<flow>/patter`, `patter/flow/<flow>/scene/<scene>`,
-// and a self-backed host scope's token).
+// A save holds what isn't a property (cursors, PRNGs, visits, selectors), plus, when the engine made its own
+// registry, that registry's values under `registry`, by registry key (`patter`, `patter/scene/<scene>`,
+// `patter/flow/<flow>/patter`, `patter/flow/<flow>/scene/<scene>`, and a self-backed host scope's token).
+// A pending choice keeps its options' ids, eligibility, and gameData, not their prompts; the cursor names the
+// next beat by id (`beatId`); and a frame inside a choice's option carries the choice's id (`choiceId`).
+// Version 4 is written; versions 3 and 4 are read (a version 3 save's prompt text is dropped as it loads).
 //
-// Version 4 (Patterplay 1.0): a pending choice keeps its options' ids, eligibility, and gameData, not
-// their prompts, which are built again in the language in use whenever the choice is delivered; the
-// cursor names the next beat by id (`beatId`, absent when none is left) rather than by its index; and a
-// frame inside a choice's option carries the choice's id (`choiceId`). Versions 3 and 4 are read, and 4
-// is written; a version 3 save's prompt text is discarded as it loads. Version 2 no longer loads.
-//
-// std-only, and deliberately self-contained: the core is JSON-library-agnostic (Bundle.h), so this
-// header carries its own compact JSON writer + reader for the SaveGame shape - which also makes the
-// envelope testable in the clang TestHost, where Unreal's FJson does not exist. Reading refuses a
-// bare snapshot with no envelope, as every Patterplay runtime does.
+// std-only and self-contained: this header carries its own small JSON writer and reader for the SaveGame
+// shape, so the envelope is tested in the clang TestHost too. Reading refuses a bare snapshot with no
+// envelope.
 #pragma once
 
 #include <cstdio>

@@ -184,7 +184,7 @@ namespace patter
         bool action = false;                            // a snippet's text beat that is action (bundle only)
         std::shared_ptr<GameData> gameData;             // null = none
         NodeExtensions extensions;                      // Patter extension values, raw; empty = none
-        std::vector<std::string> tags;                  // author tags (#215)
+        std::vector<std::string> tags;                  // author tags
     };
 
     struct Jump { std::string to, mode; };
@@ -197,7 +197,7 @@ namespace patter
         std::vector<Effect> onEnter, onExit;
         std::shared_ptr<GameData> gameData;
         NodeExtensions extensions;                      // Patter extension values, raw; empty = none
-        std::vector<std::string> tags;                  // author tags (#215)
+        std::vector<std::string> tags;                  // author tags
         bool hasPadAfterDefault = false; double padAfterDefault = 0;   // line padding: the default for the beats inside
 
         // group
@@ -231,7 +231,7 @@ namespace patter
         std::vector<Block> blocks;
         std::vector<PropertyDecl> sceneProps;
         std::vector<Effect> onEntry;
-        std::vector<std::string> tags;                  // author tags (#215)
+        std::vector<std::string> tags;                  // author tags
         std::shared_ptr<GameData> gameData;             // author overrides (raw); null = none
         NodeExtensions extensions;                      // Patter extension values, raw; empty = none
         bool hasPadAfterDefault = false; double padAfterDefault = 0;   // line padding: the default for the beats inside
@@ -286,7 +286,7 @@ namespace patter
     // sourceDebug embeds the source language for debug playback only.
     struct Localisation { std::string mode = "embedded"; bool sourceDebug = false; };
 
-    // Closed-caption config (#214): cue delimiters + a `character` whose whole lines are captions (omitted
+    // Closed-caption config: cue delimiters + a `character` whose whole lines are captions (omitted
     // when off). `present` distinguishes a baked config from the default [ / ] + SFX.
     struct CaptionDelimiters { std::string open = "["; std::string close = "]"; std::string character; bool present = false; };
 

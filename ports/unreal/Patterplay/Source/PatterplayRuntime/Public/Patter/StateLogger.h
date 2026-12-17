@@ -1,15 +1,8 @@
-// The Patterplay state logger: the ADAPTER half, plus logStep, which is this product's own.
+// The Patterplay state logger: the adapter over the shared kernel's logger (Expr/StateLogger.h), plus
+// logStep, which is Patterplay's own. The kernel logs each property write as it happens, through the
+// bag's audit hook, and diffs what has no hook (visit counts) on capture.
 //
-// The core - push-based property logging on the PropertyBag audit hook, the diff for what has
-// no hook, the re-mount that survives a load - is the shared kernel's, vendored as
-// Patter/Expr/StateLogger.h and shared with the Storylet Engine.
-//
-// This used to diff whole saveGame() snapshots, so it reported the NET change between
-// captures: a value that changed and changed back was invisible, and every write was late.
-// StateChange and diffState are the kernel's now (`from`/`to` are std::optional, where this
-// file had a bool beside each value).
-//
-// Paths, unchanged:
+// Paths:
 //   @patter.x            the shared globals
 //   @scene:<sceneId>.x   the shared scene props
 //   visit:<nodeId>       shared visit counts
@@ -77,7 +70,7 @@ namespace patter
     }
 
     /** The visit counts, which live in no bag and so have no audit hook: the kernel diffs
-     *  these on capture(), which is all this logger used to do for everything. */
+     *  these on capture(). */
     inline StateSnapshot visitState(Engine& engine)
     {
         StateSnapshot out;

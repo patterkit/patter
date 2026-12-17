@@ -62,24 +62,39 @@ void FPatterBundleDetails::CustomizeDetails(IDetailLayoutBuilder& DetailBuilder)
 	const patter::Bundle* Raw = Asset->Raw();
 	if (!Raw)
 	{
-		const FString Why = Asset->LoadError.IsEmpty()
-			? LOCTEXT("LoadErrorUnknown", "the bundle has not been parsed").ToString()
-			: Asset->LoadError;
-		BundleCategory.AddCustomRow(LOCTEXT("LoadErrorFilter", "Load error"))
-		.WholeRowContent()
-		[
-			SNew(STextBlock)
-			.AutoWrapText(true)
-			.ColorAndOpacity(FLinearColor::Red)
-			.Text(FText::Format(LOCTEXT("LoadErrorRow", "This bundle failed to load:\n{0}"),
-				FText::FromString(Why)))
-		];
+		AddLoadError(BundleCategory, Asset->LoadError);
 		return;
 	}
 
 	const patter::BundleDescription D = patter::describeBundle(*Raw);
+	AddIdentity(BundleCategory, D);
+	AddAddresses(DetailBuilder, D);
+	AddHostScopes(DetailBuilder, D);
+	AddStoryProperties(DetailBuilder, D);
+	AddGameData(DetailBuilder, D);
+	AddCounts(DetailBuilder, D);
+}
 
-	// --- identity: which bundle is this? ---------------------------------------
+// A bundle that failed to parse: why, in red.
+void FPatterBundleDetails::AddLoadError(IDetailCategoryBuilder& BundleCategory, const FString& LoadError)
+{
+	const FString Why = LoadError.IsEmpty()
+		? LOCTEXT("LoadErrorUnknown", "the bundle has not been parsed").ToString()
+		: LoadError;
+	BundleCategory.AddCustomRow(LOCTEXT("LoadErrorFilter", "Load error"))
+	.WholeRowContent()
+	[
+		SNew(STextBlock)
+		.AutoWrapText(true)
+		.ColorAndOpacity(FLinearColor::Red)
+		.Text(FText::Format(LOCTEXT("LoadErrorRow", "This bundle failed to load:\n{0}"),
+			FText::FromString(Why)))
+	];
+}
+
+// Which bundle this is.
+void FPatterBundleDetails::AddIdentity(IDetailCategoryBuilder& BundleCategory, const patter::BundleDescription& D)
+{
 	BundleCategory.AddCustomRow(LOCTEXT("IdentityFilter", "Identity"))
 	.WholeRowContent()
 	[
@@ -117,8 +132,11 @@ void FPatterBundleDetails::CustomizeDetails(IDetailLayoutBuilder& DetailBuilder)
 			.Text(LOCTEXT("SourceDebugRow", "SOURCE DEBUG build: the strings are the source language, for debugging. Not shippable."))
 		];
 	}
+}
 
-	// --- addresses: what RunFlow / GotoAddress take ----------------------------
+// What RunFlow and Goto take.
+void FPatterBundleDetails::AddAddresses(IDetailLayoutBuilder& DetailBuilder, const patter::BundleDescription& D)
+{
 	IDetailCategoryBuilder& AddressCategory = DetailBuilder.EditCategory(
 		TEXT("Addresses"), LOCTEXT("AddressCategory", "Addresses"));
 	if (D.addresses.empty())
@@ -135,8 +153,11 @@ void FPatterBundleDetails::CustomizeDetails(IDetailLayoutBuilder& DetailBuilder)
 			AddLine(AddressCategory, FString::Printf(TEXT("    %s   %s"), *Utf8(B.gameId), *Utf8(B.name)), true);
 		}
 	}
+}
 
-	// --- host scopes: what the GAME must supply --------------------------------
+// What the game must supply.
+void FPatterBundleDetails::AddHostScopes(IDetailLayoutBuilder& DetailBuilder, const patter::BundleDescription& D)
+{
 	IDetailCategoryBuilder& HostCategory = DetailBuilder.EditCategory(
 		TEXT("HostProperties"), LOCTEXT("HostCategory", "Host properties"));
 	if (D.hostScopes.empty())
@@ -159,8 +180,11 @@ void FPatterBundleDetails::CustomizeDetails(IDetailLayoutBuilder& DetailBuilder)
 			AddLine(HostCategory, TEXT("    ") + PropertyLabel(P));
 		}
 	}
+}
 
-	// --- story-owned declarations: orientation, not a calling surface -----------
+// The story's own declarations: orientation, not a calling surface.
+void FPatterBundleDetails::AddStoryProperties(IDetailLayoutBuilder& DetailBuilder, const patter::BundleDescription& D)
+{
 	IDetailCategoryBuilder& OwnedCategory = DetailBuilder.EditCategory(
 		TEXT("StoryProperties"), LOCTEXT("OwnedCategory", "Story properties"));
 	if (D.properties.patter.empty() && D.properties.scene.empty())
@@ -179,8 +203,11 @@ void FPatterBundleDetails::CustomizeDetails(IDetailLayoutBuilder& DetailBuilder)
 			AddLine(OwnedCategory, TEXT("    ") + PropertyLabel(P));
 		}
 	}
+}
 
-	// Only when there are some: an always-empty category teaches the reader to skip it.
+// The gameData fields, only when there are some: an always-empty category teaches the reader to skip it.
+void FPatterBundleDetails::AddGameData(IDetailLayoutBuilder& DetailBuilder, const patter::BundleDescription& D)
+{
 	if (!D.gameData.empty())
 	{
 		IDetailCategoryBuilder& DataCategory = DetailBuilder.EditCategory(
@@ -194,8 +221,11 @@ void FPatterBundleDetails::CustomizeDetails(IDetailLayoutBuilder& DetailBuilder)
 			}
 		}
 	}
+}
 
-	// --- counts: "is this the right build?" ------------------------------------
+// "Is this the right build?"
+void FPatterBundleDetails::AddCounts(IDetailLayoutBuilder& DetailBuilder, const patter::BundleDescription& D)
+{
 	IDetailCategoryBuilder& CountCategory = DetailBuilder.EditCategory(
 		TEXT("Counts"), LOCTEXT("CountCategory", "Counts"));
 	AddLine(CountCategory, FString::Printf(TEXT("scenes %d   blocks %d   groups %d   snippets %d"),

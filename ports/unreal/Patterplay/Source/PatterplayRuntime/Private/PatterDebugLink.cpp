@@ -75,46 +75,10 @@ void FPatterDebugLink::Connect()
 		TSharedPtr<FPatterDebugLink> Self = Weak.Pin();
 		if (Self.IsValid() && Self->Socket.Get() == Mine) Self->HandleConnected();
 	});
-	// Editor -> game: a live bundle refresh {t:"bundle", build, data}, or Play in game {t:"play", id,
-	// sceneId, blockId, takeOver, build?}. Validate the shape here so the host's handlers never see a
-	// malformed payload; anything else the editor sends is ignored.
 	Socket->OnMessage().AddLambda([Weak, Mine](const FString& Message)
 	{
 		TSharedPtr<FPatterDebugLink> Self = Weak.Pin();
-		if (!Self.IsValid() || Self->Socket.Get() != Mine) return;
-		TSharedPtr<FJsonObject> Msg;
-		const TSharedRef<TJsonReader<TCHAR>> Reader = TJsonReaderFactory<TCHAR>::Create(Message);
-		if (!FJsonSerializer::Deserialize(Reader, Msg) || !Msg.IsValid()) return;
-		FString Type;
-		if (!Msg->TryGetStringField(TEXT("t"), Type)) return;
-		if (Type == TEXT("bundle"))
-		{
-			FString Build, Data;
-			if (Self->OnBundle && Msg->TryGetStringField(TEXT("build"), Build) && Msg->TryGetStringField(TEXT("data"), Data))
-			{
-				Self->OnBundle(Build, Data);
-			}
-		}
-		else if (Type == TEXT("play"))
-		{
-			FPatterPlayRequest Request;
-			if (!Msg->TryGetStringField(TEXT("id"), Request.Id) || Request.Id.IsEmpty()
-				|| !Msg->TryGetStringField(TEXT("sceneId"), Request.SceneId) || Request.SceneId.IsEmpty()
-				|| !Msg->TryGetStringField(TEXT("blockId"), Request.BlockId) || Request.BlockId.IsEmpty())
-			{
-				return;
-			}
-			Msg->TryGetBoolField(TEXT("takeOver"), Request.bTakeOver);
-			Msg->TryGetStringField(TEXT("build"), Request.Build);
-			if (!Self->OnPlay)
-			{
-				FPatterPlayResult Unhandled;
-				Unhandled.Reason = TEXT("unhandled");
-				Self->ReplyPlay(Request.Id, Unhandled);
-				return;
-			}
-			Self->OnPlay(Request);
-		}
+		if (Self.IsValid() && Self->Socket.Get() == Mine) Self->HandleMessage(Message);
 	});
 	// The editor is not listening, or it went away: try again later (HandleGone).
 	Socket->OnConnectionError().AddLambda([Weak, Mine](const FString&)
@@ -128,6 +92,46 @@ void FPatterDebugLink::Connect()
 		if (Self.IsValid() && Self->Socket.Get() == Mine) Self->HandleGone(StatusCode);
 	});
 	Socket->Connect();
+}
+
+// Editor to game: a live bundle refresh {t:"bundle", build, data}, or Play in game {t:"play", id, sceneId,
+// blockId, takeOver, build?}. The shape is checked here so the host's handlers never see a malformed payload;
+// anything else the editor sends is ignored.
+void FPatterDebugLink::HandleMessage(const FString& Message)
+{
+	TSharedPtr<FJsonObject> Msg;
+	const TSharedRef<TJsonReader<TCHAR>> Reader = TJsonReaderFactory<TCHAR>::Create(Message);
+	if (!FJsonSerializer::Deserialize(Reader, Msg) || !Msg.IsValid()) return;
+	FString Type;
+	if (!Msg->TryGetStringField(TEXT("t"), Type)) return;
+	if (Type == TEXT("bundle"))
+	{
+		FString Build, Data;
+		if (OnBundle && Msg->TryGetStringField(TEXT("build"), Build) && Msg->TryGetStringField(TEXT("data"), Data))
+		{
+			OnBundle(Build, Data);
+		}
+	}
+	else if (Type == TEXT("play"))
+	{
+		FPatterPlayRequest Request;
+		if (!Msg->TryGetStringField(TEXT("id"), Request.Id) || Request.Id.IsEmpty()
+			|| !Msg->TryGetStringField(TEXT("sceneId"), Request.SceneId) || Request.SceneId.IsEmpty()
+			|| !Msg->TryGetStringField(TEXT("blockId"), Request.BlockId) || Request.BlockId.IsEmpty())
+		{
+			return;
+		}
+		Msg->TryGetBoolField(TEXT("takeOver"), Request.bTakeOver);
+		Msg->TryGetStringField(TEXT("build"), Request.Build);
+		if (!OnPlay)
+		{
+			FPatterPlayResult Unhandled;
+			Unhandled.Reason = TEXT("unhandled");
+			ReplyPlay(Request.Id, Unhandled);
+			return;
+		}
+		OnPlay(Request);
+	}
 }
 
 void FPatterDebugLink::HandleConnected()

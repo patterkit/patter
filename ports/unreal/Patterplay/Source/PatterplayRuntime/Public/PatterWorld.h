@@ -15,8 +15,7 @@
 // never a crash. The host's own Set* calls are bound by neither.
 //
 // Same shape as the Storylet Engine's UStoryletWorld (typed Set*/Get*, Names, SetReadOnly, an
-// OnChanged that tells host writes from story writes), so a project running both reads one API
-// (from-storylets/unreal-wrapper-host-scopes, 2026-09-03).
+// OnChanged that tells host writes from story writes), so a project running both reads one API.
 #pragma once
 
 #include "CoreMinimal.h"

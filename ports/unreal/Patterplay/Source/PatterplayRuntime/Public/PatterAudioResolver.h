@@ -1,5 +1,5 @@
-// Audio resolver (#206): map a beat id to the path of its winning audio take, from the `patteraudio.json`
-// manifest Patterpad (or the CLI) emits next to the Audio Folders. It RESOLVES ONLY; playback stays yours
+// Audio resolver: map a beat id to the path of its winning audio take, from the `patteraudio.json`
+// manifest Patterpad (or the CLI) emits next to the Audio Folders. It resolves only; playback stays yours
 // (a USoundBase you load / stream from the returned path). The manifest already encodes the highest-rung
 // winner per beat, so there is no folder search at runtime. BlueprintCallable so audio wiring can stay in
 // Blueprint. Mirrors the JS createAudioResolver / Unity PatterAudioResolver / Godot PatterAudioResolver.

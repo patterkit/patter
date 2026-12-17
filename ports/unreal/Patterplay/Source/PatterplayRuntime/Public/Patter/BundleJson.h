@@ -1,12 +1,9 @@
 // Reading a compiled bundle (a .patterc's JSON) into patter::Bundle: the ONE reader, for every JSON
 // library a host parses with.
 //
-// There used to be two, written by hand: the plugin's loader over Unreal's FJsonValue, and the corpus
-// TestHost's over its own JsonValue. They drifted (the plugin never read `closedCaptions` while the
-// TestHost did), and since the corpus runs through the TestHost, it could not see what the plugin
-// missed. Now both call parseBundle, so the corpus checks the reader games use, and a new bundle field
-// is added once, here. What stays per host is how to read its JSON type, which is the BundleJson
-// specialisation below, as AstJson already is for the expression AST.
+// The plugin's loader (over Unreal's FJsonValue) and the TestHost (over its own JsonValue) both call
+// parseBundle, so the corpus checks the reader games use. What stays per host is how to read its JSON type:
+// the BundleJson specialisation below, as AstJson is for the expression AST.
 //
 // Throws std::runtime_error ("bundle: missing/invalid field '<key>'") when a required field is absent or
 // the wrong shape, and the AST deserialiser's ExprError for a malformed expression. The plugin's loader
@@ -52,6 +49,20 @@ namespace patter
         static Bundle read(const J& root)
         {
             Bundle out;
+            readHeader(root, out);
+            readSpeakers(root, out);
+            readProperties(root, out);
+            readStrings(root, out);
+            readGameDataFields(root, out);
+            readExtensions(root, out);
+            readScenes(root, out);
+            return out;
+        }
+
+    private:
+        // The schema, the content hashes, localisation, captions, locales, and where play starts.
+        static void readHeader(const J& root, Bundle& out)
+        {
             if (const J* p = field(root, "schema")) out.schema = text(*p);
             if (const J* p = field(root, "voiced")) out.voiced = flag(*p);
             if (const J* ct = field(root, "content"))
@@ -66,7 +77,7 @@ namespace patter
                 if (const J* p = field(*lz, "mode")) out.localisation.mode = text(*p);
                 if (const J* p = field(*lz, "sourceDebug")) out.localisation.sourceDebug = flag(*p);
             }
-            // The project's own caption delimiters and caption character (#214). Absent means the default
+            // The project's own caption delimiters and caption character. Absent means the default
             // [ ] and SFX; present, both delimiters are required.
             if (const J* cc = field(root, "closedCaptions"))
             {
@@ -89,7 +100,11 @@ namespace patter
                     out.start.scene = text(*sc);
                     if (const J* bl = field(*st, "block")) out.start.block = text(*bl);
                 }
+        }
 
+        // The cast, the speaker qualifiers, and the speaker pattern.
+        static void readSpeakers(const J& root, Bundle& out)
+        {
             if (const J* p = field(root, "cast"))
                 eachElement(*p, [&](const J& c)
                 {
@@ -118,7 +133,11 @@ namespace patter
 
             if (const J* p = field(root, "speakerPattern"))
                 if (A::isString(*p)) { out.hasSpeakerPattern = true; out.speakerPattern = A::str(*p); }
+        }
 
+        // The project's pauses and speed, its @patter properties, its host scopes, and the scopes other engines own.
+        static void readProperties(const J& root, Bundle& out)
+        {
             if (const J* p = field(root, "padAfterDefault")) readPad(*p, out.hasPadAfterDefault, out.padAfterDefault);
             // The project's speed for an estimate: a finite number, like a pause; anything else is unset.
             if (const J* p = field(root, "estimateSpeed")) readPad(*p, out.hasEstimateSpeed, out.estimateSpeed);
@@ -154,7 +173,11 @@ namespace patter
             // Other engines' scopes the content names (`story`). Skipped, a write to one would land in
             // @patter under a dotted name, and a game that never registered it would hear nothing.
             if (const J* p = field(root, "externalScopes")) out.externalScopes = strList(*p);
+        }
 
+        // Every locale's string table.
+        static void readStrings(const J& root, Bundle& out)
+        {
             if (const J* strs = field(root, "strings"))
                 eachField(*strs, [&](const std::string& locale, const J& table)
                 {
@@ -162,7 +185,11 @@ namespace patter
                     eachField(table, [&](const std::string& id, const J& s) { t[id] = text(s); });
                     out.strings[locale] = t;
                 });
+        }
 
+        // The gameData fields each node kind declares.
+        static void readGameDataFields(const J& root, Bundle& out)
+        {
             if (const J* gdf = field(root, "gameDataFields"))
                 eachField(*gdf, [&](const std::string& kind, const J& list)
                 {
@@ -181,9 +208,12 @@ namespace patter
                     out.gameDataFields[kind] = fields;
                     out.gameDataKinds.push_back(kind);
                 });
+        }
 
-            // The Patter extensions the project takes: each one's declarations by node kind, and the project node's
-            // values. Every other node's values sit on the node, under `extensions`, read below.
+        // The Patter extensions the project takes: each one's declarations by node kind, and the project node's
+        // values. Every other node's values sit on the node, under `extensions`, read below.
+        static void readExtensions(const J& root, Bundle& out)
+        {
             if (const J* exts = field(root, "extensions"))
                 eachField(*exts, [&](const std::string& id, const J& e)
                 {
@@ -200,42 +230,52 @@ namespace patter
                     if (const J* p = field(e, "project")) if (T::isObject(*p)) ext.project = extensionValues(*p);
                     out.extensions.set(id, std::move(ext));
                 });
-
-            eachField(reqObject(root, "scenes"), [&](const std::string& key, const J& s)
-            {
-                if (!T::isObject(s)) missing("scene");
-                Scene scene;
-                scene.id = reqString(s, "id");
-                if (const J* p = field(s, "name")) scene.name = text(*p);
-                if (const J* p = field(s, "gameId")) scene.gameId = text(*p);
-                if (const J* p = field(s, "tags")) scene.tags = strList(*p);   // author tags (#215)
-                if (const J* p = field(s, "gameData")) scene.gameData = gameData(*p);
-                if (const J* p = field(s, "extensions")) scene.extensions = nodeExtensions(*p);
-                if (const J* p = field(s, "padAfterDefault")) readPad(*p, scene.hasPadAfterDefault, scene.padAfterDefault);
-                if (const J* p = field(s, "sceneProps")) eachElement(*p, [&](const J& d) { scene.sceneProps.push_back(propDecl(d)); });
-                if (const J* p = field(s, "onEntry")) scene.onEntry = effects(*p);
-                eachElement(reqArray(s, "blocks"), [&](const J& b)
-                {
-                    if (!T::isObject(b)) missing("block");
-                    Block block;
-                    block.id = reqString(b, "id");
-                    if (const J* p = field(b, "name")) block.name = text(*p);
-                    if (const J* p = field(b, "gameId")) block.gameId = text(*p);
-                    if (const J* p = field(b, "tags")) block.tags = strList(*p);   // author tags (#215)
-                    if (const J* p = field(b, "gameData")) block.gameData = gameData(*p);
-                    if (const J* p = field(b, "extensions")) block.extensions = nodeExtensions(*p);
-                    if (const J* p = field(b, "padAfterDefault")) readPad(*p, block.hasPadAfterDefault, block.padAfterDefault);
-                    if (const J* p = field(b, "children")) eachElement(*p, [&](const J& c) { block.children.push_back(node(c)); });
-                    scene.blocks.push_back(std::move(block));
-                });
-                // The fields arrive in document order, which is the authored scene order.
-                if (!out.scenes.count(key)) out.sceneOrder.push_back(key);
-                out.scenes[key] = std::move(scene);
-            });
-            return out;
         }
 
-    private:
+        // Every scene and its blocks, in authored order.
+        static void readScenes(const J& root, Bundle& out)
+        {
+            eachField(reqObject(root, "scenes"), [&](const std::string& key, const J& s)
+            {
+                Scene sc = scene(s);
+                // The fields arrive in document order, which is the authored scene order.
+                if (!out.scenes.count(key)) out.sceneOrder.push_back(key);
+                out.scenes[key] = std::move(sc);
+            });
+        }
+
+        static Scene scene(const J& s)
+        {
+            if (!T::isObject(s)) missing("scene");
+            Scene scene;
+            scene.id = reqString(s, "id");
+            if (const J* p = field(s, "name")) scene.name = text(*p);
+            if (const J* p = field(s, "gameId")) scene.gameId = text(*p);
+            if (const J* p = field(s, "tags")) scene.tags = strList(*p);
+            if (const J* p = field(s, "gameData")) scene.gameData = gameData(*p);
+            if (const J* p = field(s, "extensions")) scene.extensions = nodeExtensions(*p);
+            if (const J* p = field(s, "padAfterDefault")) readPad(*p, scene.hasPadAfterDefault, scene.padAfterDefault);
+            if (const J* p = field(s, "sceneProps")) eachElement(*p, [&](const J& d) { scene.sceneProps.push_back(propDecl(d)); });
+            if (const J* p = field(s, "onEntry")) scene.onEntry = effects(*p);
+            eachElement(reqArray(s, "blocks"), [&](const J& b) { scene.blocks.push_back(block(b)); });
+            return scene;
+        }
+
+        static Block block(const J& b)
+        {
+            if (!T::isObject(b)) missing("block");
+            Block block;
+            block.id = reqString(b, "id");
+            if (const J* p = field(b, "name")) block.name = text(*p);
+            if (const J* p = field(b, "gameId")) block.gameId = text(*p);
+            if (const J* p = field(b, "tags")) block.tags = strList(*p);
+            if (const J* p = field(b, "gameData")) block.gameData = gameData(*p);
+            if (const J* p = field(b, "extensions")) block.extensions = nodeExtensions(*p);
+            if (const J* p = field(b, "padAfterDefault")) readPad(*p, block.hasPadAfterDefault, block.padAfterDefault);
+            if (const J* p = field(b, "children")) eachElement(*p, [&](const J& c) { block.children.push_back(node(c)); });
+            return block;
+        }
+
         [[noreturn]] static void missing(const char* key)
         {
             throw std::runtime_error(std::string("bundle: missing/invalid field '") + key + "'");
@@ -448,7 +488,7 @@ namespace patter
             if (const J* p = field(o, "action")) b.action = flag(*p);   // action text: a text beat only
             if (const J* p = field(o, "gameData")) b.gameData = gameData(*p);
             if (const J* p = field(o, "extensions")) b.extensions = nodeExtensions(*p);
-            if (const J* p = field(o, "tags")) b.tags = strList(*p);   // author tags (#215)
+            if (const J* p = field(o, "tags")) b.tags = strList(*p);
             return b;
         }
 
@@ -462,7 +502,7 @@ namespace patter
             if (const J* p = field(o, "onExit")) n->onExit = effects(*p);
             if (const J* p = field(o, "gameData")) n->gameData = gameData(*p);
             if (const J* p = field(o, "extensions")) n->extensions = nodeExtensions(*p);
-            if (const J* p = field(o, "tags")) n->tags = strList(*p);   // author tags (#215)
+            if (const J* p = field(o, "tags")) n->tags = strList(*p);
             if (const J* p = field(o, "padAfterDefault")) readPad(*p, n->hasPadAfterDefault, n->padAfterDefault);
             // Option-position flags, on a bare snippet option as on an Option group.
             if (const J* p = field(o, "sticky")) n->sticky = flag(*p);

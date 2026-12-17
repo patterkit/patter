@@ -84,26 +84,7 @@ void SPatterStatePanel::Rebuild()
 	EnumSources.Reset();
 	LastSignature = Signature();
 
-	// The Live Link's state, above the engines. From inside a running game "the editor is not
-	// listening" and "I never attached" look identical, and that is the first question a link's user
-	// asks (from-storylets/weak-debug-registries).
-	{
-		TArray<TSharedPtr<FPatterDebugLink>> Links = FPatterDebug::Links();
-		FString LinkText = TEXT("Live Link: not attached (FPatterDebug::RegisterLink)");
-		if (Links.Num() > 0)
-		{
-			TArray<FString> Lines;
-			for (const TSharedPtr<FPatterDebugLink>& L : Links)
-			{
-				Lines.Add(FString::Printf(TEXT("Live Link: %s - %s - build %s"), *L->State(), *L->Url(), *L->Build()));
-			}
-			LinkText = FString::Join(Lines, TEXT("\n"));
-		}
-		Body->AddSlot().AutoHeight().Padding(10.f, 10.f, 10.f, 2.f)
-		[
-			SNew(STextBlock).AutoWrapText(true).Text(FText::FromString(LinkText))
-		];
-	}
+	AddLinkStatus();
 
 	TArray<FPatterDebug::FEntry> Entries = FPatterDebug::List();
 	if (Entries.Num() == 0)
@@ -121,61 +102,7 @@ void SPatterStatePanel::Rebuild()
 
 	for (const FPatterDebug::FEntry& E : Entries)
 	{
-		UPatterEngine* Engine = E.Engine.Get();
-		if (!Engine)
-		{
-			continue;
-		}
-
-		Body->AddSlot().AutoHeight().Padding(10.f, 10.f, 10.f, 2.f)
-		[
-			SNew(STextBlock)
-			.Text(FText::FromString(E.Label))
-			.Font(FCoreStyle::GetDefaultFontStyle("Bold", 11))
-		];
-		// Save/Load the whole run to a .patterstate file (the tagged patter/save@0 envelope) - the
-		// parity of Unity's PatterStateWindow buttons and Godot's state-panel FileDialog pair.
-		Body->AddSlot().AutoHeight().Padding(10.f, 2.f, 10.f, 2.f)
-		[
-			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 6.f, 0.f)
-			[
-				SNew(SButton)
-				.Text(LOCTEXT("SaveState", "Save State..."))
-				.OnClicked_Lambda([WeakEngine = E.Engine]() { SPatterStatePanel::SaveStateToFile(WeakEngine.Get()); return FReply::Handled(); })
-			]
-			+ SHorizontalBox::Slot().AutoWidth()
-			[
-				SNew(SButton)
-				.Text(LOCTEXT("LoadState", "Load State..."))
-				.OnClicked_Lambda([WeakEngine = E.Engine]() { SPatterStatePanel::LoadStateFromFile(WeakEngine.Get()); return FReply::Handled(); })
-			]
-		];
-		Body->AddSlot().AutoHeight().Padding(10.f, 0.f, 10.f, 4.f)
-		[
-			SNew(STextBlock)
-			.Text(LOCTEXT("PatterSection", "@patter properties"))
-			.ColorAndOpacity(FSlateColor::UseSubduedForeground())
-		];
-
-		TArray<FPatterPropertyRow> Rows = Engine->ListProperties();
-		if (Rows.Num() == 0)
-		{
-			Body->AddSlot().AutoHeight().Padding(16.f, 0.f, 10.f, 6.f)
-			[
-				SNew(STextBlock).Text(LOCTEXT("None", "(none)"))
-			];
-			continue;
-		}
-		for (const FPatterPropertyRow& Row : Rows)
-		{
-			Body->AddSlot().AutoHeight().Padding(14.f, 1.f, 10.f, 1.f)
-			[
-				BuildRow(Engine, Row)
-			];
-		}
-
-		BuildLog(Engine);
+		if (UPatterEngine* Engine = E.Engine.Get()) AddEngine(E.Label, E.Engine, Engine);
 	}
 }
 
@@ -242,11 +169,85 @@ FString SPatterStatePanel::FormatLogEntry(const FPatterLogEntry& E)
 	return Stamp + TEXT("(unknown)");
 }
 
-TSharedRef<SWidget> SPatterStatePanel::BuildRow(TWeakObjectPtr<UPatterEngine> Engine, const FPatterPropertyRow& Row)
+// The Live Link's state, above the engines. From inside a running game "the editor isn't listening" and "I
+// never attached" look the same, and that's the first question a link's user asks.
+void SPatterStatePanel::AddLinkStatus()
+{
+	TArray<TSharedPtr<FPatterDebugLink>> Links = FPatterDebug::Links();
+	FString LinkText = TEXT("Live Link: not attached (FPatterDebug::RegisterLink)");
+	if (Links.Num() > 0)
+	{
+		TArray<FString> Lines;
+		for (const TSharedPtr<FPatterDebugLink>& L : Links)
+		{
+			Lines.Add(FString::Printf(TEXT("Live Link: %s - %s - build %s"), *L->State(), *L->Url(), *L->Build()));
+		}
+		LinkText = FString::Join(Lines, TEXT("\n"));
+	}
+	Body->AddSlot().AutoHeight().Padding(10.f, 10.f, 10.f, 2.f)
+	[
+		SNew(STextBlock).AutoWrapText(true).Text(FText::FromString(LinkText))
+	];
+}
+
+// One live engine: its label, the Save State and Load State buttons (the tagged patter/save@0 envelope in a
+// .patterstate file), its @patter properties, and its log.
+void SPatterStatePanel::AddEngine(const FString& Label, TWeakObjectPtr<UPatterEngine> WeakEngine, UPatterEngine* Engine)
+{
+	Body->AddSlot().AutoHeight().Padding(10.f, 10.f, 10.f, 2.f)
+	[
+		SNew(STextBlock)
+		.Text(FText::FromString(Label))
+		.Font(FCoreStyle::GetDefaultFontStyle("Bold", 11))
+	];
+	Body->AddSlot().AutoHeight().Padding(10.f, 2.f, 10.f, 2.f)
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 6.f, 0.f)
+		[
+			SNew(SButton)
+			.Text(LOCTEXT("SaveState", "Save State..."))
+			.OnClicked_Lambda([WeakEngine]() { SPatterStatePanel::SaveStateToFile(WeakEngine.Get()); return FReply::Handled(); })
+		]
+		+ SHorizontalBox::Slot().AutoWidth()
+		[
+			SNew(SButton)
+			.Text(LOCTEXT("LoadState", "Load State..."))
+			.OnClicked_Lambda([WeakEngine]() { SPatterStatePanel::LoadStateFromFile(WeakEngine.Get()); return FReply::Handled(); })
+		]
+	];
+	Body->AddSlot().AutoHeight().Padding(10.f, 0.f, 10.f, 4.f)
+	[
+		SNew(STextBlock)
+		.Text(LOCTEXT("PatterSection", "@patter properties"))
+		.ColorAndOpacity(FSlateColor::UseSubduedForeground())
+	];
+
+	TArray<FPatterPropertyRow> Rows = Engine->ListProperties();
+	if (Rows.Num() == 0)
+	{
+		Body->AddSlot().AutoHeight().Padding(16.f, 0.f, 10.f, 6.f)
+		[
+			SNew(STextBlock).Text(LOCTEXT("None", "(none)"))
+		];
+		return;
+	}
+	for (const FPatterPropertyRow& Row : Rows)
+	{
+		Body->AddSlot().AutoHeight().Padding(14.f, 1.f, 10.f, 1.f)
+		[
+			BuildRow(Engine, Row)
+		];
+	}
+
+	BuildLog(Engine);
+}
+
+// The editor for one property, by its type: a toggle, a number, a dropdown (an enum's values or a quality's
+// stages), the flags, or a text field.
+TSharedRef<SWidget> SPatterStatePanel::BuildEditor(TWeakObjectPtr<UPatterEngine> Engine, const FPatterPropertyRow& Row)
 {
 	const FString Ref = Row.Path;
-	const FString DefaultStr = Row.Default;
-
 	TSharedRef<SWidget> Editor = SNullWidget::NullWidget;
 
 	switch (Row.Type)
@@ -348,6 +349,15 @@ TSharedRef<SWidget> SPatterStatePanel::BuildRow(TWeakObjectPtr<UPatterEngine> En
 			});
 		break;
 	}
+	return Editor;
+}
+
+TSharedRef<SWidget> SPatterStatePanel::BuildRow(TWeakObjectPtr<UPatterEngine> Engine, const FPatterPropertyRow& Row)
+{
+	const FString Ref = Row.Path;
+	const FString DefaultStr = Row.Default;
+
+	TSharedRef<SWidget> Editor = BuildEditor(Engine, Row);
 
 	const EPatterPropertyType Type = Row.Type;
 	auto ResetToDefault = [Engine, Ref, DefaultStr, Type]()
