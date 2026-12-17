@@ -4,6 +4,10 @@ All notable changes to `@patterkit/runtime` (Patterplay JS) are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **The runtime's code is split into smaller files.** Nothing changes for your game, since the API, saves, and behaviour are the same. If you step into the runtime in a debugger, or read its source maps, you'll find the code in different files. `docs/architecture.md` in the Patter repository shows where each part lives.
+
 ## [1.1.3] - 2026-12-13
 
 ### Changed
