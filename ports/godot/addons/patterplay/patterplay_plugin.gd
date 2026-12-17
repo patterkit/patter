@@ -1,21 +1,14 @@
 @tool
 extends EditorPlugin
 
-# The Patterplay runtime is plain GDScript (PatterEngine / PatterFlow / ...), usable with or without
-# enabling this plugin. What the plugin adds is the EDITOR half: a .patterc imports as a
-# PatterBundleResource, and selecting one shows the bundle inspector - the same summary Unity's
-# CustomEditor and Unreal's details customisation draw.
+# The runtime is plain GDScript, usable with or without this plugin. The plugin adds the editor half: a
+# .patterc imports as a PatterBundleResource, and selecting one shows the bundle inspector.
 #
-# THE EXPORT PLUGIN IS NOT OPTIONAL (#45). Importing a bundle makes Godot ship the imported product
-# and drop the source, so `FileAccess.get_file_as_string("res://game.patterc")` - how every project
-# loads a bundle - read NOTHING in an exported build. That shipped in 0.4.3 and broke real games.
-# The export plugin puts the raw bundle back at its own path, and in place of the imported product
-# ships a small stand-in resource (and the import remap) that reads that same file, so `load()` still
-# gives a PatterBundleResource and the bundle ships once. The three are one feature: importing
-# without exporting is the bug.
-#
-# ports/godot/test/export_check.sh is the gate. It exports a project and RUNS the pack, because
-# everything else here runs in the editor, where the file is on disk whatever the addon does to it.
+# The export plugin isn't optional. Importing makes Godot ship the imported product and drop the source, so
+# FileAccess.get_file_as_string("res://game.patterc"), how a project loads a bundle, would read nothing in an
+# exported build. The export plugin puts the raw bundle back at its own path and ships a small stand-in
+# resource that reads it, so load() still gives a PatterBundleResource. ports/godot/test/export_check.sh
+# exports a project and runs the pack to check it.
 
 const BundleImportPlugin := preload("res://addons/patterplay/editor/patter_bundle_import_plugin.gd")
 const BundleInspectorPlugin := preload("res://addons/patterplay/editor/patter_bundle_inspector_plugin.gd")

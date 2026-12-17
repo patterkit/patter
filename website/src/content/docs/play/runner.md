@@ -108,14 +108,29 @@ build the engine in code and `attach` it, as here:
 
 func _ready() -> void:
 	runner.attach(engine)                    # the flow "main"; pass another id as the second argument
-	runner.line.connect(func(step): show_line(step["speakerLabel"], step["text"]))
-	runner.text.connect(func(step): show_line("", step["text"]))
-	runner.game_event.connect(func(step): play_cutscene(step.get("gameData", {})))
-	runner.choice.connect(func(step): offer(step["options"]))   # then runner.choose(id)
-	runner.ended.connect(func(reason): close_dialogue(reason))   # "ended", or "ran-dry"
+	runner.line.connect(_on_line)
+	runner.text.connect(_on_text)
+	runner.game_event.connect(_on_game_event)
+	runner.choice.connect(_on_choice)
+	runner.ended.connect(close_dialogue)     # gets "ended", or "ran-dry"
 	runner.begin()                           # or runner.begin("tavern")
 	# Your Continue button calls runner.next().
+
+func _on_line(step: Dictionary) -> void:
+	show_line(step["speakerLabel"], step["text"])
+
+func _on_text(step: Dictionary) -> void:
+	show_line("", step["text"])
+
+func _on_game_event(step: Dictionary) -> void:
+	play_cutscene(step.get("gameData", {}))
+
+func _on_choice(step: Dictionary) -> void:
+	offer(step["options"])                   # then runner.choose(id)
 ```
+
+Connect the signals to methods, as here, not to inline `func` lambdas. A lambda kept connected can crash a
+.NET build of Godot as the game quits.
 
 GDScript can't throw, so a call the runner refuses (an address that doesn't resolve, a `choose` with no choice
 pending) prints the error and keeps it for `runner.last_error()`, as the flow's own calls do.

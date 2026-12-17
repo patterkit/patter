@@ -1,17 +1,8 @@
-# PatterStateLogger - this addon's NAME for the shared state logger, plus the two
-# Patterplay-shaped pieces the kernel asks for, and log_step, which is this product's own.
-#
-# The core is expr/ports/godot/state_logger.gd, vendored beside this file as
-# runtime/expr/state_logger.gd and shared with the Storylet Engine: property writes are
-# PUSHED on the PropertyBag audit hook as they land, and only what has no hook (here, the
-# visit counts) is diffed on capture(). This logger used to diff whole save_game()
-# snapshots, which could only ever report the NET change between captures - a value that
-# changed and changed back was invisible, and every write was reported late.
-#
-# The flattened path scheme (`@patter.x`, `@scene:scene.x`, `visit:nodeId`, `flowId/...`)
-# and the line format (`tag path: from -> to`, `<unset>` for missing) are the cross-runtime
-# contract and are unchanged; the shared core renders values through the same js_number
-# rules this file used to implement itself.
+# PatterStateLogger: this addon's name for the shared state logger (vendored as expr/state_logger.gd), plus
+# the two Patterplay-shaped pieces the kernel asks for, and log_step, this product's own. Property writes are
+# pushed from each bag's audit hook as they land; only the visit counts, which have no hook, are diffed on
+# capture(). The path scheme (`@patter.x`, `@scene:scene.x`, `visit:nodeId`, `flowId/...`) and the line
+# format (`tag path: from -> to`, `<unset>` for missing) are the same on every runtime.
 #
 #   var logger := PatterStateLogger.new(engine)          # sink defaults to print
 #   var step = flow.advance()
@@ -44,9 +35,8 @@ static func _all_mounts(engine) -> Array:
 
 
 ## Flatten the engine's whole-game state into a path -> value map (shared scopes + every live flow).
-## It reads the same mounts the logger does, so the two agree on the path space; the property values
-## are the registry's now, and no longer in save_game(). A bag loaded into the registry but not yet
-## claimed (a scene no flow has re-entered since a load) appears once it is.
+## It reads the same mounts the logger does, so the two agree on the path space. A bag loaded into the
+## registry but not yet claimed (a scene no flow has re-entered since a load) appears once it is.
 static func snapshot_state(engine) -> Dictionary:
 	var out := {}
 	for m in _all_mounts(engine):
@@ -59,8 +49,7 @@ static func snapshot_state(engine) -> Dictionary:
 	return out
 
 
-## The visit counts, which live in no bag and so have no audit hook: the core diffs these on
-## capture(), which is all this logger used to do for everything.
+## The visit counts, which live in no bag and so have no audit hook: the core diffs these on capture().
 static func _visit_state(engine) -> Dictionary:
 	var out := {}
 	var shared: Dictionary = engine.get_visit_counts()

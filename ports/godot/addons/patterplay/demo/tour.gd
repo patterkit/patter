@@ -44,7 +44,7 @@ func _ready() -> void:
 	_runner.line.connect(_on_line)
 	_runner.text.connect(_on_text)
 	_runner.game_event.connect(_on_game_event)
-	_runner.choice.connect(func(step: Dictionary) -> void: _show_choices(step["options"]))
+	_runner.choice.connect(_on_choice)
 	_runner.ended.connect(_on_ended)
 
 	# Audio is optional and NOT bundled: inside the Patterkit repo the shared scratch takes are
@@ -139,13 +139,17 @@ func _show_next() -> void:
 	_set_controls([_button("▸ Next", _runner.next)])
 
 
+func _on_choice(step: Dictionary) -> void:
+	_show_choices(step["options"])
+
+
 func _show_choices(options: Array) -> void:
 	var buttons: Array = []
 	for o in options:
 		var opt: Dictionary = o
 		var prompt: Dictionary = opt.get("prompt", {})
 		var label: String = _plain(prompt.get("text", "(choice)"))
-		var b := _button(label, func() -> void: _runner.choose(opt["id"]))
+		var b := _button(label, _runner.choose.bind(opt["id"]))
 		b.disabled = not opt.get("eligible", true)
 		buttons.append(b)
 	_set_controls(buttons)

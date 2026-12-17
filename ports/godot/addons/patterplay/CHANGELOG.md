@@ -4,6 +4,15 @@ All notable changes to Patterplay for Godot are documented here. The Patterplay 
 
 ## [Unreleased]
 
+### Changed
+
+- **The runtime's code is split into smaller files.** Nothing changes for your game, since the API, saves, and behaviour are the same. If you've changed a copy of the addon yourself, the code you changed may now be in a different file. `docs/architecture.md` in the Patter repository shows where each part lives.
+- **The examples connect signals to methods.** The runner's examples, here and on the website, and the Tour demo connected signals to inline `func` lambdas. A lambda kept connected can crash a .NET build of Godot as the game quits, so they now connect methods, and your game should too.
+
+### Fixed
+
+- **Set-up problems arrive in the same order as in other runtimes.** If you pass a `steer` option that isn't a steerer and a host scope also has a problem, `on_error` now hears about the host scope first and the steerer second. Only tools use a steerer, so a game won't notice.
+
 ## [1.1.2] - 2026-11-29
 
 ### Fixed

@@ -1,25 +1,17 @@
-# The state an engine shares with its flows: the bundle and its indexes, the game's registry, the
-# shared halves of @patter and @scene, world-wide visits and selectors, the open checkpoint, and the
-# presentation settings every flow reads live. Port of engine.ts's FlowHost interface; each field is
-# the JS field's name in snake_case, so a change to the JS runtime ports across line for line. The
-# few with no JS counterpart say why they exist.
+# The state an engine shares with its flows: the bundle and its indexes, the game's registry, the shared
+# halves of @patter and @scene, world-wide visits and selectors, the open checkpoint, and the settings every
+# flow reads live. Each field is the JS FlowHost field's name in snake_case; the few with no JS counterpart
+# say why they exist. No class_name, since Godot's are project-wide: PatterEngine and PatterFlow preload it.
 #
-# Loaded by path and declaring no `class_name`, because Godot registers those in a PROJECT-WIDE
-# namespace: the type is internal, and every global name is one more that could collide in a game
-# carrying both this addon and the Storylet Engine's. PatterEngine and PatterFlow each preload it as
-# FlowHost.
-#
-# It holds no Callable that captures the engine or a flow. A lambda here would capture its maker,
-# the host would hold the lambda, and the engine and every flow hold the host: a reference cycle
-# that keeps them alive forever and makes the weak debug registry report a dead engine.
-# test_debug_registry and test_flow_lifetime guard exactly that, which is why the engine log is a
-# shared Array (see engine_log) rather than JS's emitEngine callback.
+# It holds no Callable that captures the engine or a flow: the engine and every flow hold the host, so that
+# would be a cycle that never frees (test_debug_registry and test_flow_lifetime guard it). That's why the
+# engine log is a shared Array (engine_log) rather than JS's emitEngine callback.
 extends RefCounted
 
 ## The run's decision trace (engine.log()). Off unless asked for: a shipped game should pay nothing
 ## for a surface it never reads.
 var log_enabled: bool = false
-## Each declaration set's quality ladders, built on first use (see PatterFlow._ladders).
+## Each declaration set's quality ladders, built on first use (see properties.gd).
 var quality_ladders: Dictionary = {}
 ## True when anything takes the decisions: the log, or an engine.on_trace handler. Flows skip building
 ## entries otherwise.
@@ -56,11 +48,11 @@ var node_index: Dictionary = {}
 var block_index: Dictionary = {}
 var block_by_id: Dictionary = {}
 ## Every beat by its id: a snippet's beats and an option's prompt, for PatterFlow.step_for. Built once
-## (PatterEngine._index_nodes), like the other structural indexes. JS caches one per bundle (beatIndexFor).
+## per engine (bundle_index.gd), where JS caches one per bundle (beatIndexFor).
 var beat_by_id: Dictionary = {}
 ## Each option of a choice, by its id, to the id of the choice it belongs to: a save stamps the frame an
-## option's content runs in with its choice (`choiceId`). Built once with the other indexes. JS caches one
-## per bundle (optionChoiceFor).
+## option's content runs in with its choice (`choiceId`). Built once per engine, where JS caches one per
+## bundle (optionChoiceFor).
 var option_choice: Dictionary = {}
 ## Host-facing addresses (spec §6), shared with the engine: scene gameId -> internal id, and
 ## per-scene block gameId -> internal id. A flow needs them to resolve goto() by address.
@@ -83,13 +75,13 @@ var patter_bag: PatterPropertyBag = null
 var host_scopes: Array = []
 ## Where a bound scope's setter leaves its refusal (a PatterWorld's read-only name, a Dictionary "set" saying why): {"refusal": why}
 ## after a write it turned down, {} otherwise. The registry calls a resolver's "set" and never reads an
-## answer, so the engine's wrapper (PatterEngine._refusing_set) parks it here and the write that made it
+## answer, so the engine's wrapper (scopes.gd's refusing_set) parks it here and the write that made it
 ## takes it (take_foreign_refusal), making it a refused write like any the registry turns down. A plain
 ## Dictionary, shared with the wrapper by binding: no reference back to this host.
 var foreign_refusal: Dictionary = {}
 ## Godot only: other engines' game-wide scopes the content names (the bundle's externalScopes),
 ## filtered once. Every one must be registered for a flow to open or a load to run, and each is a
-## scope to PatterFlow.split_host_ref whether or not anybody registers it now. JS reads
+## scope to split_host_ref (addresses.gd) whether or not anybody registers it now. JS reads
 ## bundle.externalScopes in place.
 var external_scopes: Array = []
 ## Decls for the shared @patter globals: (re)seed on engine.reset().
@@ -98,22 +90,16 @@ var patter_shared_decls: Array = []
 var patter_local_decls: Array = []
 ## Lowercase names of the SHARED globals (routes a @patter ref to engine vs flow), as a set.
 var patter_shared_names: Dictionary = {}
-## Per-scene set of SHARED @scene prop names (routes a @scene ref to stage vs flow).
+## Per-scene set of SHARED @scene prop names (routes a @scene ref to the shared bag or the flow's).
 var scene_shared_names: Dictionary = {}
 ## World-wide per-node entry counts (node id -> times entered by any flow).
 var shared_visits: Dictionary = {}
 ## Shared selector cursors (node id -> selector state) for `shared` memoried selectors.
 var shared_selectors: Dictionary = {}
-## Per-scene SHARED scene props, each registered under PatterFlow.key_stage(sceneId). Made the first
-## time any flow needs the scene, so a bag loaded before then waits in the registry and is claimed
-## there.
-var stage_bags: Dictionary = {}
-## The open checkpoint's undo journal, or null when none is open (see PatterEngine.checkpoint()):
-## { "undo": [Callable, ...] run newest first, "flows": {PatterFlow: true} whose cursor is already
-## recorded (or opened inside the checkpoint), "opened": {PatterFlow: true} opened inside it,
-## "selectors": {group id: true} shared selector cursors already copied, "flow_selectors":
-## {PatterFlow: {group id: true}} each flow's own selector cursors already copied }. Untyped, since
-## null is its "none".
+## Per-scene SHARED scene props, each registered under Keys.shared_scene(sceneId). Made the first time
+## any flow needs the scene, so a bag loaded before then waits in the registry and is claimed there.
+var shared_scene_bags: Dictionary = {}
+## The open checkpoint's undo journal (its shape is in checkpoint.gd), or null when none is open.
 var journal = null
 ## The game's "rng" option: a Callable every flow draws from instead of its own PRNG, or null.
 var custom_rng = null
@@ -176,7 +162,7 @@ func clear_foreign_refusal() -> void:
 
 ## An entry in the engine's log that belongs to no flow's (a set-up report, whose flow is ""): to
 ## the engine log when it is on, and to every on_trace handler. JS's emitEngine for a flowless event;
-## a flow's own entries go through PatterFlow._emit, which writes here too.
+## a flow's own entries are written by the flow, to the same log.
 func emit_engine(flow_id: String, event: Dictionary) -> void:
 	if not tracing:
 		return

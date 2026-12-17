@@ -1,12 +1,6 @@
-# PatterSave: wrap the engine's whole-game snapshot in the tagged `patter/save@0` envelope so a
-# host can drop it into a file and restore it safely (a foreign blob is refused instead of
-# corrupting a run). The whole envelope is the cross-runtime contract: `schema` + `save`, the save in
-# the FAMILY's shape (patter/save@0, the JS reference's, written identically by every Patterplay
-# runtime), so a file written by any of them loads here and this addon's files load anywhere. A bare
-# snapshot with no envelope is refused, as on every runtime. The save inside is version 4 (cursors,
-# PRNGs, visits, selectors, and the registry's values when the engine made its own); a version 3 save
-# inside the envelope still loads. Version 2, and the snake_case shape this addon wrote before 0.11.0,
-# no longer do.
+# PatterSave: the engine's whole-game save in the tagged `patter/save@0` envelope, so a game can write it to
+# a file and load it safely: a foreign blob, or a bare save with no envelope, is refused. The envelope is the
+# same on every runtime, so a file written by any of them loads here. Versions 4 and 3 of the save load.
 #
 #   var json := PatterSave.serialize_state(engine)       # -> envelope JSON string
 #   var ok := PatterSave.deserialize_state(engine, json) # false (with push_error) on a foreign blob

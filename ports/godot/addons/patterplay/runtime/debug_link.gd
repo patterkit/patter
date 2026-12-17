@@ -1,25 +1,14 @@
-# PatterDebugLink - the game-side client for Patterpad's live debug link. Streams a running game's
-# story position to the editor over a loopback WebSocket, so Patterpad can follow the live cursor
-# like a debugger. OBSERVE-ONLY: the game stays in control; the editor is a passive mirror. The
-# GDScript parity of the JS @patterkit/runtime/helpers createDebugLink, same `patterplay/debug@1` wire
-# protocol.
+# PatterDebugLink: the game-side client for Patterpad's live debug link. It streams a running game's story
+# position to the editor over a loopback WebSocket, with the `patterplay/debug@1` protocol JS's
+# createDebugLink speaks, so Patterpad can follow the cursor; the game stays in control. It opens only in a
+# debug build (OS.is_debug_build()), so it's safe to leave wired in. It reconnects as docs/architecture.md
+# describes, and a link the editor replaced with another game (close code 4000) stays closed.
 #
-# It is a debug tool: it only opens the link in a debug build (OS.is_debug_build()); in a release
-# export it is inert, so it is safe to leave wired in.
-#
-# It reconnects: while the game has it on, a link whose socket closes (or never opens) is tried again
-# after 1 s, doubling to at most 10 s, and sends its hello again when the editor is back. It logs one
-# line when an established link is lost and one when it's back, nothing per attempt. A link the editor
-# replaced with another game (close code 4000) stays closed.
-#
-# Usage - add it under any node, then report position after each advance() / choose():
 #   var link := PatterDebugLink.new(engine.build_id(), "My Game")
 #   add_child(link)                                    # starts polling
 #   link.flow_opened("main")
-#   # ...after each step:
-#   link.observe("main", flow.current_scene(), step.get("id", ""), step["type"])
-#   # ...and when the flow ends:
-#   link.flow_closed("main")
+#   link.observe("main", flow.current_scene(), step.get("id", ""), step["type"])   # after each step
+#   link.flow_closed("main")                           # when the flow ends
 class_name PatterDebugLink
 extends Node
 

@@ -1,39 +1,21 @@
-# PatterWorld - a ready-made store for the game's @world, as a node you add in the editor.
-#
-# The engine reads and writes @world through whatever the game binds under the token "world" in the
-# "host_scopes" option. That takes a { "get", "set" } Dictionary, or an object with get_property (and
-# optionally set_property) methods, which is what this is:
+# PatterWorld: a ready-made store for the game's @world, as a node you add in the editor. Bind it as the
+# "world" host scope:
 #
 #   @export var world: PatterWorld                         # drag the scene's Patter World in
 #   var engine := PatterEngine.new(bundle, {"host_scopes": {"world": world}})
 #   world.set_value("hasKey", true)                        # the story's "if @world.hasKey" sees it
 #   world.changed.connect(_on_world_changed)               # and the game hears the story's writes
 #
-# A bound world is an EXTERNAL scope in the engine's property registry: the registry reads and writes
-# it through this node and never stores or saves it, so the values are the game's, saved by the game.
-# Without one, a standalone engine self-backs @world from the declared defaults, which is fine for a run
-# that never leaves the engine, but won't see the game. A declared name this world hasn't set reads as its
-# declared default either way: the engine falls back to it when get_property gives null, and never writes it
-# here. PatterBundle.declares_world(bundle) says whether
-# a story reads @world at all, so a game (or a director built on Patterplay) can say so out loud.
+# A bound world is an external scope: the engine reads and writes it through this node and never saves it,
+# so the values are the game's. A name it hasn't set reads as its declared default. Names match
+# case-insensitively, as the compiler folds every reference; names() keeps the spelling first written.
 #
-# Names match case-insensitively: the compiler folds every property reference, so the story asks for
-# "haskey" where the game wrote "hasKey", exactly as the engine's own self-backed bag folds. The name as
-# first written is kept for names().
+# To keep the state elsewhere, subclass it and override get_property and set_property, or bind any object
+# with those two methods. The engine keeps Callables to them, so the node must outlive the engines it's bound to.
 #
-# A game that keeps its state elsewhere subclasses this and overrides get_property and set_property (the
-# story's side) to read its own, or binds any object of its own with those two methods instead. The
-# engine keeps Callables to those methods, never lambdas (godotengine/godot#122532), so the node must
-# outlive the engines it's bound to.
-#
-# Two read-only ideas meet here and stay distinct, as on every runtime. A `writable: false` DECLARATION
-# is the story's promise, checked by the compiler and refused by the engine whether or not a world is
-# bound. set_read_only here is the GAME's policy: a name the story may read but this game won't let it
-# write. GDScript can't throw, so set_property answers with the refusal instead: the engine takes a
-# non-empty answer as a refused write, so a story's write is a failed effect, reported through the
-# engine's on_error, and the story plays on. The host's own set_value is bound by neither.
-#
-# Same shape as Unreal's UPatterWorld and Unity's PatterWorld, in Godot's idiom.
+# set_read_only is the game's policy (a name the story may read but not write), distinct from a declaration's
+# `writable: false`, the story's promise. set_property answers a refused write with the reason, which the
+# engine reports as a failed effect. The game's own set_value is bound by neither.
 class_name PatterWorld
 extends Node
 

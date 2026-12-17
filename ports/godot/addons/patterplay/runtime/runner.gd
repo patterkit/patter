@@ -1,26 +1,22 @@
-# PatterRunner - the thin runner: the flow API turned from pull to push, for straightforward games.
-# Start a conversation, and the runner hands each beat to the game as a signal; the game shows it however
-# it likes and calls next() when it's ready. A choice waits for choose(id). Nothing else: no timing, no
-# auto-advance, no UI, no audio. A line carries its beat id, so a game plays its recording with the audio
-# resolver, or its own. The same runner in every Patterplay runtime.
+# PatterRunner: the thin runner, the flow API turned from pull to push. Start a conversation, and the runner
+# hands each beat to the game as a signal; the game shows it and calls next() when it's ready. A choice waits
+# for choose(id). No timing, no UI, no audio: a line carries its beat id, for the audio resolver or the game's
+# own. The same runner in every Patterplay runtime.
 #
 #   var runner := PatterRunner.new()
 #   add_child(runner)
 #   runner.attach(engine)                                   # plays flow "main"
-#   runner.line.connect(func(step): show(step["speakerLabel"], step["text"]))
-#   runner.choice.connect(func(step): offer(step["options"]))   # then runner.choose(id)
-#   runner.ended.connect(func(reason): close())   # "ended", or "ran-dry": a choice had nothing left
+#   runner.line.connect(_on_line)        # each a method taking the step; never an inline func
+#   runner.choice.connect(_on_choice)    # then runner.choose(id)
+#   runner.ended.connect(_on_ended)      # "ended", or "ran-dry": a choice had nothing left
 #   runner.begin()          # the project's start scene; next() on each click
 #
-# Or set it up in the editor: give it a Bundle (an imported .patterc) and it makes its own engine when it's
-# ready, with its World (the scene's Patter World) bound as @world, playing flow_id. attach() by code still
-# works, and an engine attached before the runner is ready is the one it plays.
+# Or give it a Bundle (an imported .patterc) in the editor, and it makes its own engine when it's ready, with
+# its World (the scene's Patter World) bound as @world, playing flow_id. An engine attached before then is
+# the one it plays.
 #
-# A fuller dialogue manager for more complex games, Patterstage, is coming.
-#
-# GDScript can't throw, so a refusal is push_error'd and kept for last_error(), as PatterFlow's advance()
-# and choose() keep theirs: an address that doesn't resolve, next() or choose() before begin(), or a
-# choose() the flow refuses. A refused call changes nothing and delivers nothing.
+# A refusal (an address that doesn't resolve, next() or choose() before begin(), a choose() the flow
+# refuses) is push_error'd, kept for last_error(), and changes nothing.
 class_name PatterRunner
 extends Node
 

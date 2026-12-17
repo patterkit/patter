@@ -1,16 +1,11 @@
-# PatterStatePanel - an in-game debug overlay that watches AND edits a live engine's @patter
-# properties during play, and saves / loads the whole run to a JSON file. The Godot-idiomatic
-# counterpart of the Unity "Window > Patterplay > Runtime State" inspector: because a Godot game
-# runs in its own process (not inside the editor like Unity Play mode), the live inspector has to
-# live in the running game, not an editor dock.
+# PatterStatePanel: an in-game debug overlay that watches and edits a live engine's @patter properties, and
+# saves and loads the whole run as a JSON file. A Godot game runs in its own process, so the inspector lives
+# in the running game rather than an editor dock.
 #
-# Usage - drop it into your scene and point it at engines:
 #   var panel := preload("res://addons/patterplay/ui/state_panel.gd").new()
 #   add_child(panel)
-#   PatterDebug.register(engine)          # the panel auto-discovers registered engines
-# or assign panel.engine = my_engine directly for a single engine.
-#
-# A live property inspector: live viewing + live modifying + Save/Load JSON.
+#   PatterDebug.register(engine)          # the panel finds registered engines
+# or set panel.engine = my_engine for a single engine.
 class_name PatterStatePanel
 extends PanelContainer
 
@@ -222,9 +217,9 @@ func _make_widget(e, row: Dictionary) -> Control:
 
 # -- live value refresh (skip whatever the user is editing) --------------------
 
-## The run's decisions: what the engine CHOSE, not what it produced. A step says which line
-## played; this says why THAT line and not its siblings. Mirrors the Storylet Engine's log
-## panel - per-kind filters, autoscroll, copy, clear - with this engine's vocabulary.
+## The run's decisions: what the engine chose, not what it produced. A step says which line played; this
+## says why that line and not its siblings. Per-kind filters, autoscroll, copy, and clear, as the Storylet
+## Engine's log panel has.
 func _build_log(e) -> void:
 	var caption := Label.new()
 	caption.text = "Log (decisions)"
@@ -235,7 +230,13 @@ func _build_log(e) -> void:
 		return
 	if (e.log() as Array).is_empty():
 		_body.add_child(_hint("  (empty - create the engine with {\"log\": true} to record decisions)"))
+	_body.add_child(_log_filters())
+	_body.add_child(_log_tools(e))
+	_add_log_box(e)
 
+
+## A checkbox per kind of decision, each on until switched off.
+func _log_filters() -> HBoxContainer:
 	var kinds_row := HBoxContainer.new()
 	for i in LOG_KINDS.size():
 		var kind: String = LOG_KINDS[i]
@@ -246,8 +247,11 @@ func _build_log(e) -> void:
 		cb.button_pressed = _log_kind_on[kind]
 		cb.toggled.connect(_on_log_kind.bind(kind))
 		kinds_row.add_child(cb)
-	_body.add_child(kinds_row)
+	return kinds_row
 
+
+## Autoscroll, Copy, and Clear.
+func _log_tools(e) -> HBoxContainer:
 	var tools_row := HBoxContainer.new()
 	var auto_cb := CheckBox.new()
 	auto_cb.text = "Autoscroll"
@@ -265,8 +269,11 @@ func _build_log(e) -> void:
 	clear_btn.tooltip_text = "Drop the retained entries. Cosmetic - no game state changes."
 	clear_btn.pressed.connect(_clear_log.bind(e))
 	tools_row.add_child(clear_btn)
-	_body.add_child(tools_row)
+	return tools_row
 
+
+## The scrolling text itself, remembered so a refresh can redraw it in place.
+func _add_log_box(e) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.custom_minimum_size = Vector2(0, 150)
@@ -313,8 +320,8 @@ func _refresh_log() -> void:
 		_redraw_log_box(box)
 
 
-## On the timer: redraw only a log that has moved since it was drawn. The log is otherwise
-## drawn on a rebuild alone, which playing a flow never causes, so new decisions sat unseen.
+## On the timer: redraw only a log that has moved since it was drawn. Playing a flow never rebuilds the
+## panel, so without this new decisions would sit unseen.
 func _refresh_log_if_moved() -> void:
 	for box in _log_boxes:
 		if _log_mark(box["engine"]) != box["mark"]:
@@ -483,8 +490,7 @@ func _do_load(path: String, e, dlg: FileDialog) -> void:
 	if text == "":
 		push_error("Patter: cannot read " + path)
 		return
-	# PatterSave accepts the patter/save@0 envelope AND the bare snapshots this panel
-	# used to write, so old .patterstate files keep loading; a foreign blob is refused.
+	# PatterSave reads the patter/save@0 envelope this panel writes; a foreign blob is refused.
 	if not PatterSave.deserialize_state(e, text):
 		push_error("Patter: not a valid state file: " + path)
 		return

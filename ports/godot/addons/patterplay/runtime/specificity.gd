@@ -1,15 +1,5 @@
-# Matched-constraint specificity: a thin shim over the SHARED implementation.
-#
-# The scorer lives once, in expr/ports/godot/expr_specificity.gd, vendored
-# beside this as expr/expr_specificity.gd. This file only gives it a Patterplay
-# identity, because Godot registers class_name project-wide and the shared
-# source must not claim one.
-#
-# Until 2026-09-01 this was `_matched_spec`, inline in flow.gd, and the Storylet
-# Engine had its own module: one scorer, six hand transliterations of the same
-# thirty lines. It is the PUREST thing in the family to share, because it takes
-# truthiness as a callback and so never needed to know a value type, a dialect
-# or a scope.
+# PatterSpecificity: this addon's name for the shared Best-match scorer, vendored beside it as
+# expr/expr_specificity.gd (the shared source declares no class_name).
 class_name PatterSpecificity
 
 const Impl := preload("expr/expr_specificity.gd")
