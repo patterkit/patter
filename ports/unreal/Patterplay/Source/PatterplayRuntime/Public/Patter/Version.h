@@ -14,7 +14,7 @@ namespace patter
 {
     /** This runtime's version, as in its .uplugin's VersionName. Written by `npm run bump:play`; never edit it by
      *  hand. */
-    inline constexpr const char* PatterplayVersion = "1.1.2";
+    inline constexpr const char* PatterplayVersion = "1.1.3";
 
     namespace version_detail
     {

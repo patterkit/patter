@@ -4,6 +4,8 @@ All notable changes to Patterplay for Godot are documented here. The Patterplay 
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-17
+
 ### Changed
 
 - **The runtime's code is split into smaller files.** Nothing changes for your game, since the API, saves, and behaviour are the same. If you've changed a copy of the addon yourself, the code you changed may now be in a different file. `docs/architecture.md` in the Patter repository shows where each part lives.
